@@ -404,7 +404,7 @@ html { background: var(--kopf-flach); }
 /* Ruhige Andeutung, dass sich hier etwas öffnet — ohne eigene Fläche oder
    Farbe, die der Chrome laut Gestaltungsregel nicht tragen darf. */
 .weeknav__caret {
-  width: 11px; height: 11px; margin-left: 3px; vertical-align: 1px;
+  width: 11px; height: 11px; margin-left: 3px; vertical-align: middle;
   fill: none; stroke: var(--text-muted); stroke-width: 2.2;
   stroke-linecap: round; stroke-linejoin: round;
 }
@@ -4198,7 +4198,8 @@ input.field[type="time"]::-webkit-date-and-time-value {
     min-height: 46px;
   }
 }
-body:has(#modalRoot > .scrim) .toasts { z-index: 55; }
+body:has(#modalRoot > .scrim) .toasts:not(.is-ueber-modal) { z-index: 55; }
+.toasts.is-ueber-modal { z-index: 90; }
 
 /* ---- Finale Abrundung: Desktop-Tag-Drag, Offline-Klang, Geheimpunkt & Druck ---- */
 .daycol.is-dragziel { background: color-mix(in oklab, var(--ink) 7%, transparent); }
@@ -4426,6 +4427,96 @@ html[data-theme="dark"] .agenda__fort circle { stroke: var(--border-strong); }
 @media (pointer: coarse) and (max-height: 500px) and (max-width: 1000px) {
   body[data-sugoben="1"] .sugbar__accept,
   body[data-sugoben="1"] .sugbar__close { min-height: 44px; min-width: 44px; }
+}
+
+/* v1.65: Ausrichtung, Handybedienung & Mehrplan-Feinschliff
+   ============================================================ */
+.agenda__hero-status, .agenda__hero-sub, .freizeitrow__zeit, .wochenzeile__tag,
+.wochenzeile__txt, .kommt__wann, .task__frist, .idee__wann, .goal__rest,
+.ritual__summe, .hakenkopf__sum, .wochenmehr__zahl, .ampel, .sugbar__text,
+.schnell, .monatfuss, .monatfeiertage,
+input.field[type="date"], input.field[type="time"], input.field[type="number"] {
+  font-variant-numeric: tabular-nums;
+}
+.loosechip.is-fremd {
+  pointer-events: none;
+  border: 1px dashed var(--rand);
+  background: repeating-linear-gradient(135deg, var(--tray) 0 6px, transparent 6px 12px);
+  color: var(--text-muted);
+}
+input.field[type="date"], input.field[type="time"] { justify-content: space-between; }
+input.field[type="date"]::-webkit-calendar-picker-indicator,
+input.field[type="time"]::-webkit-calendar-picker-indicator { margin-left: auto; }
+.datumzeile { display: flex; align-items: center; gap: 6px; }
+.datumzeile .field { flex: 1 1 auto; min-width: 0; }
+.datumzeile__weg { min-width: 44px; min-height: 44px; font-size: 1.15rem; color: var(--text-muted); flex: none; }
+.wochenzeile__tag { width: 7.1em; min-width: 7.1em; }
+.wochenzeile__heute { font-size: var(--t-xs); font-weight: 600; color: var(--ink); }
+@media (max-width: 360px) {
+  .wochenzeile__tag { width: 6.4em; min-width: 6.4em; }
+}
+.fremd { padding: 3px 6px; }
+.fremd__name {
+  white-space: normal;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  overflow: hidden; line-height: 1.25; overflow-wrap: anywhere;
+}
+@media (min-width: 1101px) {
+  .loose__lab { padding-right: 6px; font-size: var(--t-xs); text-align: right; white-space: nowrap; }
+  .banner { padding-left: var(--s-6); padding-right: var(--s-6); }
+}
+@media (max-width: 640px) {
+  body[data-tage="3"] .loose__lab { padding: 2px var(--s-3) 1px calc(var(--gutter, 44px) + 3px); }
+}
+@media (max-width: 380px) {
+  .sheet__kopf-acts { margin-left: 0; }
+}
+.tagesform .card__title { color: var(--text); font-weight: 700; }
+.tagesform .energy__bars { transform: none; height: 12px; gap: 2px; }
+.tagesform .energy__bars i { width: 3px; }
+.tagesform .energy__bars i:nth-child(1) { height: 4px; }
+.tagesform .energy__bars i:nth-child(2) { height: 8px; }
+.tagesform .energy__bars i:nth-child(3) { height: 12px; }
+@media (max-width: 359px) {
+  .tagesform { flex-wrap: wrap; row-gap: var(--s-2); }
+  .tagesform .energy__opt { padding: 0 8px; }
+}
+.goalrow__titel { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.goalrow__halb, .goalrow__more { display: inline-flex; align-items: center; justify-content: center; padding: 0; }
+.agenda__row.is-vorschlag { padding-left: 9px; }
+.agenda__hero-status { gap: var(--s-2); }
+.agenda__hero-sub { align-items: baseline; }
+.agenda__title, .reliefrow__title, .hakenrow__txt { min-width: 0; overflow-wrap: anywhere; }
+.abschlussrow__zeit { flex: none; white-space: nowrap; }
+.task__more { letter-spacing: 0; }
+.planbtn .weeknav__caret { margin-left: 0; }
+.freizeittitel { text-align: left; }
+.planzeile__wahl, .planvorlage { border-color: var(--rand); }
+.planzeile__text small { overflow-wrap: anywhere; }
+.planhead__feiertag {
+  box-shadow: none;
+  background: color-mix(in oklab, var(--honig) 30%, transparent);
+  color: var(--text);
+}
+.dayswitch__btn.is-frei i { margin: -2px 0; }
+.agenda__row:not(.is-vorschlag), .task, .zsteine, .monatgrid { touch-action: pan-y pinch-zoom; }
+.agenda__row:not(.is-vorschlag) { padding: 0 12px 0 10px; }
+.agenda__row:not(.is-vorschlag) .agenda__body {
+  padding: 6px 0; min-height: 44px; display: flex; flex-direction: column; justify-content: center; cursor: pointer;
+}
+.gridwrap { overscroll-behavior-x: contain; }
+@media (pointer: coarse) {
+  .stepper .btn--sm { min-width: 44px; }
+}
+@media (max-height: 500px) and (max-width: 1000px) {
+  .syncbadge { padding: 0; min-width: 44px; justify-content: center; gap: 3px; }
+  .syncbadge__ico { display: block; }
+  .syncbadge::before { width: 7px; height: 7px; }
+  .topbar .syncbadge { padding: 0; border-color: transparent; background: transparent; }
+  .topbar .syncbadge:hover { background: var(--surface-2); }
+  body[data-sugoben="1"][data-sugbar="1"] .sugbar { padding: 3px 3px 3px 12px; gap: 6px; align-items: center; }
+  body[data-sugoben="1"] .sugbar__accept { border-radius: var(--r-sm); }
+  body:not([data-mview="plan"]) .tabbar .tabbar__plus:active { transform: scale(.94); box-shadow: none !important; }
 }
 </style>
 </head>
@@ -5048,8 +5139,10 @@ function migrate(s) {
     });
   }
 
-  // Wöchentliche Blöcke gelten ab ihrem Anlegedatum, nicht seit Anbeginn
+  // Unbekannte repeat-Werte auf "none" zurücksetzen; wöchentliche,
+  // zweiwöchentliche und monatliche Blöcke gelten ab ihrem Anlegedatum.
   s.blocks.forEach(b => {
+    if (b.repeat !== "weekly" && b.repeat !== "2wochen" && b.repeat !== "monatlich") b.repeat = "none";
     if (istSerie(b) && !b.since) b.since = b.date || "1970-01-01";
   });
 
@@ -5187,7 +5280,7 @@ function migrate(s) {
   // b.bis: nur ein echtes Datum, nur an Serien oder ganztägigen Einträgen.
   s.blocks.forEach(b => {
     if (b.bis !== undefined && !(typeof b.bis === "string" && /^\d{4}-\d{2}-\d{2}$/.test(b.bis) &&
-        (b.repeat === "weekly" || b.repeat === "2wochen" || b.ganztag))) delete b.bis;
+        (istSerie(b) || b.ganztag))) delete b.bis;
   });
   // b.sperrt: nur true, nur an ganztägigen Einträgen (keine neue s.version).
   s.blocks.forEach(b => {
@@ -5416,19 +5509,30 @@ function planLinkBauen(planId) {
   const wocheKeys = new Set(weekDays().map(d => d.key));
   const bloecke = state.blocks.filter(b => !b.sug && ids.has(b.areaId) &&
     (planId || istSerie(b) ? true : wocheKeys.has(b.date))).slice(0, 80);
+  // Zu große Pläne auf die maximale URL-Länge (32000) kappen, falls nötig.
   const payload = {
     v: 1,
     n: pk.name,
     e: pk.emoji || "",
     a: bereiche.map(a => [a.id, a.name, a.hue, a.plan && a.plan.goal ? a.plan.goal : 0, a.ideen || []]),
-    b: bloecke.map(b => [
-      b.title, b.areaId, b.day, b.date, b.start, b.end,
-      b.grob ? 1 : 0, b.ganztag ? 1 : 0, b.repeat || "none",
-      b.bis || "", b.teil || "", b.dauer || 0, b.ort || "", b.notiz || "",
-      b.schritte ? b.schritte.map(x => x.t) : [], b.sperrt ? 1 : 0
-    ])
+    b: bloecke.map((b, idx, arr) => {
+      const ortText = b.ortId ? (ortName(b.ortId) || b.ort || "") : (b.ort || "");
+      const partnerIdx = b.nacht ? arr.findIndex(x => x.id === b.nacht) : -1;
+      return [
+        b.title, b.areaId, b.day, b.date, b.start, b.end,
+        b.grob ? 1 : 0, b.ganztag ? 1 : 0, b.repeat || "none",
+        b.bis || "", b.teil || "", b.dauer || 0, ortText, b.notiz || "",
+        b.schritte ? b.schritte.map(x => x.t) : [], b.sperrt ? 1 : 0,
+        partnerIdx >= 0 ? partnerIdx : -1
+      ];
+    })
   };
-  return location.href.split("#")[0] + "#teilen=" + b64UrlEnc(JSON.stringify(payload));
+  let url = location.href.split("#")[0] + "#teilen=" + b64UrlEnc(JSON.stringify(payload));
+  while (url.length - url.indexOf("#teilen=") > 31800 && payload.b.length > 0) {
+    payload.b.pop();
+    url = location.href.split("#")[0] + "#teilen=" + b64UrlEnc(JSON.stringify(payload));
+  }
+  return url;
 }
 function planLinkLesen(hashStr) {
   if (typeof hashStr !== "string" || !hashStr.startsWith("#teilen=") || hashStr.length > 32000) return null;
@@ -5487,7 +5591,8 @@ function planLinkImportSheet(daten) {
       });
       const fallbackArea = map.values().next().value || state.areas[0].id;
       const isoRe = /^\d{4}-\d{2}-\d{2}$/;
-      daten.blocks.forEach(([title, altArea, day, date, start, end, grob, ganztag, repeat, bis, teil, dauer, ort, notiz, schritte, sperrt]) => {
+      const neueBloecke = [];
+      daten.blocks.forEach(([title, altArea, day, date, start, end, grob, ganztag, repeat, bis, teil, dauer, ort, notiz, schritte, sperrt, partnerIdx]) => {
         const cleanDate = typeof date === "string" && isoRe.test(date) ? date : "";
         let st = clamp(+start || 0, 0, 1440);
         let en = clamp(+end || 0, 0, 1440);
@@ -5500,7 +5605,7 @@ function planLinkImportSheet(daten) {
           day: clamp(+day || 0, 0, 6), date: cleanDate,
           start: st, end: en,
           grob: !!grob, ganztag: !!ganztag,
-          repeat: repeat === "weekly" || repeat === "2wochen" ? repeat : "none",
+          repeat: repeat === "weekly" || repeat === "2wochen" || repeat === "monatlich" ? repeat : "none",
           frog: false
         };
         if (blk.repeat !== "none" && blk.date) blk.since = blk.date;
@@ -5511,13 +5616,22 @@ function planLinkImportSheet(daten) {
         if (notiz) blk.notiz = String(notiz).slice(0, 400);
         if (sperrt) blk.sperrt = true;
         if (Array.isArray(schritte) && schritte.length) blk.schritte = schritte.slice(0, 12).map(t => ({ t: String(t || "").slice(0, 80) })).filter(x => x.t);
+        neueBloecke.push({ blk, partnerIdx: typeof partnerIdx === "number" ? partnerIdx : -1 });
         state.blocks.push(blk);
+      });
+      // Verbundene Über-Mitternacht-Paare wieder miteinander verknüpfen.
+      neueBloecke.forEach((item, idx) => {
+        if (item.partnerIdx >= 0 && item.partnerIdx < neueBloecke.length && item.partnerIdx !== idx) {
+          item.blk.nacht = neueBloecke[item.partnerIdx].blk.id;
+        }
       });
       migrate(state);
       planMerken(pid);
-      const mitDatum = daten.blocks.find(b => typeof b[3] === "string" && /^\d{4}-\d{2}-\d{2}$/.test(b[3]));
-      if (mitDatum) {
-        const d = new Date(mitDatum[3] + "T12:00:00");
+      const gueltigeDaten = daten.blocks
+        .map(b => (typeof b[3] === "string" && isoRe.test(b[3]) ? b[3] : null))
+        .filter(Boolean).sort();
+      if (gueltigeDaten.length) {
+        const d = new Date(gueltigeDaten[0] + "T12:00:00");
         if (!isNaN(d)) { anchor = d; selectedDayIdx = (d.getDay() + 6) % 7; }
       }
       save(); close(); renderAll();
@@ -5692,6 +5806,8 @@ window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () 
 
 /* ============================================================ Toast */
 function toast(msg, action) {
+  const toasts = $("#toasts");
+  if (toasts) toasts.classList.toggle("is-ueber-modal", !!(openModal && openModal.isConnected));
   const el = document.createElement("div");
   el.className = "toast";
   const txt = document.createElement("span");
@@ -5704,7 +5820,7 @@ function toast(msg, action) {
     b.onclick = () => { el.remove(); action.run(); };
     el.appendChild(b);
   }
-  $("#toasts").appendChild(el);
+  toasts.appendChild(el);
   setTimeout(() => { el.style.opacity = "0"; el.style.transition = "opacity .3s"; }, life);
   setTimeout(() => el.remove(), life + 400);
 }
@@ -5762,6 +5878,8 @@ function modal(builder, opts = {}) {
   document.querySelectorAll(".blatt-abgang").forEach(el => el.remove());
   const alterOpener = opts.sofort && openModal ? modalOpener : null;
   closeModal({ sofort: true });
+  const toasts = $("#toasts");
+  if (toasts) toasts.classList.remove("is-ueber-modal");
   modalOpener = alterOpener || (document.activeElement && document.activeElement !== document.body
     ? document.activeElement : null);
   const scrim = document.createElement("div");
@@ -5779,6 +5897,14 @@ function modal(builder, opts = {}) {
   }
   scrim.addEventListener("pointerdown", e => { if (e.target === scrim) { closeModal(); schluckeNaechstenClick(); } });
   blattZiehenEinrichten(sheet);
+  if (window.matchMedia("(pointer: coarse)").matches) {
+    sheet.addEventListener("focusin", e => {
+      const f = e.target;
+      if (f && f.matches && f.matches("input:not([type='checkbox']):not([type='radio']), textarea, select")) {
+        setTimeout(() => { if (f.isConnected && document.activeElement === f && f.scrollIntoView) f.scrollIntoView({ block: "center", behavior: "smooth" }); }, 220);
+      }
+    });
+  }
   $("#modalRoot").appendChild(scrim);
   openModal = scrim;
   setAppInert(true);
@@ -5916,6 +6042,8 @@ function closeModal(opts = {}) {
     if (modalOnCancel) { modalOnCancel(); modalOnCancel = null; }
     if (!opts.sofort) blattAbgang(openModal);
     openModal.remove(); openModal = null;
+    const toasts = $("#toasts");
+    if (toasts) toasts.classList.remove("is-ueber-modal");
     zuletztGeschlossen = performance.now();
     setAppInert(false);
     if (!opts.sofort && modalOpener && modalOpener.isConnected) modalOpener.focus();
@@ -6099,6 +6227,20 @@ function planWechseln(id) {
   waageFilter = null;
   renderAll();
 }
+function planStartDatum(planId) {
+  if (!planId) return null;
+  const ids = new Set(state.areas.filter(a => planVon(a) === planId).map(a => a.id));
+  const wocheKeys = new Set(weekDays().map(d => d.key));
+  const hatInWoche = state.blocks.some(b => !b.sug && ids.has(b.areaId) &&
+    (wocheKeys.has(b.date) || weekDays().some(d => onDay(b, d.key, d.i))));
+  if (hatInWoche) return null;
+  const daten = state.blocks
+    .filter(b => !b.sug && ids.has(b.areaId) && typeof b.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(b.date))
+    .map(b => b.date).sort();
+  if (!daten.length) return null;
+  const heuteKey = iso(new Date());
+  return daten.find(d => d >= heuteKey) || daten[0];
+}
 function planSheet() {
   modal((s, close) => {
     s.classList.add("planstudio");
@@ -6129,7 +6271,16 @@ function planSheet() {
         else b.querySelector(".planzeile__emoji").textContent = p.emoji || "•";
         b.querySelector("b").textContent = p.name;
         b.querySelector("small").textContent = z.bereiche + (z.bereiche === 1 ? " Bereich" : " Bereiche") + " · " + z.eintraege + (z.eintraege === 1 ? " Eintrag" : " Einträge");
-        b.onclick = () => { close(); planWechseln(p.id); toast((p.emoji ? p.emoji + " " : "") + p.name); };
+        b.onclick = () => {
+          close();
+          const sprung = planStartDatum(p.id);
+          if (sprung) {
+            const d = new Date(sprung + "T12:00:00");
+            if (!isNaN(d)) { anchor = d; selectedDayIdx = (d.getDay() + 6) % 7; }
+          }
+          planWechseln(p.id);
+          toast((p.emoji ? p.emoji + " " : "") + p.name + (sprung ? " · " + sprung.split("-").reverse().slice(0, 2).join(".") + "." : ""));
+        };
         row.appendChild(b);
         const share = document.createElement("button");
         share.type = "button"; share.className = "btn btn--sm btn--leise"; share.textContent = "Teilen";
@@ -6150,11 +6301,17 @@ function planSheet() {
               }, 30);
               const ft = document.createElement("div");
               ft.className = "sheet__foot";
-              ft.innerHTML = "<span class='spacer'></span>";
+              if (navigator.share) {
+                const teilenBtn = document.createElement("button");
+                teilenBtn.type = "button"; teilenBtn.className = "btn"; teilenBtn.textContent = "Per App teilen";
+                teilenBtn.onclick = () => { navigator.share({ title: p.name, url: link }).catch(() => {}); };
+                ft.appendChild(teilenBtn);
+              }
+              const sp = document.createElement("span"); sp.className = "spacer";
               const ok = document.createElement("button");
               ok.type = "button"; ok.className = "btn btn--primary"; ok.textContent = "Schließen";
               ok.onclick = zu;
-              ft.appendChild(ok);
+              ft.append(sp, ok);
               m.appendChild(ft);
             });
           };
@@ -6166,6 +6323,10 @@ function planSheet() {
         };
         row.appendChild(share);
         if (p.id) {
+          const icsBtn = document.createElement("button");
+          icsBtn.type = "button"; icsBtn.className = "btn btn--sm btn--leise"; icsBtn.textContent = "Kalender (.ics)";
+          icsBtn.onclick = () => kalenderExport(p.id);
+          row.appendChild(icsBtn);
           const um = document.createElement("button");
           um.type = "button"; um.className = "btn btn--sm btn--leise"; um.textContent = "Umbenennen";
           um.onclick = () => {
@@ -6176,14 +6337,20 @@ function planSheet() {
             inp.className = "field"; inp.value = p.name; inp.maxLength = 40; inp.setAttribute("aria-label", "Name des Plans");
             const ok = document.createElement("button");
             ok.type = "button"; ok.className = "btn btn--sm btn--primary"; ok.textContent = "Speichern";
+            const abbr = document.createElement("button");
+            abbr.type = "button"; abbr.className = "btn btn--sm btn--leise"; abbr.textContent = "Abbrechen";
+            abbr.onclick = malen;
             const fertig = () => {
               const name = inp.value.trim() || p.name, emoji = em.value.trim();
               state.areas.forEach(a => { if (planVon(a) === p.id) a.kalender = { id: p.id, name, emoji }; });
               save(); renderAll(); malen();
             };
             ok.onclick = fertig;
-            inp.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); fertig(); } });
-            row.append(em, inp, ok);
+            inp.addEventListener("keydown", e => {
+              if (e.key === "Enter") { e.preventDefault(); fertig(); }
+              else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); malen(); }
+            });
+            row.append(em, inp, ok, abbr);
             inp.focus();
           };
           const del = document.createElement("button");
@@ -6241,6 +6408,7 @@ function planSheet() {
           const name = neu.querySelector("#pnName").value.trim() || v.name;
           const emoji = neu.querySelector("#pnEmoji").value.trim();
           planAnlegen(v, name, emoji, neu.querySelector("#pnAb").value);
+          if (einTag) setView("plan");
           save(); close(); renderAll();
           toast("Plan „" + name + "“ angelegt");
         };
@@ -6511,7 +6679,8 @@ function freizeitSheet(startMontag) {
         return "<button type='button' class='wochenzeile" + (vorbei ? " is-vorbei" : "") + (heute ? " is-heute" : "") + "'"
           + " data-date='" + day.key + "'>"
           + "<span class='wochenzeile__top'>"
-            + "<span class='wochenzeile__tag'>" + DAY_SHORT[day.i] + " " + day.d.getDate() + "." + (heute ? " · heute" : "") + "</span>"
+            + "<span class='wochenzeile__tag'>" + DAY_SHORT[day.i] + " " + day.d.getDate() + "."
+              + (heute ? "<span class='wochenzeile__heute'> · heute</span>" : "") + "</span>"
             + "<span class='wochenzeile__bar'>" + segmente + "</span>"
           + "</span>"
           + "<span class='wochenzeile__txt" + (kt.leer ? " is-leer" : "") + "'>" + kt.html + "</span>"
@@ -7268,8 +7437,17 @@ function monatSheet(startDatum) {
 /* „Serie" heisst: wiederholt sich, egal in welchem Rhythmus. Dieses eine Tor
    entscheidet für alle Stellen, die nur zwischen einmalig und wiederkehrend
    unterscheiden wollen — eine vergessene Einzelabfrage auf "weekly" würde
-   einen zweiwöchentlichen Termin sonst lautlos wie einen einmaligen behandeln. */
-function istSerie(b) { return b.repeat === "weekly" || b.repeat === "2wochen"; }
+   einen zweiwöchentlichen oder monatlichen Termin sonst lautlos wie einen
+   einmaligen behandeln. */
+function istSerie(b) { return b.repeat === "weekly" || b.repeat === "2wochen" || b.repeat === "monatlich"; }
+
+function tageImMonat(jahr, monat) { return new Date(jahr, monat, 0).getDate(); }
+function monatlichAmTag(ankerIso, dayKey) {
+  if (!ankerIso || !/^\d{4}-\d{2}-\d{2}$/.test(ankerIso) || dayKey < ankerIso) return false;
+  const zielTag = +ankerIso.slice(8, 10);
+  const y = +dayKey.slice(0, 4), m = +dayKey.slice(5, 7), d = +dayKey.slice(8, 10);
+  return d === Math.min(zielTag, tageImMonat(y, m));
+}
 
 /* Liegt dieser Block an diesem Tag?
 
@@ -7279,13 +7457,26 @@ function istSerie(b) { return b.repeat === "weekly" || b.repeat === "2wochen"; }
    ab dem die Serie gilt; bei alten Daten setzt migrate() es auf das Anlegedatum.
 
    Zweiwöchentliche Blöcke ("2wochen") brauchen zusätzlich eine Parität: sie
-   gelten nur in jeder zweiten Woche, gezählt ab der Woche von „since". */
+   gelten nur in jeder zweiten Woche, gezählt ab der Woche von „since".
+   Monatliche Blöcke ("monatlich") prüfen den Monatstag von „since" (am
+   29./30./31. in kürzeren Monaten auf das Monatsende geklemmt). */
 function onDay(b, dayKey, dayIdx) {
   // b.bis (einschließlich): letzter Tag eines mehrtägigen ganztägigen
   // Eintrags bzw. Ende einer Serie (Feedback 2026-11).
   if (!istSerie(b)) return b.ganztag && b.bis ? (dayKey >= b.date && dayKey <= b.bis) : b.date === dayKey;
   if (b.bis && dayKey > b.bis) return false;
   if (b.ausnahmen && b.ausnahmen.includes(dayKey)) return false;
+  if (b.repeat === "monatlich") {
+    if (b.nacht && b.start === 0 && typeof state !== "undefined" && state && Array.isArray(state.blocks)) {
+      const p = state.blocks.find(x => x.id === b.nacht);
+      if (p && p.repeat === "monatlich" && p.end === 1440) {
+        const vor = tagDavor(dayKey);
+        return (!p.bis || vor <= p.bis) && !(p.ausnahmen && p.ausnahmen.includes(vor)) &&
+          monatlichAmTag(p.since || p.date, vor);
+      }
+    }
+    return monatlichAmTag(b.since || b.date, dayKey);
+  }
   if (b.day !== dayIdx) return false;
   if (b.since && dayKey < b.since) return false;
   if (b.repeat === "2wochen" && b.since) {
@@ -7314,6 +7505,10 @@ function fremdeFor(date, dayIdx) {
   return state.blocks.filter(b => !b.grob && !b.sug && !imPlan(b) && onDay(b, key, dayIdx));
 }
 
+/* Feste Ganztages-Einträge anderer Pläne an diesem Tag — fürs Band unter/über dem Raster. */
+function fremdeGanztagFor(dayKey, dayIdx) {
+  return state.blocks.filter(b => !b.sug && b.ganztag && !imPlan(b) && onDay(b, dayKey, dayIdx));
+}
 /* Die groben eines Tages, nach Abschnitt sortiert. */
 function grobeFor(dayKey, dayIdx) {
   const rang = { mo: 0, vm: 1, nm: 2, ab: 3 };
@@ -7621,13 +7816,13 @@ function areaIst(areaId) {
   return sum;
 }
 
-/* Alle Einträge einer Woche, chronologisch — Grundlage für den Rückblick. */
+/* Alle Einträge einer Woche im aktiven Plan, chronologisch — Grundlage für den Rückblick. */
 function wocheEintraege(mon) {
   const out = [];
   [0, 1, 2, 3, 4, 5, 6].forEach(i => {
     const key = iso(addDays(mon, i));
     state.blocks.forEach(b => {
-      if (b.sug) return;
+      if (b.sug || !imPlan(b)) return;
       if (onDay(b, key, i)) out.push({ b, key, i });
     });
   });
@@ -8883,6 +9078,7 @@ function restDesTagesBauen() {
   const jetzt = new Date().getHours() * 60 + new Date().getMinutes();
 
   state.blocks = state.blocks.filter(b => {
+    if (!imPlan(b)) return true;
     if (!(b.sug && b.date === heuteKey && !b.taskId)) return true;
     return b.grob ? abschnittVon(b.teil).bis <= jetzt : b.end <= jetzt;
   });
@@ -9227,8 +9423,8 @@ function zusageDurchspielen(minuten, areaId, montag) {
       if (passend.length < 3 && !passend.some(p => p.day.i === l.day.i)) passend.push(l);
     });
     const groesste = luecken.reduce((m, l) => (!m || l.laenge > m.laenge ? l : m), null);
-    // Offene Ziele dieser Woche — das, was bei einer engen Woche um Platz ringt.
-    const offeneZiele = state.areas
+    // Offene Ziele dieser Woche im aktiven Plan — das, was bei einer engen Woche um Platz ringt.
+    const offeneZiele = planBereiche()
       .map(a => ({ a, rest: Math.max(0, a.plan.goal * 60 - areaMinutes(a.id, false)) }))
       .filter(x => x.rest >= 15);
     return {
@@ -9245,7 +9441,8 @@ function zusageDurchspielen(minuten, areaId, montag) {
 function zusageSheet() {
   const heuteMon = mondayOf(new Date());
   const ersteWoche = mondayOf(anchor) < heuteMon ? heuteMon : mondayOf(anchor);
-  const standardBereich = (state.areas.find(a => /alltag/i.test(a.name)) || state.areas[state.areas.length - 1]).id;
+  const planList = planBereiche();
+  const standardBereich = (planList.find(a => /alltag/i.test(a.name)) || planList[planList.length - 1] || state.areas[0]).id;
   let titel = "", minuten = 120, areaId = standardBereich, montag = ersteWoche;
 
   modal((s, close) => {
@@ -9305,7 +9502,7 @@ function zusageSheet() {
     const malen = () => {
       chips(s.querySelector("#zDauer"), [[30, "30 min"], [60, "1 h"], [120, "2 h"], [180, "3 h"], [240, "4 h"], [360, "6 h"]],
         () => minuten, w => { minuten = w; });
-      chips(s.querySelector("#zBereich"), state.areas.map(a => [a.id, a.name]), () => areaId, w => { areaId = w; });
+      chips(s.querySelector("#zBereich"), planBereiche().map(a => [a.id, a.name]), () => areaId, w => { areaId = w; });
       const naechste = addDays(ersteWoche, 7);
       chips(s.querySelector("#zWoche"), [[iso(ersteWoche), ersteWoche.getTime() === heuteMon.getTime() ? "Diese Woche" : "KW " + isoWeek(ersteWoche)],
         [iso(naechste), naechste.getTime() === addDays(heuteMon, 7).getTime() ? "Nächste Woche" : "KW " + isoWeek(naechste)]],
@@ -9489,12 +9686,14 @@ async function wochenkarteZeichnen() {
   });
 
   // Marke
+  const pk = planInfo(aktiverPlan);
+  const kartenTitel = aktiverPlan ? ((pk.emoji ? pk.emoji + " " : "") + pk.name) : "Wochenplaner";
   const gruen = oklchRgb(0.36, 0.08, 150);
   pille(80, 80, 64, 64, gruen);
   x.strokeStyle = "#ffffff"; x.lineWidth = 6; x.lineCap = "round";
   [[98, 124, 108], [112, 124, 96], [126, 124, 112]].forEach(([sx, y1, y2]) => { x.beginPath(); x.moveTo(sx, y1); x.lineTo(sx, y2); x.stroke(); });
   x.fillStyle = oklchRgb(0.25, 0.03, 150); schrift(700, 38); x.textBaseline = "middle";
-  x.fillText("Wochenplaner", 164, 114);
+  x.fillText(kuerzen(kartenTitel, B - 240), 164, 114);
 
   // Woche
   x.textBaseline = "alphabetic";
@@ -9588,7 +9787,7 @@ function wochenkarteSheet() {
       if (!karte) return;
       const datei = new File([karte.blob], karte.dateiname, { type: "image/png" });
       if (navigator.canShare && navigator.canShare({ files: [datei] })) {
-        try { await navigator.share({ files: [datei], title: "Meine Woche" }); }
+        try { await navigator.share({ files: [datei], title: planInfo(aktiverPlan).name }); }
         catch (e) { /* abgebrochen: nichts zu tun */ }
       } else speichern.onclick();
     };
@@ -9733,9 +9932,9 @@ function renderGoals() {
   }
 
   if (!withGoal.length) {
-    list.innerHTML =
+    list.insertAdjacentHTML("beforeend",
       "<div class='empty'><b>Noch keine Wochenziele</b>Für alles ohne feste Uhrzeit: " +
-      "wie viele Stunden pro Woche? Zum Beispiel 10 h Lernen.</div>";
+      "wie viele Stunden pro Woche? Zum Beispiel 10 h Lernen.</div>");
     const b = document.createElement("button");
     b.className = "btn btn--primary btn--sm";
     b.textContent = "Wochenziel festlegen";
@@ -9902,13 +10101,14 @@ function regelnEditor(wrap, obj, selbstId, opts) {
   // ihn beim Speichern wortlos löschen.
   let ankerTageszeit = aAlt && aAlt.tageszeit ? aAlt.tageszeit : null;
 
+  const regId = "r" + uid();
   wrap.innerHTML =
     (zeigeFenster ?
       "<p class='goalrow__sub'>Nur an bestimmten Tagen/Uhrzeiten möglich?</p>" +
       "<div class='chipset rTage' style='margin-bottom:8px'></div>" +
       "<div class='sheet__cols' style='margin-bottom:6px'>" +
-        "<div><label class='label'>Von</label><input class='field rVon' type='time' step='900'></div>" +
-        "<div><label class='label'>Bis</label><input class='field rBis' type='time' step='900'></div>" +
+        "<div><label class='label' for='" + regId + "Von'>Von</label><input class='field rVon' id='" + regId + "Von' type='time' step='900'></div>" +
+        "<div><label class='label' for='" + regId + "Bis'>Bis</label><input class='field rBis' id='" + regId + "Bis' type='time' step='900'></div>" +
       "</div>" +
       "<p class='goalrow__sub' style='margin:0 0 14px' data-hint='f'></p>" : "") +
     "<p class='goalrow__sub'>Wann? Nach einem anderen Bereich, mit Puffer.</p>" +
@@ -9970,7 +10170,7 @@ function regelnEditor(wrap, obj, selbstId, opts) {
     aus.textContent = "Aus";
     aus.onclick = () => { ankerRef = null; ankerTageszeit = null; paintBereich(); paintAHint(); };
     bereichW.appendChild(aus);
-    state.areas.forEach(ar => {
+    planBereiche().forEach(ar => {
       if (selbstId && ar.id === selbstId) return;
       const c = document.createElement("button");
       c.type = "button"; c.className = "chip";
@@ -10078,11 +10278,11 @@ function goalsSheet() {
         // erste fokussierbare Feld; die Steinreihe ist aria-hidden, beide
         // schreiben über dasselbe Feld.
         "<div class='goalrow__head'>" +
-          "<span class='goalrow__name'><span class='goal__dot'></span>" + escapeHtml(a.name) +
+          "<span class='goalrow__name'><span class='goal__dot'></span><span class='goalrow__titel'>" + escapeHtml(a.name) + "</span>" +
             "<span class='goalrow__tags'></span></span>" +
         "</div>" +
         "<div class='goalrow__wert'>" +
-          "<input class='field goalrow__h' type='number' min='0' max='80' step='0.5' " +
+          "<input class='field goalrow__h' type='number' inputmode='decimal' min='0' max='80' step='0.5' " +
                  "aria-label='Stunden pro Woche für " + escapeHtml(a.name) + "'>" +
           "<span class='goalrow__unit'>h / Woche</span>" +
           "<button class='goalrow__halb' type='button' data-d='-1' " +
@@ -10113,8 +10313,8 @@ function goalsSheet() {
           "<p class='goalrow__sub'>Wann darf das stattfinden?</p>" +
           "<div class='chipset gDays' style='margin-bottom:14px'></div>" +
           "<div class='sheet__cols' style='margin-bottom:12px'>" +
-            "<div><label class='label'>Frühestens</label><input class='field gFrom' type='time' step='900'></div>" +
-            "<div><label class='label'>Spätestens</label><input class='field gTo' type='time' step='900'></div>" +
+            "<div><label class='label' for='gFrom-" + a.id + "'>Frühestens</label><input class='field gFrom' id='gFrom-" + a.id + "' type='time' step='900'></div>" +
+            "<div><label class='label' for='gTo-" + a.id + "'>Spätestens</label><input class='field gTo' id='gTo-" + a.id + "' type='time' step='900'></div>" +
           "</div>" +
           "<p class='goalrow__sub gKonflikt' style='margin:-6px 0 12px' hidden></p>" +
           "<p class='goalrow__sub'>Wo findet das statt? Daraus rechnet der Planer die Fahrzeit.</p>" +
@@ -10411,14 +10611,14 @@ function renderLoose() {
 
   const daten = tage.map(i => {
     const d = addDays(mon, i);
-    return { i, key: iso(d), items: grobeFor(iso(d), i) };
+    return { i, key: iso(d), items: grobeFor(iso(d), i), fremde: fremdeGanztagFor(iso(d), i) };
   });
 
-  if (!daten.some(x => x.items.length)) { band.hidden = true; return; }
+  if (!daten.some(x => x.items.length || x.fremde.length)) { band.hidden = true; return; }
   band.hidden = false;
   band.innerHTML = "";
   band.style.setProperty("--lcols", tage.length);
-  band.style.setProperty("--gutter", einTag ? "44px" : "56px");
+  band.style.removeProperty("--gutter");
 
   // Eine Zeile je Abschnitt, damit man sieht, wann am Tag es ungefähr sein soll.
   // Ganztägiges steht als eigene Zeile ganz oben — es gehört zu keinem Abschnitt.
@@ -10426,7 +10626,8 @@ function renderLoose() {
   [GANZTAG, ...ABSCHNITTE].forEach(abschnitt => {
     const passt = b => abschnitt === GANZTAG ? !!b.ganztag : (!b.ganztag && b.teil === abschnitt.id);
     const inZeile = daten.map(x => x.items.filter(passt));
-    if (!inZeile.some(l => l.length)) return;
+    const fremdeInZeile = abschnitt === GANZTAG ? daten.map(x => x.fremde) : daten.map(() => []);
+    if (!inZeile.some(l => l.length) && !fremdeInZeile.some(l => l.length)) return;
 
     const lab = document.createElement("div");
     lab.className = "loose__lab";
@@ -10459,6 +10660,21 @@ function renderLoose() {
         chip.onclick = () => blockSheet({ ...b }, daten[von].key);
         spur.appendChild(chip);
       });
+      const fremdeLaeufe = [];
+      fremdeInZeile.forEach((liste, n) => liste.forEach(b => {
+        const l = fremdeLaeufe.find(x => x.b === b && x.bis === n - 1);
+        if (l) l.bis = n; else fremdeLaeufe.push({ b, von: n, bis: n });
+      }));
+      fremdeLaeufe.forEach(({ b, von, bis }) => {
+        const pk = planInfo(planVon(areaById(b.areaId)));
+        const chip = document.createElement("div");
+        chip.className = "loosechip is-fremd" + (bis > von ? " is-lang" : "");
+        chip.style.gridColumn = (von + 1) + " / span " + (bis - von + 1);
+        chip.title = (pk.name ? pk.name + ": " : "") + b.title + " · " + ungefaehrText(b, " · ");
+        chip.innerHTML = "<span class='loosechip__t'>" + (pk.emoji ? escapeHtml(pk.emoji) + " " : "") + escapeHtml(b.title) + "</span>" +
+          (bis > von ? "<span class='loosechip__d'>" + (bis - von + 1) + " Tage</span>" : "");
+        spur.appendChild(chip);
+      });
       band.appendChild(spur);
       return;
     }
@@ -10477,14 +10693,30 @@ function renderLoose() {
         chip.title = (fertig ? "Erledigt: " : "") + b.title + " · " + ungefaehrText(b, " · ")
                    + (b.sug ? " (Vorschlag)" : "");
         let ganztagMeta = "";
-        if (b.ganztag && b.bis && b.bis > b.date && b.date <= daten[n].key && daten[n].key <= b.bis) {
+        if (!istSerie(b) && b.ganztag && b.bis && b.bis > b.date && b.date <= daten[n].key && daten[n].key <= b.bis) {
           const tageDiff = (x, y) => Math.round((new Date(x + "T12:00:00") - new Date(y + "T12:00:00")) / 864e5);
           ganztagMeta = "Tag " + (tageDiff(daten[n].key, b.date) + 1) + "/" + (tageDiff(b.bis, b.date) + 1);
+          chip.classList.add("is-lang");
         }
         chip.innerHTML = "<span class='loosechip__t'>" + escapeHtml(b.title) + "</span>" +
                          (ganztagMeta ? "<span class='loosechip__d'>" + ganztagMeta + "</span>"
                            : b.ganztag ? "" : "<span class='loosechip__d'>" + fmtDur(b.dauer) + "</span>");
         chip.onclick = () => (b.sug ? sugSheet(b) : blockSheet({ ...b }, daten[n].key));
+        cell.appendChild(chip);
+      });
+      fremdeInZeile[n].forEach(b => {
+        const pk = planInfo(planVon(areaById(b.areaId)));
+        const chip = document.createElement("div");
+        chip.className = "loosechip is-fremd";
+        let ganztagMeta = "";
+        if (!istSerie(b) && b.bis && b.bis > b.date && b.date <= daten[n].key && daten[n].key <= b.bis) {
+          const tageDiff = (x, y) => Math.round((new Date(x + "T12:00:00") - new Date(y + "T12:00:00")) / 864e5);
+          ganztagMeta = "Tag " + (tageDiff(daten[n].key, b.date) + 1) + "/" + (tageDiff(b.bis, b.date) + 1);
+          chip.classList.add("is-lang");
+        }
+        chip.title = (pk.name ? pk.name + ": " : "") + b.title + " · " + ungefaehrText(b, " · ");
+        chip.innerHTML = "<span class='loosechip__t'>" + (pk.emoji ? escapeHtml(pk.emoji) + " " : "") + escapeHtml(b.title) + "</span>" +
+          (ganztagMeta ? "<span class='loosechip__d'>" + ganztagMeta + "</span>" : "");
         cell.appendChild(chip);
       });
       band.appendChild(cell);
@@ -11108,7 +11340,9 @@ function attachColumnHandlers(col, hourH, visStart, visEnd) {
           if (targetCol && targetCol !== col) {
             b.day = +targetCol.dataset.day;
             b.date = targetCol.dataset.date;
-            if (istSerie(b) && b.since && b.date < b.since) b.since = b.date;
+            if (b.repeat === "monatlich") b.since = b.date;
+            else if (istSerie(b) && b.since && b.date < b.since) b.since = b.date;
+            if (b.bis && b.date > b.bis) b.bis = b.date;
           }
           // fix (Stufe 11): von Hand gezogen — der Verteiler rührt den Block
           // beim nächsten Durchlauf nicht mehr an.
@@ -11303,7 +11537,12 @@ function holdToMove(e, blockNode, b, col, hourH, tapAbbrechen, visStart, visEnd)
   const origStart = b.start, len = b.end - b.start;
   let pendStart = origStart, dragging = false;
 
-  // Dieselbe Rückmeldung wie beim Anlegen (holdToCreate) — ein Fingerdruck
+  // Verschieben aus der Agenda (nur bei kurzem/langem Druck) & Details öffnen
+  // per Tipp auf den Titel.
+  const colRect = col.getBoundingClientRect();
+  const darfQuer = document.querySelectorAll("#grid .daycol").length > 1 && !b.nacht;
+  let targetCol = col, badge = null;
+  const stopScroll = ev => { if (dragging && ev.cancelable) ev.preventDefault(); };
   // auf einen Block soll sich beim Halten nicht anders anfühlen als einer
   // auf freier Fläche.
   const ghost = document.createElement("div");
@@ -11320,8 +11559,16 @@ function holdToMove(e, blockNode, b, col, hourH, tapAbbrechen, visStart, visEnd)
     ghost.remove();
     blockDragAktiv = true;
     tapAbbrechen();
+    blockNode.style.touchAction = "none";
+    document.addEventListener("touchmove", stopScroll, { passive: false });
     if (navigator.vibrate) navigator.vibrate(12);
     blockNode.classList.add("is-dragging");
+    if (!badge) {
+      badge = document.createElement("span");
+      badge.className = "dragzeit num";
+      badge.textContent = fmtTime(pendStart) + "–" + fmtTime(pendStart + len);
+      blockNode.appendChild(badge);
+    }
   };
   // Über Mitternacht (b.nacht): ein Teil allein lässt sich nicht ziehen,
   // sonst risse das Paar auseinander. Tippen öffnet den Editor wie immer,
@@ -11333,6 +11580,20 @@ function holdToMove(e, blockNode, b, col, hourH, tapAbbrechen, visStart, visEnd)
       const delta = snap((ev.clientY - y0) / hourH * 60);
       pendStart = clamp(origStart + delta, dayStart * 60, dayEnd * 60 - len);
       blockNode.style.top = ((pendStart - dayStart * 60) / 60 * hourH) + "px";
+      if (darfQuer && document.elementsFromPoint) {
+        const hit = document.elementsFromPoint(ev.clientX, ev.clientY).find(x => x.classList && x.classList.contains("daycol"));
+        if (hit && hit !== targetCol) {
+          targetCol.classList.remove("is-dragziel");
+          targetCol = hit;
+          targetCol.classList.add("is-dragziel");
+        }
+        const dx = targetCol !== col ? targetCol.getBoundingClientRect().left - colRect.left : 0;
+        blockNode.style.transform = dx ? "translateX(" + dx + "px)" : "";
+      }
+      if (badge) {
+        const tagK = targetCol !== col ? DAY_SHORT[+targetCol.dataset.day] + " · " : "";
+        badge.textContent = tagK + fmtTime(pendStart) + "–" + fmtTime(pendStart + len);
+      }
       return;
     }
     if (Math.abs(ev.clientY - y0) > TAP_SLOP || Math.abs(ev.clientX - x0) > TAP_SLOP) {
@@ -11344,6 +11605,7 @@ function holdToMove(e, blockNode, b, col, hourH, tapAbbrechen, visStart, visEnd)
     document.removeEventListener("pointermove", move);
     document.removeEventListener("pointerup", onUp);
     document.removeEventListener("pointercancel", onCancel);
+    document.removeEventListener("touchmove", stopScroll);
   };
   // pointerup übernimmt den neuen Stand, pointercancel (vom System
   // unterbrochene Geste) verwirft ihn — renderAll() zeichnet in dem Fall
@@ -11355,10 +11617,24 @@ function holdToMove(e, blockNode, b, col, hourH, tapAbbrechen, visStart, visEnd)
     ghost.remove();
     if (dragging) {
       blockNode.classList.remove("is-dragging");
+      blockNode.style.touchAction = "";
+      blockNode.style.transform = "";
+      document.querySelectorAll(".daycol.is-dragziel").forEach(x => x.classList.remove("is-dragziel"));
+      if (badge) { badge.remove(); badge = null; }
       blockDragAktiv = false;
       // fix (Stufe 11): von Hand gezogen — der Verteiler rührt den Block
       // beim nächsten Durchlauf nicht mehr an.
-      if (commit) { b.start = pendStart; b.end = pendStart + len; b.fix = true; save(); }
+      if (commit) {
+        b.start = pendStart; b.end = pendStart + len; b.fix = true;
+        if (targetCol && targetCol !== col) {
+          b.day = +targetCol.dataset.day;
+          b.date = targetCol.dataset.date;
+          if (b.repeat === "monatlich") b.since = b.date;
+          else if (istSerie(b) && b.since && b.date < b.since) b.since = b.date;
+          if (b.bis && b.date > b.bis) b.bis = b.date;
+        }
+        save();
+      }
       renderAll();
     }
   };
@@ -11660,7 +11936,7 @@ function nachtPaar(b) {
   if (!p || p.grob || p.nacht !== b.id) return null;
   const [erst, zweit] = b.start === 0 && b.end !== 1440 ? [p, b] : [b, p];
   const passt = erst.end === 1440 && zweit.start === 0 && zweit.day === (erst.day + 1) % 7 &&
-    (istSerie(erst) ? istSerie(zweit) : zweit.date === tagDanach(erst.date));
+    (istSerie(erst) ? erst.repeat === zweit.repeat : zweit.date === tagDanach(erst.date));
   return passt ? { erst, zweit } : null;
 }
 
@@ -12021,7 +12297,9 @@ function blockSheet(draft, dayKey, opts = {}) {
   let hakenTag = dayKey || draft.date;
   // Die Woche, in der der Eintrag liegt — über das Datumsfeld frei wählbar
   // (Feedback 2026-11: Termine in drei Wochen ohne Hinblättern).
-  let mon = draft.date && !istSerie(draft) ? mondayOf(new Date(draft.date + "T12:00:00")) : mondayOf(anchor);
+  let mon = (draft.repeat === "monatlich" && hakenTag)
+    ? mondayOf(new Date(hakenTag + "T12:00:00"))
+    : (draft.date && !istSerie(draft) ? mondayOf(new Date(draft.date + "T12:00:00")) : mondayOf(anchor));
   // Über Mitternacht: immer der erste Teil, mit dem Ende des zweiten.
   const paar = isNew ? null : nachtPaar(state.blocks.find(x => x.id === draft.id));
   if (paar) {
@@ -12030,12 +12308,15 @@ function blockSheet(draft, dayKey, opts = {}) {
   }
   // draft.tage: mehrere Tage aus der Schnelleingabe („Mo Do"); nur im Entwurf,
   // gespeichert wird wie immer aus `days`.
-  let days = new Set(isNew && Array.isArray(draft.tage) && draft.tage.length ? draft.tage : [draft.day]);
+  const initDay = (draft.repeat === "monatlich" && hakenTag)
+    ? (new Date(hakenTag + "T12:00:00").getDay() + 6) % 7
+    : draft.day;
+  let days = new Set(isNew && Array.isArray(draft.tage) && draft.tage.length ? draft.tage : [initDay]);
 
   // Lieblingssteine nur im frischen, noch leeren Eintrag — wer schon einen
   // Titel hat (Kopie, Aufgabe, „Passt das noch?"), braucht keine Abkürzung.
   const lieblinge = isNew && !draft.title && !draft.taskId ? lieblingsSteine() : [];
-  const hatDetails = (draft.repeat === "weekly" || draft.repeat === "2wochen") ||
+  const hatDetails = istSerie(draft) ||
     !!draft.ortId || !!draft.ort || !!draft.notiz || !!(draft.schritte && draft.schritte.length);
 
   modal((s, close) => {
@@ -12075,7 +12356,8 @@ function blockSheet(draft, dayKey, opts = {}) {
         "<div class='chipset' id='bDauer'></div>" +
       "</div>" +
       "<div class='sheet__row' id='bBisRow' hidden><label class='label' for='bBis' id='bBisLab'>Endet am</label>" +
-        "<input class='field' id='bBis' type='date'>" +
+        "<div class='datumzeile'><input class='field' id='bBis' type='date'>" +
+        "<button type='button' class='btn btn--icon btn--ghost datumzeile__weg' id='bBisWeg' aria-label='Enddatum entfernen' hidden>×</button></div>" +
         "<div id='bBisHint' style='font-size:var(--t-sm);color:var(--text-faint);margin-top:6px;line-height:1.45'></div>" +
         "<p class='field-error' id='bBisError' role='status' hidden></p></div>" +
       "<div class='sheet__row' id='bSperrtRow' hidden>" +
@@ -12111,6 +12393,7 @@ function blockSheet(draft, dayKey, opts = {}) {
       const teile = [];
       if (repeatMode === "weekly") teile.push("Wöchentlich");
       else if (repeatMode === "2wochen") teile.push("Alle 2 Wochen");
+      else if (repeatMode === "monatlich") teile.push("Monatlich");
       const o = ortInp ? ortInp.value.trim() : "";
       if (o) teile.push(o);
       if (notizFeld && notizFeld.value.trim()) teile.push("Notiz");
@@ -12226,14 +12509,14 @@ function blockSheet(draft, dayKey, opts = {}) {
       if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); schrittDazu(); }
     });
     schritteMalen();
-    // ---- Wiederholung: drei Zustände statt eines Hakens (Chips statt
-    // Dropdown — bei drei überschaubaren Werten sofort anklickbar, der
+    // ---- Wiederholung: vier Zustände statt eines Hakens (Chips statt
+    // Dropdown — bei überschaubaren Werten sofort anklickbar, der
     // gewählte Rhythmus ist ohne weiteren Klick sichtbar).
-    repeatMode = draft.repeat === "2wochen" ? "2wochen" : draft.repeat === "weekly" ? "weekly" : "none";
+    repeatMode = draft.repeat === "monatlich" ? "monatlich" : draft.repeat === "2wochen" ? "2wochen" : draft.repeat === "weekly" ? "weekly" : "none";
     const repWrap = s.querySelector("#bRepeat");
     const paintRepeat = () => {
       repWrap.innerHTML = "";
-      [["none", "Einmalig"], ["weekly", "Wöchentlich"], ["2wochen", "Alle 2 Wochen"]].forEach(([wert, text]) => {
+      [["none", "Einmalig"], ["weekly", "Wöchentlich"], ["2wochen", "Alle 2 Wochen"], ["monatlich", "Monatlich"]].forEach(([wert, text]) => {
         const c = document.createElement("button");
         c.type = "button"; c.className = "chip";
         c.setAttribute("aria-pressed", String(repeatMode === wert));
@@ -12467,12 +12750,14 @@ function blockSheet(draft, dayKey, opts = {}) {
         };
         dayWrap.appendChild(c);
       }
-      const rhythmus = repeatMode === "2wochen" ? "alle 2 Wochen" : "jede Woche";
       const erster = addDays(mon, Math.min(...days));
       datumFeld.value = iso(erster);
+      const rhythmus = repeatMode === "monatlich" ? "monatlich" : repeatMode === "2wochen" ? "alle 2 Wochen" : "jede Woche";
       const zeigen = repeatMode !== "none" || days.size > 1;
       hint.hidden = !zeigen;
       hint.textContent = !zeigen ? ""
+        : repeatMode === "monatlich" && (!isNew || days.size === 1)
+        ? "Jeden " + erster.getDate() + ". des Monats" + (erster.getDate() >= 29 ? " (in kürzeren Monaten am Monatsende)." : ".")
         : repeatMode !== "none"
         ? (isNew && days.size > 1 ? days.size + " Einträge, " + rhythmus : "Taucht " + rhythmus + " auf.")
         : [...days].sort().map(i => DAY_SHORT[i]).join(", ");
@@ -12485,6 +12770,7 @@ function blockSheet(draft, dayKey, opts = {}) {
       const d = new Date(datumFeld.value + "T12:00:00");
       mon = mondayOf(d);
       days = new Set([(d.getDay() + 6) % 7]);
+      if (bisFeld.value && bisFeld.value < datumFeld.value) bisFeld.value = "";
       paintDays(); pruefeZeit();
     });
 
@@ -12500,11 +12786,15 @@ function blockSheet(draft, dayKey, opts = {}) {
     let sperrtManuell = !isNew;
     sperrtBox.checked = !!draft.sperrt;
     sperrtBox.addEventListener("change", () => { sperrtManuell = true; });
+    const bisWeg = s.querySelector("#bBisWeg");
     bisFeld.value = draft.bis || "";
+    bisWeg.onclick = () => { bisFeld.value = ""; paintBis(); };
     function paintBis() {
       const serie = repeatMode !== "none";
       bisRow.hidden = !serie && !ganztag;
       sperrtRow.hidden = !ganztag;
+      bisFeld.min = datumFeld.value || "";
+      bisWeg.hidden = !bisFeld.value;
       if (ganztag && !sperrtManuell) {
         sperrtBox.checked = !!bisFeld.value && !!datumFeld.value && bisFeld.value > datumFeld.value;
       }
@@ -12528,6 +12818,7 @@ function blockSheet(draft, dayKey, opts = {}) {
     bisFeld.addEventListener("input", paintBis);
     bisFeld.addEventListener("change", paintBis);
     paintDays();
+    const ursprDatum = datumFeld.value;
 
     const foot = document.createElement("div");
     foot.className = "sheet__foot sheet__foot--eintrag";
@@ -12541,10 +12832,10 @@ function blockSheet(draft, dayKey, opts = {}) {
           state.blocks = state.blocks.filter(x => x.id !== draft.id && !(paar && x.id === paar.zweit.id));
           save(); close(); renderAll(); toastUndo("Eintrag gelöscht");
         };
-        // Eine Serie zu löschen trifft jede (bzw. jede zweite) Woche, nicht
-        // nur die angezeigte. Das passierte bisher ohne jede Nachfrage.
+        // Eine Serie zu löschen trifft jede (bzw. jede zweite) Woche oder jeden
+        // Monat, nicht nur die angezeigte. Das passierte bisher ohne Nachfrage.
         if (istSerie(draft)) {
-          const rhythmus = draft.repeat === "2wochen" ? "alle 2 Wochen" : "in jeder Woche";
+          const rhythmus = draft.repeat === "monatlich" ? "jeden Monat" : draft.repeat === "2wochen" ? "alle 2 Wochen" : "in jeder Woche";
           const d = hakenTag ? new Date(hakenTag + "T12:00:00") : null;
           const tagText = d ? DAY_LONG[(d.getDay() + 6) % 7] + ", " + d.getDate() + "." + (d.getMonth() + 1) + "." : "diesen Termin";
           const nur = () => {
@@ -12559,12 +12850,15 @@ function blockSheet(draft, dayKey, opts = {}) {
             }
             save(); close(); renderAll(); toast("Termin am " + tagText + " übersprungen");
           };
+          const titel = draft.repeat === "monatlich" ? "Monatlicher Eintrag"
+            : draft.repeat === "2wochen" ? "Zweiwöchentlicher Eintrag" : "Wöchentlicher Eintrag";
+          const zeitraum = draft.repeat === "monatlich" ? "Monaten" : "Wochen";
           // push: true — bei „Abbrechen" bleibt der halb ausgefüllte Editor
           // dahinter erhalten statt zu verschwinden.
-          confirmSheet(draft.repeat === "2wochen" ? "Zweiwöchentlicher Eintrag" : "Wöchentlicher Eintrag",
+          confirmSheet(titel,
             "„" + (draft.title || "Ohne Titel") + "“ steht " + rhythmus + ". Nur diesen Termin (" + tagText + ") " +
-            "überspringen, oder ihn aus allen Wochen löschen — auch aus den kommenden?",
-            "Aus allen Wochen löschen", weg, { push: true, extra: hakenTag ? { label: "Nur diesen Termin", onClick: nur } : null });
+            "überspringen, oder ihn aus allen " + zeitraum + " löschen — auch aus den kommenden?",
+            "Aus allen " + zeitraum + " löschen", weg, { push: true, extra: hakenTag ? { label: "Nur diesen Termin", onClick: nur } : null });
         } else weg();
       };
       foot.appendChild(del);
@@ -12574,7 +12868,7 @@ function blockSheet(draft, dayKey, opts = {}) {
       // nur ein zweiter Weg dorthin.
       const move = document.createElement("button");
       move.className = "btn btn--leise"; move.type = "button"; move.textContent = "Verschieben";
-      move.onclick = () => { close(); moveSheet(draft.id); };
+      move.onclick = () => { close(); moveSheet(draft.id, hakenTag); };
       foot.appendChild(move);
 
       // Kopieren (Prüfung 2026-11): derselbe Termin noch einmal, an einem
@@ -12616,7 +12910,11 @@ function blockSheet(draft, dayKey, opts = {}) {
       // „Bis 00:00" heißt bis Mitternacht desselben Tages.
       const en = parseTime(to.value) === 0 ? 1440 : parseTime(to.value);
       const nacht = ueberNacht();
-      const list = [...days];
+      // Bei mehrtägigem Ganztags-Zeitraum (mit Enddatum b.bis) nur einen
+      // zusammenhängenden Block anlegen, keine überlappenden Duplikate je Chip.
+      const list = (isNew && ganztag && bis && datumFeld.value)
+        ? [(new Date(datumFeld.value + "T12:00:00").getDay() + 6) % 7]
+        : [...days];
       // Grobe Blöcke tragen ihre Dauer und den Abschnitt; start/end bleiben
       // nur als Anhaltspunkt gefüllt, damit Sortierungen weiter funktionieren.
       // Ganztägig = grob ohne Dauer (s. migrate()).
@@ -12700,6 +12998,7 @@ function blockSheet(draft, dayKey, opts = {}) {
           toast("Dieser Eintrag wurde inzwischen entfernt");
           return;
         }
+        const altRepeat = b.repeat;
         b.title = title.value.trim() || "Ohne Titel";
         b.areaId = draft.areaId;
         b.day = list[0];
@@ -12707,13 +13006,20 @@ function blockSheet(draft, dayKey, opts = {}) {
         b.repeat = repeatMode;
         Object.assign(b, textFelder());
         // since ist der Anker der Serie (bei "weekly" das Startdatum, bei
-        // "2wochen" zusätzlich die Parität). Ein bereits gesetztes since
-        // bleibt stehen — nur eine neu begonnene Serie bekommt eines, und
-        // zwar das Datum, auf dem sie hier gerade liegt: der Termin steht
-        // dann sichtbar dort, wo er gerade hingelegt wurde, am wenigsten
-        // überraschend für alles, was danach kommt.
-        if (repeatMode !== "none" && !b.since) b.since = b.date;
-        if (repeatMode === "none") delete b.since;
+        // "2wochen" zusätzlich die Parität, bei "monatlich" der Monatstag).
+        // Bestehendes since bleibt beim bloßen Umbenennen erhalten — wird die
+        // Wiederholung neu gewählt oder gezielt auf ein anderes Datum/eine
+        // andere Parität verschoben, rückt since mit.
+        if (repeatMode !== "none") {
+          if (!b.since || b.date < b.since) b.since = b.date;
+          else if (repeatMode === "2wochen" && (altRepeat !== "2wochen" || (b.date !== ursprDatum && Math.round((mondayOf(new Date(b.date + "T12:00:00")) - mondayOf(new Date(b.since + "T12:00:00"))) / 604800000) % 2 !== 0))) {
+            b.since = b.date;
+          } else if (repeatMode === "monatlich" && (altRepeat !== "monatlich" || b.date !== ursprDatum)) {
+            b.since = b.date;
+          }
+        } else {
+          delete b.since;
+        }
         Object.assign(b, grobFelder());
         if (!b.grob) { delete b.teil; delete b.dauer; }
         aufraeumen(b);
@@ -13065,8 +13371,12 @@ function taskEl(t) {
     else if (dx <= -WISCH_AB && go) go.click();
     gewischt = true;
   };
+  const wischAbbruch = () => {
+    if (!wAktiv) return;
+    wAktiv = false; wachse = null; wdx = 0; wischZeigen(0);
+  };
   row.addEventListener("pointerup", wischEnde);
-  row.addEventListener("pointercancel", wischEnde);
+  row.addEventListener("pointercancel", wischAbbruch);
   row.addEventListener("click", e => {
     if (gewischt) { gewischt = false; e.stopPropagation(); e.preventDefault(); }
   }, true);
@@ -13126,7 +13436,8 @@ function taskSheet(t) {
       "<div class='chipset' id='tkDauer'></div>" +
       "<div id='tkDauerHint' style='font-size:var(--t-sm);color:var(--text-faint);margin-top:8px;line-height:1.5'></div></div>" +
       "<div class='sheet__row'><label class='label' for='tkFrist'>Fällig bis <span style='font-weight:400'>(optional)</span></label>" +
-      "<input class='field' id='tkFrist' type='date' style='max-width:200px'>" +
+      "<div class='datumzeile'><input class='field' id='tkFrist' type='date' style='max-width:200px'>" +
+      "<button type='button' class='btn btn--icon btn--ghost datumzeile__weg' id='tkFristWeg' aria-label='Frist entfernen' hidden>×</button></div>" +
       "<div style='font-size:var(--t-sm);color:var(--text-faint);margin-top:8px;line-height:1.5'>" +
       "Der Planer sucht dann zuerst einen Platz bis zu diesem Tag.</div></div>" +
       "<div class='sheet__row'><label class='switch'><input type='checkbox' id='tkFrog'> " +
@@ -13139,7 +13450,13 @@ function taskSheet(t) {
     titel.oninput = () => titel.setCustomValidity("");
     const schritt = s.querySelector("#tkSchritt");
     const fristFeld = s.querySelector("#tkFrist");
+    const fristWeg = s.querySelector("#tkFristWeg");
     fristFeld.value = t.frist || "";
+    const fristWegSync = () => { fristWeg.hidden = !fristFeld.value; };
+    fristWeg.onclick = () => { fristFeld.value = ""; fristWegSync(); };
+    fristFeld.addEventListener("input", fristWegSync);
+    fristFeld.addEventListener("change", fristWegSync);
+    fristWegSync();
     schritt.value = t.schritt || "";
     const notiz = s.querySelector("#tkNotiz");
     notiz.value = t.notiz || "";
@@ -13236,7 +13553,7 @@ function taskSheet(t) {
       if (notiz.value.trim()) t.notiz = notiz.value.trim().slice(0, 2000); else delete t.notiz;
       t.areaId = areaId;
       if (dauer) t.dauer = dauer; else delete t.dauer;
-      if (wichtig && !t.frog) state.tasks.forEach(x => x.frog = false);
+      if (wichtig && !t.frog) state.tasks.forEach(x => { if (bereichImPlan(x.areaId)) x.frog = false; });
       t.frog = wichtig;
       const geplant = aufgabenBlock(t);
       if (geplant) { geplant.title = t.title; geplant.areaId = areaId; geplant.frog = wichtig; }
@@ -13347,9 +13664,9 @@ function terminAusEingabe(text, basis) {
   const aus = { title: "", erkannt: [] };
   if (roh.areaId) aus.areaId = roh.areaId;
   // Wiederholung
-  const rep = t.match(/\s(alle\s(?:2|zwei)\sWochen|zweiwöchentlich|jede\sWoche|wöchentlich)(?=\s)/i);
+  const rep = t.match(/\s(alle\s(?:2|zwei)\sWochen|zweiwöchentlich|jede\sWoche|wöchentlich|jeden\sMonat|monatlich)(?=\s)/i);
   if (rep) {
-    aus.repeat = /2|zwei/i.test(rep[1]) ? "2wochen" : "weekly";
+    aus.repeat = /monat/i.test(rep[1]) ? "monatlich" : /2|zwei/i.test(rep[1]) ? "2wochen" : "weekly";
     t = t.replace(rep[0], " ");
   }
   // Tage: Spanne „Mo–Fr", einzelne Kürzel/Namen, heute/morgen
@@ -13400,7 +13717,7 @@ function terminAusEingabe(text, basis) {
   if (aus.tage) aus.erkannt.push(aus.tage.map(i => DAY_SHORT[i]).join(", "));
   if (aus.date) aus.erkannt.push(aus.date === iso(new Date()) ? "heute" : "morgen");
   if (aus.start !== undefined) aus.erkannt.push(fmtTime(aus.start) + "–" + fmtTime(aus.end % 1440));
-  if (aus.repeat) aus.erkannt.push(aus.repeat === "weekly" ? "wöchentlich" : "alle 2 Wochen");
+  if (aus.repeat) aus.erkannt.push(aus.repeat === "weekly" ? "wöchentlich" : aus.repeat === "2wochen" ? "alle 2 Wochen" : "monatlich");
   if (aus.areaId) aus.erkannt.push(areaById(aus.areaId).name);
   return aus;
 }
@@ -13453,7 +13770,7 @@ function renderAgenda() {
   const heute = dayKey === iso(new Date());
   const jetzt = new Date().getHours() * 60 + new Date().getMinutes();
 
-  const wichtig = state.tasks.find(t => t.frog && !t.done);
+  const wichtig = state.tasks.find(t => t.frog && !t.done && bereichImPlan(t.areaId));
   // Stufe C Punkt C3: das Hero-Label heißt nur am heutigen Tag "Heute
   // zählt" — an einem anderen Tag im Tagesstreifen (der seine Tagesform
   // korrekt "Sonntag, 9.8." nennt) wäre "Heute" schlicht falsch.
@@ -13599,14 +13916,15 @@ function renderAgenda() {
           const nOk = b.schritte.filter(x => schrittOk(b, x, dayKey)).length;
           sub = (sub ? sub + " · " : "") + "✓ " + nOk + "/" + b.schritte.length;
         }
-        html += "<label class='agenda__row" + (e.grob ? " agenda__row--grob" : "") + (fertig ? " is-on" : "")
+        const titelPlain = b.title || a.name;
+        html += "<div class='agenda__row" + (e.grob ? " agenda__row--grob" : "") + (fertig ? " is-on" : "")
           + "' style='--h:" + a.hue + "'>"
-          + "<input type='checkbox' class='agenda__check' data-id='" + b.id + "'" + (fertig ? " checked" : "") + ">"
-          + "<span class='agenda__body'><span class='agenda__line'>"
-          + "<span class='agenda__title'>" + escapeHtml(b.title || a.name) + "</span>"
+          + "<input type='checkbox' class='agenda__check' data-id='" + b.id + "' aria-label='Erledigt: " + escapeHtml(titelPlain) + "'" + (fertig ? " checked" : "") + ">"
+          + "<span class='agenda__body' role='button' tabindex='0' aria-label='" + escapeHtml(titelPlain) + ", " + escapeHtml(zeit) + " — Details öffnen'><span class='agenda__line'>"
+          + "<span class='agenda__title'>" + escapeHtml(titelPlain) + "</span>"
           + "<span class='agenda__time num'>" + zeit + "</span></span>"
           + (sub ? "<span class='agenda__sub'>" + sub + "</span>" : "")
-          + "</span></label>";
+          + "</span></div>";
       });
       html += "</div>";
     }
@@ -13689,8 +14007,11 @@ function renderAgenda() {
   if (vorschlagBtn) vorschlagBtn.onclick = () => verteilenMitGate(() => {
     const r = buildSuggestions();
     save(); renderAll();
-    if (!r.placed) toast((r.hinweise && r.hinweise[0]) || "Kein Platz gefunden — Zeitfenster erweitern?");
-    else toast("Vorschlag steht — schau, ob's dir passt");
+    if (!r.placed) {
+      const hatZiele = planBereiche().some(a => a.plan && a.plan.goal > 0);
+      const hatAufgaben = state.tasks.some(t => !t.done && !t.geplant && (t.dauer || 0) >= 15 && bereichImPlan(t.areaId));
+      toast((r.hinweise && r.hinweise[0]) || (!hatZiele && !hatAufgaben ? "Noch keine Wochenziele oder Aufgaben in diesem Plan" : "Kein Platz gefunden — Zeitfenster erweitern?"));
+    } else toast("Vorschlag steht — schau, ob's dir passt");
   });
   const restTagBtn = $("#restTagBtn");
   if (restTagBtn) restTagBtn.onclick = () => {
@@ -13756,7 +14077,7 @@ function renderAgenda() {
         abhaken(b, dayKey, true, btn);
         save(); renderAll();
       } else if (art === "schieben") {
-        moveSheet(b.id);
+        moveSheet(b.id, dayKey);
       } else if (art === "aufgabe") {
         // Wie unlinkTask() beim Löschen einer Aufgabe (5389 ff.), nur
         // umgekehrt: der Block geht, die Aufgabe bleibt — und entsteht neu,
@@ -13786,7 +14107,8 @@ function renderAgenda() {
   // sonst risse das querySelector(".agenda__check") unten ins Leere.
   box.querySelectorAll(".agenda__row:not(.is-vorschlag)").forEach(row => {
     const id = row.querySelector(".agenda__check").dataset.id;
-    row.title = "Lange drücken zum Verschieben";
+    const body = row.querySelector(".agenda__body");
+    row.title = "Antippen für Details · Lange drücken zum Verschieben";
     let timer = null, longPressed = false, move = null;
     const cancel = () => {
       clearTimeout(timer);
@@ -13814,7 +14136,7 @@ function renderAgenda() {
         longPressed = true;
         if (navigator.vibrate) navigator.vibrate(12);
         const b = state.blocks.find(x => x.id === id);
-        if (b) moveSheet(b.id);
+        if (b) moveSheet(b.id, dayKey);
       }, HOLD_TIME);
     });
     // v1.35: Wischen nach rechts hakt ab (oder hebt den Haken auf) — nur mit
@@ -13857,18 +14179,32 @@ function renderAgenda() {
           cb.dispatchEvent(new Event("change"));
         } else if (wdx <= -WISCH_AB) {
           const b = state.blocks.find(x => x.id === id);
-          if (b) moveSheet(b.id);
+          if (b) moveSheet(b.id, dayKey);
         }
       }
       wischZeigen(0);
     };
+    const wischAbbruch = () => {
+      if (!wAktiv) return;
+      wAktiv = false; wachse = null; wdx = 0; wischZeigen(0);
+    };
     row.addEventListener("pointerup", wischEnde);
-    row.addEventListener("pointercancel", wischEnde);
-    // Der Klick, der nach dem Loslassen folgt, würde sonst als Label-Klick
-    // den Haken umschalten — genau das soll nach einem langen Druck oder
-    // einem Wischen nicht mehr passieren.
+    row.addEventListener("pointercancel", wischAbbruch);
+    // Kurzer Tipp auf den Text öffnet Details (wie im Raster und bei Aufgaben);
+    // nach langem Druck oder Wischen wird der Folge-Klick unterdrückt.
+    if (body) {
+      body.addEventListener("click", e => {
+        if (longPressed || gewischt) { e.preventDefault(); longPressed = false; gewischt = false; return; }
+        editBlock(id, dayKey);
+      });
+      body.addEventListener("keydown", e => {
+        if (e.key !== "Enter" && e.key !== " ") return;
+        e.preventDefault();
+        editBlock(id, dayKey);
+      });
+    }
     row.addEventListener("click", e => {
-      if (longPressed || gewischt) { e.preventDefault(); longPressed = false; gewischt = false; }
+      if (longPressed || gewischt) { e.preventDefault(); e.stopPropagation(); longPressed = false; gewischt = false; }
     });
   });
 }
@@ -13977,21 +14313,36 @@ function relieveSheet() {
         row.innerHTML =
           "<div class='reliefrow__txt'>" +
             "<div class='reliefrow__title'><span class='goal__dot'></span>" + escapeHtml(blk.title) + "</div>" +
-            "<div class='reliefrow__time num'>" + fmtTime(blk.start) + "–" + fmtTime(blk.end) +
+            "<div class='reliefrow__time num'>" + (blk.grob ? ungefaehrText(blk) : fmtTime(blk.start) + "–" + fmtTime(blk.end)) +
             (blk.title === area.name ? "" : " · " + escapeHtml(area.name)) + "</div>" +
           "</div>";
 
         const move = document.createElement("button");
         move.className = "btn btn--sm"; move.type = "button"; move.textContent = "Verschieben";
-        move.onclick = () => { close(); moveSheet(blk.id); };
+        move.onclick = () => { close(); moveSheet(blk.id, currentDayIso()); };
 
         const del = document.createElement("button");
         del.className = "btn btn--sm btn--danger"; del.type = "button"; del.textContent = "Streichen";
         del.onclick = () => {
-          unlinkTask(blk);
-          state.blocks = state.blocks.filter(x => x.id !== blk.id);
-          save(); renderAll(); paint();
-          toastUndo("Gestrichen");
+          const tagKey = currentDayIso();
+          const paar = nachtPaar(blk);
+          if (istSerie(blk)) {
+            const erst = paar ? paar.erst : blk;
+            const ausTag = paar && paar.zweit.id === blk.id ? tagDavor(tagKey) : tagKey;
+            erst.ausnahmen = [...(erst.ausnahmen || []).filter(x => x !== ausTag), ausTag];
+            if (paar) {
+              const folge = tagDanach(ausTag);
+              paar.zweit.ausnahmen = [...(paar.zweit.ausnahmen || []).filter(x => x !== folge), folge];
+            }
+            save(); renderAll(); paint();
+            toastUndo("Für heute gestrichen");
+          } else {
+            unlinkTask(blk);
+            if (paar) unlinkTask(paar.zweit);
+            state.blocks = state.blocks.filter(x => x.id !== blk.id && !(paar && x.id === paar.zweit.id));
+            save(); renderAll(); paint();
+            toastUndo("Gestrichen");
+          }
         };
 
         row.append(move, del);
@@ -14013,18 +14364,27 @@ function relieveSheet() {
 
 /* Einen Block auf einen anderen Tag schieben — sucht dort die nächste
    freie Stelle, statt ihn blind auf dieselbe Uhrzeit zu setzen. */
-function moveSheet(id) {
+function moveSheet(id, tagKey) {
   let blk = state.blocks.find(x => x.id === id);
   if (!blk) return;
   // Über Mitternacht: immer den ersten Teil verschieben, der zweite folgt.
   const paar = nachtPaar(blk);
   if (paar) blk = paar.erst;
+  const ursprTag = tagKey || (weekDays().find(d => onDay(blk, d.key, d.i)) || {}).key || blk.date;
+  const tageDiff = (x, y) => Math.round((new Date(x + "T12:00:00") - new Date(y + "T12:00:00")) / 864e5);
+  const mehrTage = blk.ganztag && !istSerie(blk) && blk.bis && blk.bis > blk.date ? tageDiff(blk.bis, blk.date) : 0;
+  const dauerInfo = blk.ganztag
+    ? (mehrTage > 0 ? "Ganztägig · " + (mehrTage + 1) + " Tage" : "Ganztägig")
+    : blk.grob
+    ? "Ungefähr " + fmtDur(blk.dauer) + " (" + abschnittVon(blk.teil).name + ")"
+    : "Dauer " + fmtDur(blk.end - blk.start + (paar ? paar.zweit.end : 0));
+
   modal((s, close) => {
     s.innerHTML =
       "<h2 class='sheet__title'>Verschieben</h2>" +
       "<p style='margin:0 0 6px;font-size:var(--t-body)'><b>" + escapeHtml(blk.title) + "</b></p>" +
       "<p style='margin:0 0 18px;color:var(--text-muted);font-size:var(--t-body)'>" +
-      "Dauer " + fmtDur(blk.end - blk.start + (paar ? paar.zweit.end : 0)) + " · auf welchen Tag?</p>" +
+      dauerInfo + " · auf welchen Tag?</p>" +
       "<div class='chipset chipset--tage' id='mvDays'></div>" +
       "<div id='mvHint' style='font-size:var(--t-sm);color:var(--text-faint);margin-top:14px;min-height:18px'></div>";
 
@@ -14038,7 +14398,7 @@ function moveSheet(id) {
       c.type = "button"; c.className = "chip";
       c.textContent = DAY_SHORT[day.i];
       const vergangen = day.key < heuteKey;
-      const selbst = (istSerie(blk) ? blk.day === day.i : blk.date === day.key);
+      const selbst = onDay(blk, day.key, day.i);
       c.disabled = vergangen || selbst;
       if (c.disabled) c.style.opacity = ".4";
       c.onclick = () => {
@@ -14053,45 +14413,80 @@ function moveSheet(id) {
           toast("Auf " + DAY_LONG[day.i] + ", " + fmtTime(blk.start) + " geschoben");
           return;
         }
-        const passende = freeGaps(day, { from: null, to: null, days: [day.i] }, areaById(blk.areaId))
-          .filter(g => g.end - g.start >= laenge);
-        if (!passende.length) { hint.textContent = "Am " + DAY_LONG[day.i] + " ist kein Platz von " + fmtDur(laenge) + " frei."; return; }
-
-        // Die Stelle nehmen, die der bisherigen Uhrzeit am nächsten liegt.
-        // Vorher war es immer die früheste — der Serienabend landete dadurch
-        // um sieben Uhr morgens.
         let ziel = null;
-        passende.forEach(g => {
-          const st = clamp(blk.start, g.start, g.end - laenge);
-          const d = Math.abs(st - blk.start);
-          if (!ziel || d < ziel.d) ziel = { st, d };
-        });
+        if (!blk.grob) {
+          const passende = freeGaps(day, { from: null, to: null, days: [day.i] }, areaById(blk.areaId))
+            .filter(g => g.end - g.start >= laenge);
+          if (!passende.length) { hint.textContent = "Am " + DAY_LONG[day.i] + " ist kein Platz von " + fmtDur(laenge) + " frei."; return; }
+
+          // Die Stelle nehmen, die der bisherigen Uhrzeit am nächsten liegt.
+          // Vorher war es immer die früheste — der Serienabend landete dadurch
+          // um sieben Uhr morgens.
+          passende.forEach(g => {
+            const st = clamp(blk.start, g.start, g.end - laenge);
+            const d = Math.abs(st - blk.start);
+            if (!ziel || d < ziel.d) ziel = { st, d };
+          });
+        }
 
         const schieben = () => {
           blk.repeat = "none";
           delete blk.since;
+          delete blk.ausnahmen;
+          if (!blk.ganztag) delete blk.bis;
           blk.day = day.i;
           blk.date = day.key;
-          blk.start = ziel.st;
-          blk.end = ziel.st + laenge;
+          if (mehrTage > 0) blk.bis = iso(addDays(new Date(day.key + "T12:00:00"), mehrTage));
+          if (!blk.grob) {
+            blk.start = ziel.st;
+            blk.end = ziel.st + laenge;
+          }
           // fix (Stufe 11): von Hand verschoben — der Verteiler rührt den
           // Block beim nächsten Durchlauf nicht mehr an.
           blk.fix = true;
           save(); close(); renderAll();
-          toast("Auf " + DAY_LONG[day.i] + ", " + fmtTime(blk.start) + " geschoben");
+          toast(blk.grob ? "Auf " + DAY_LONG[day.i] + " geschoben" : "Auf " + DAY_LONG[day.i] + ", " + fmtTime(blk.start) + " geschoben");
+        };
+
+        const nurDiesen = () => {
+          blk.ausnahmen = [...(blk.ausnahmen || []).filter(x => x !== ursprTag), ursprTag];
+          const einzel = {
+            id: uid(), title: blk.title, areaId: blk.areaId,
+            day: day.i, date: day.key, repeat: "none",
+            grob: !!blk.grob, frog: false, fix: true
+          };
+          if (blk.ganztag) {
+            einzel.ganztag = true; einzel.teil = "mo"; einzel.dauer = 0; einzel.start = 0; einzel.end = 0;
+            if (blk.sperrt) einzel.sperrt = true;
+          } else if (blk.grob) {
+            einzel.teil = blk.teil; einzel.dauer = blk.dauer;
+            einzel.start = blk.start; einzel.end = blk.end;
+          } else {
+            einzel.start = ziel.st; einzel.end = ziel.st + laenge;
+          }
+          if (blk.ortId) einzel.ortId = blk.ortId;
+          if (blk.ort) einzel.ort = blk.ort;
+          if (blk.notiz) einzel.notiz = blk.notiz;
+          if (blk.schritte && blk.schritte.length) einzel.schritte = blk.schritte.map(x => ({ t: x.t }));
+          state.blocks.push(einzel);
+          save(); close(); renderAll();
+          toast("Nur diesen Termin auf " + DAY_LONG[day.i] + (blk.grob ? "" : ", " + fmtTime(einzel.start)) + " geschoben");
         };
 
         // Eine Serie zu verschieben hat sie bisher stillschweigend in einen
-        // einzelnen Termin verwandelt — also von jedem Montag (bzw. jeder
-        // zweiten Woche) gelöscht.
+        // einzelnen Termin verwandelt — „Nur diesen Termin" lässt die Serie
+        // für alle künftigen Wochen/Monate bestehen.
         if (istSerie(blk)) {
-          const rhythmus = blk.repeat === "2wochen" ? "bisher alle 2 Wochen" : "bisher in jeder Woche";
+          const rhythmus = blk.repeat === "monatlich" ? "bisher jeden Monat" : blk.repeat === "2wochen" ? "bisher alle 2 Wochen" : "bisher in jeder Woche";
+          const titel = blk.repeat === "monatlich" ? "Monatlicher Eintrag"
+            : blk.repeat === "2wochen" ? "Zweiwöchentlicher Eintrag" : "Wöchentlicher Eintrag";
+          const wohin = blk.repeat === "monatlich" ? "aus den anderen Monaten" : "aus den anderen Wochen";
           // push: true — bei „Abbrechen" bleibt die Tagesauswahl dahinter
           // erhalten statt zu verschwinden.
-          confirmSheet(blk.repeat === "2wochen" ? "Zweiwöchentlicher Eintrag" : "Wöchentlicher Eintrag",
+          confirmSheet(titel,
             "„" + (blk.title || "Ohne Titel") + "“ steht " + rhythmus + ". Verschieben " +
-            "macht daraus einen einzelnen Termin — aus den anderen Wochen verschwindet er.",
-            "Trotzdem verschieben", schieben, { push: true });
+            "macht daraus einen einzelnen Termin — " + wohin + " verschwindet er.",
+            "Trotzdem verschieben", schieben, { push: true, extra: ursprTag ? { label: "Nur diesen Termin", onClick: nurDiesen } : null });
         } else schieben();
       };
       wrap.appendChild(c);
@@ -14618,8 +15013,8 @@ function settingsSheet(startSeite) {
         "<div id='sRitualHint' style='font-size:var(--t-sm);color:var(--text-faint);margin-top:8px'></div>" +
       "</div>" +
       "<div class='sheet__row sheet__cols' data-page='zeit'>" +
-        "<div><label class='label' for='sFrom'>Tag beginnt</label><input class='field' id='sFrom' type='number' min='0' max='12' step='1'></div>" +
-        "<div><label class='label' for='sTo'>Tag endet</label><input class='field' id='sTo' type='number' min='13' max='24' step='1'></div>" +
+        "<div><label class='label' for='sFrom'>Tag beginnt</label><input class='field' id='sFrom' type='number' inputmode='numeric' min='0' max='12' step='1'></div>" +
+        "<div><label class='label' for='sTo'>Tag endet</label><input class='field' id='sTo' type='number' inputmode='numeric' min='13' max='24' step='1'></div>" +
       "</div>" +
       "<div class='sheet__row' data-page='zeit'><span class='label'>Schlaf & Ruhe</span>" +
         "<label class='switch'><input type='checkbox' id='sSleepOn'> Feste Schlafenszeit</label>" +
@@ -14629,7 +15024,7 @@ function settingsSheet(startSeite) {
             "<div><label class='label' for='sSleepTo'>Aufstehen</label><input class='field' id='sSleepTo' type='time' step='900'></div>" +
           "</div>" +
           "<label class='label' for='sSleepWind'>Ruhezeit davor und danach (Minuten)</label>" +
-          "<input class='field' id='sSleepWind' type='number' min='0' max='180' step='15' style='max-width:140px'>" +
+          "<input class='field' id='sSleepWind' type='number' inputmode='numeric' min='0' max='180' step='15' style='max-width:140px'>" +
           "<div id='sSleepHint' style='font-size:var(--t-sm);color:var(--text-faint);margin-top:8px;line-height:1.5'></div>" +
         "</div>" +
       "</div>" +
@@ -14801,7 +15196,7 @@ function settingsSheet(startSeite) {
         heim.title = "Blöcke ohne eigenen Ort gelten als hier";
         heim.onclick = () => { state.settings.heimOrt = o.id; save(); paintOrte(); };
         const del = document.createElement("button");
-        del.className = "task__del"; del.innerHTML = "×";
+        del.className = "schritt__weg"; del.type = "button"; del.textContent = "×";
         del.setAttribute("aria-label", "Ort löschen");
         del.onclick = () => {
           state.orte = state.orte.filter(x => x.id !== o.id);
@@ -14827,7 +15222,7 @@ function settingsSheet(startSeite) {
         txt.className = "wegrow__txt";
         txt.textContent = ortName(pr.a) + " ↔ " + ortName(pr.b);
         const inp = document.createElement("input");
-        inp.className = "field wegrow__min"; inp.type = "number";
+        inp.className = "field wegrow__min"; inp.type = "number"; inp.inputMode = "numeric";
         inp.min = "0"; inp.max = "240"; inp.step = "5";
         inp.value = state.wege[pr.key] || 0;
         inp.setAttribute("aria-label", "Fahrzeit " + ortName(pr.a) + " nach " + ortName(pr.b));
@@ -14892,7 +15287,7 @@ function settingsSheet(startSeite) {
       save(); paint(); renderAll();
     };
     s.querySelector("#sExport").onclick = exportData;
-    s.querySelector("#sKalender").onclick = kalenderExport;
+    s.querySelector("#sKalender").onclick = () => kalenderExport();
     const kuerzelKnopf = s.querySelector("#sKuerzel");
     if (kuerzelKnopf) kuerzelKnopf.onclick = () => { close(); kuerzelSheet(); };
     s.querySelector("#sImport").onclick = importData;
@@ -14994,10 +15389,12 @@ const SETTINGS_SEITEN = [
       return pad2(state.settings.dayStart) + "–" + pad2(state.settings.dayEnd) + " Uhr"
         + (sl.on ? " · Schlaf ab " + fmtTime(sl.from) : " · keine Schlafenszeit");
     } },
-  { id: "bereiche", name: "Bereiche",            kurz: () => {
+  { id: "bereiche", name: "Bereiche & Pläne",    kurz: () => {
       const bereiche = planBereiche();
       const mitZiel = bereiche.filter(a => a.plan.goal > 0).length;
-      return bereiche.length + " Bereiche" + (mitZiel ? ", " + mitZiel + " mit Wochenziel" : "");
+      const nPlaene = plaene().length;
+      return bereiche.length + " Bereiche" + (mitZiel ? ", " + mitZiel + " mit Ziel" : "")
+        + (nPlaene > 1 ? " · " + nPlaene + " Pläne" : "");
     } },
   { id: "orte",     name: "Orte und Fahrzeiten", kurz: () => {
       const n = (state.orte || []).length;
@@ -15085,6 +15482,11 @@ function baueEinstellungsMenue(s, uebernehmen, fertigKnopf, startSeite) {
 
   const zeigeMenue = () => {
     uebernehmen();                       // Eingaben nicht verlieren beim Wechseln
+    s.removeAttribute("aria-label");
+    if (titel) {
+      if (!titel.id) titel.id = "modalTitle";
+      s.setAttribute("aria-labelledby", titel.id);
+    }
     titel.textContent = "Einstellungen";
     titel.hidden = false;
     zurueck.hidden = true;
@@ -15098,6 +15500,8 @@ function baueEinstellungsMenue(s, uebernehmen, fertigKnopf, startSeite) {
 
   const zeigeSeite = seite => {
     uebernehmen();
+    s.removeAttribute("aria-labelledby");
+    s.setAttribute("aria-label", seite.name);
     titel.hidden = true;
     zurueck.hidden = false;
     menue.hidden = true;
@@ -15313,14 +15717,17 @@ function icsFalten(zeile) {
   teile.push(akt);
   return teile.join("\r\n ");
 }
-function kalenderIcs() {
+function kalenderIcs(nurPlanId) {
   const jetzt = new Date();
   const stempel = jetzt.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+  const hatFilter = nurPlanId === null || typeof nurPlanId === "string";
+  const planTitel = hatFilter ? planInfo(nurPlanId).name : "Wochenplaner";
   const zeilen = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Wochenplaner//DE",
-    "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "X-WR-CALNAME:Wochenplaner"];
+    "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "X-WR-CALNAME:" + icsText(planTitel)];
   const orte = new Map((state.orte || []).map(o => [o.id, o.name]));
   state.blocks.forEach(b => {
     if (b.sug || (b.grob && !b.ganztag) || (!b.grob && !(b.end > b.start))) return;
+    if (hatFilter && planVon(areaById(b.areaId)) !== (nurPlanId || null)) return;
     // Über Mitternacht: der zweite Teil (ab 0:00) steckt im DTEND des ersten.
     const partner = b.nacht ? state.blocks.find(x => x.id === b.nacht) : null;
     if (partner && b.start === 0) return;
@@ -15329,7 +15736,8 @@ function kalenderIcs() {
       // Ab since (sonst ab dem gespeicherten Datum bzw. dieser Woche) den
       // ersten Tag suchen, an dem onDay() den Block wirklich zeigt.
       const ab = new Date((b.since || b.date || iso(mondayOf(new Date()))) + "T12:00:00");
-      for (let k = 0; k < 21 && !erster; k++) {
+      const maxTage = b.repeat === "monatlich" ? 65 : 21;
+      for (let k = 0; k < maxTage && !erster; k++) {
         const d = addDays(ab, k);
         if (onDay(b, iso(d), (d.getDay() + 6) % 7)) erster = d;
       }
@@ -15353,7 +15761,11 @@ function kalenderIcs() {
     else if (b.ort) zeilen.push("LOCATION:" + icsText(b.ort));
     if (b.notiz) zeilen.push("DESCRIPTION:" + icsText(b.notiz));
     if (istSerie(b)) {
-      zeilen.push("RRULE:FREQ=WEEKLY" + (b.repeat === "2wochen" ? ";INTERVAL=2" : "") +
+      const mTag = +((b.since || b.date || iso(erster)).slice(8, 10));
+      const rrule = b.repeat === "monatlich"
+        ? "RRULE:FREQ=MONTHLY;BYMONTHDAY=" + (mTag <= 28 ? mTag : (mTag === 29 ? "28,29;BYSETPOS=-1" : mTag === 30 ? "28,29,30;BYSETPOS=-1" : "28,29,30,31;BYSETPOS=-1"))
+        : "RRULE:FREQ=WEEKLY" + (b.repeat === "2wochen" ? ";INTERVAL=2" : "");
+      zeilen.push(rrule +
         (b.bis ? ";UNTIL=" + b.bis.replace(/-/g, "") + (b.ganztag ? "" : "T235959") : ""));
       (b.ausnahmen || []).slice().sort().forEach(a => {
         zeilen.push(b.ganztag ? "EXDATE;VALUE=DATE:" + a.replace(/-/g, "")
@@ -15365,15 +15777,19 @@ function kalenderIcs() {
   zeilen.push("END:VCALENDAR");
   return zeilen.map(icsFalten).join("\r\n") + "\r\n";
 }
-function kalenderExport() {
-  const ics = kalenderIcs();
+function kalenderExport(nurPlanId) {
+  const planFilter = (nurPlanId === null || typeof nurPlanId === "string") ? nurPlanId : undefined;
+  const ics = kalenderIcs(planFilter);
   const anzahl = (ics.match(/BEGIN:VEVENT/g) || []).length;
   if (!anzahl) { toast("Noch keine Termine mit fester Uhrzeit"); return; }
   const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = "wochenplaner-termine-" + iso(new Date()) + ".ics";
+  const slug = planFilter !== undefined
+    ? "-" + planInfo(planFilter).name.toLowerCase().replace(/[^a-z0-9äöüß]+/g, "-").replace(/^-|-$/g, "")
+    : "";
+  a.download = "wochenplaner" + slug + "-termine-" + iso(new Date()) + ".ics";
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
   toast(anzahl === 1 ? "1 Termin exportiert" : anzahl + " Termine exportiert");

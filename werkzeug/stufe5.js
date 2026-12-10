@@ -157,19 +157,30 @@ const ok = (bed, txt) => { console.log((bed ? '   OK   ' : '   FEHLER ') + txt);
     await p.waitForTimeout(150);
   }
 
-  /* ---- kurzer Tipp auf Agenda-Zeile schaltet weiterhin den Haken ------- */
-  console.log('\n## Kurzer Tipp auf die Agenda-Zeile schaltet weiterhin den Haken');
+  /* ---- kurzer Tipp auf den Titel oeffnet Details; Kreis hakt ab ------- */
+  console.log('\n## Kurzer Tipp auf Agenda-Titel oeffnet Details, Kreis hakt ab');
   const vor = await p.evaluate(() => {
     const dayKey = iso(addDays(mondayOf(anchor), (new Date().getDay() + 6) % 7));
     return istErledigt(state.blocks.find(x => x.id === 'blk-test'), dayKey);
   });
   await p.click(".agenda__row:has([data-id='blk-test']) .agenda__title");
   await p.waitForTimeout(150);
+  const editTitel = await p.evaluate(() => document.querySelector('.sheet__title')?.textContent);
+  const nachTitel = await p.evaluate(() => {
+    const dayKey = iso(addDays(mondayOf(anchor), (new Date().getDay() + 6) % 7));
+    return istErledigt(state.blocks.find(x => x.id === 'blk-test'), dayKey);
+  });
+  ok(editTitel === 'Eintrag bearbeiten', 'Tipp auf Agenda-Titel oeffnet Details (' + editTitel + ')');
+  ok(nachTitel === vor, 'Haken blieb beim Tipp auf den Titel unveraendert (' + vor + ')');
+  await p.keyboard.press('Escape');
+  await p.waitForTimeout(150);
+  await p.click(".agenda__check[data-id='blk-test']");
+  await p.waitForTimeout(150);
   const nach = await p.evaluate(() => {
     const dayKey = iso(addDays(mondayOf(anchor), (new Date().getDay() + 6) % 7));
     return istErledigt(state.blocks.find(x => x.id === 'blk-test'), dayKey);
   });
-  ok(vor === true && nach === false, 'kurzer Tipp hat umgeschaltet (' + vor + ' -> ' + nach + ')');
+  ok(vor === true && nach === false, 'Tipp auf Kreis schaltet um (' + vor + ' -> ' + nach + ')');
 
   console.log('\n=== Konsolenfehler: ' + (konsolenfehler.length ? konsolenfehler.join(' | ') : 'keine'));
   if (konsolenfehler.length) fehler.push('Konsolenfehler aufgetreten');

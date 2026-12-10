@@ -170,6 +170,42 @@ const ok = (bed, txt) => { console.log((bed ? '   OK   ' : '   FEHLER ') + txt);
   console.log(`9) Scrollversuch auf .block__resize -> scrollTop ${handle.scrollTopVorher} -> ${scrollTopNachher} (soll: veraendert)`);
   ok(scrollTopNachher !== handle.scrollTopVorher, '9) Ein am Resize-Streifen begonnener Scrollversuch scrollt tatsaechlich (kein touch-action:none mehr auf coarse-Zeigern)');
 
+  /* ---- 10) 3-Tage-Touch-Drag ueber Spalten hinweg (Mo -> Mi +15 min) ---- */
+  const drag3 = await p.evaluate(async () => {
+    mobilTage = 3; selectedDayIdx = 0; tagModusSync(); renderAll();
+    const mon = mondayOf(anchor);
+    const b1 = state.blocks.find(x => x.id === 'b1');
+    b1.day = 0; b1.date = iso(mon); b1.start = 10 * 60; b1.end = 11 * 60;
+    renderAll();
+    const el = document.querySelector('.block[data-id="b1"]');
+    const colMi = document.querySelector('.daycol[data-day="2"]');
+    const r = el.getBoundingClientRect(), rZ = colMi.getBoundingClientRect();
+    const hourH = parseFloat(getComputedStyle(document.getElementById('grid')).getPropertyValue('--hourh')) || 52;
+    const dy = hourH / 60 * SNAP;
+    const sx = r.left + r.width / 2, sy = r.top + Math.min(20, r.height / 2);
+    const ex = rZ.left + rZ.width / 2, ey = sy + dy;
+    el.dispatchEvent(new PointerEvent('pointerdown', {
+      pointerId: 2, pointerType: 'touch', isPrimary: true, bubbles: true, cancelable: true, clientX: sx, clientY: sy
+    }));
+    await new Promise(res => setTimeout(res, 450));
+    document.dispatchEvent(new PointerEvent('pointermove', {
+      pointerId: 2, pointerType: 'touch', bubbles: true, clientX: ex, clientY: ey
+    }));
+    const dragText = (el.querySelector('.dragzeit') || {}).textContent || '';
+    document.dispatchEvent(new PointerEvent('pointerup', {
+      pointerId: 2, pointerType: 'touch', bubbles: true, clientX: ex, clientY: ey
+    }));
+    await new Promise(res => setTimeout(res, 150));
+    const nach = state.blocks.find(x => x.id === 'b1');
+    return {
+      day: nach.day, date: nach.date, erwDate: iso(addDays(mon, 2)),
+      start: nach.start, dragText, modalOffen: !!document.querySelector('.sheet')
+    };
+  });
+  console.log('10) 3-Tage-Touch-Drag (Mo -> Mi) ->', JSON.stringify(drag3));
+  ok(drag3.day === 2 && drag3.date === drag3.erwDate && drag3.start === 615 && drag3.dragText.includes('Mi') && !drag3.modalOffen,
+    '10) 3-Tage-Touch-Drag verschiebt Block per langem Druck auf Mittwoch +15 min ohne Editor');
+
   console.log('\nFehler:', fehler.length ? fehler : 'keine');
   await b.close();
   process.exit(fehler.length ? 1 : 0);

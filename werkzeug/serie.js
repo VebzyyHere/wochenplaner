@@ -536,6 +536,163 @@ const ok = (bed, txt) => { console.log((bed ? '   OK    ' : '   FEHLER ') + txt)
   ok(rotBeweis.alt === true, 'Rot-Beweis: der unveränderte Stand (onDay ohne Ausnahmeprüfung) zeigt den ausgenommenen Termin fälschlich weiter (erwartetes Rot)');
   ok(rotBeweis.neu === false, 'Grün-Gegenprobe: der aktuelle Stand blendet ihn korrekt aus');
 
+  /* ---- i) Monatliche Termine + Verschieben/Entlasten von Serien ---- */
+  console.log('\n## i) Monatliche Termine, Monatsende-Klemmung, Editor-Anker, Export, Einzelverschiebung & Entlasten');
+
+  // i-1 & i-2: onDay() monatlich (inkl. 31./Schaltjahr, bis, ausnahmen, Über-Mitternacht)
+  const monatsTest = await p.evaluate(() => {
+    const b = { id: 'm1', repeat: 'monatlich', since: '2026-01-31', bis: '2028-03-31', ausnahmen: ['2026-05-31'], day: 5, date: '2026-01-31' };
+    state = freshState(); migrate(state);
+    anchor = mondayOf(new Date('2026-02-25T12:00:00'));
+    const e1 = { id: 'mn1', title: 'Nachtschicht', areaId: state.areas[0].id, day: 5, date: '2026-01-31', repeat: 'monatlich', since: '2026-01-31', start: 1320, end: 1440, nacht: 'mn2' };
+    const e2 = { id: 'mn2', title: 'Nachtschicht', areaId: state.areas[0].id, day: 6, date: '2026-02-01', repeat: 'monatlich', since: '2026-02-01', start: 0, end: 120, nacht: 'mn1' };
+    state.blocks = [e1, e2];
+    const vorAusnahme1 = onDay(e1, '2026-02-28', 5);
+    const vorAusnahme2 = onDay(e2, '2026-03-01', 6);
+    e1.ausnahmen = ['2026-02-28'];
+    const nachAusnahme2 = onDay(e2, '2026-03-01', 6);
+    return {
+      jan31: onDay(b, '2026-01-31', 5),
+      feb28: onDay(b, '2026-02-28', 5),
+      mar31: onDay(b, '2026-03-31', 1),
+      apr30: onDay(b, '2026-04-30', 3),
+      maiAusnahme: onDay(b, '2026-05-31', 6),
+      schaltFeb28: onDay(b, '2028-02-28', 0),
+      schaltFeb29: onDay(b, '2028-02-29', 1),
+      davor: onDay(b, '2025-12-31', 2),
+      nachBis: onDay(b, '2028-04-30', 6),
+      vorAusnahme1, vorAusnahme2, nachAusnahme2
+    };
+  });
+  ok(monatsTest.jan31 && monatsTest.feb28 && monatsTest.mar31 && monatsTest.apr30, 'i-1) monatlich am 31. trifft Jan 31, Feb 28, Mar 31, Apr 30');
+  ok(monatsTest.maiAusnahme === false, 'i-1) monatlich beachtet b.ausnahmen');
+  ok(monatsTest.schaltFeb28 === false && monatsTest.schaltFeb29 === true, 'i-1) monatlich am 31. trifft im Schaltjahr 2028 den 29.2.');
+  ok(monatsTest.davor === false && monatsTest.nachBis === false, 'i-1) monatlich endet außerhalb since..bis');
+  ok(monatsTest.vorAusnahme1 && monatsTest.vorAusnahme2 && monatsTest.nachAusnahme2 === false, 'i-2) monatlich Über-Mitternacht folgt dem Monatsende und der Ausnahme des Vortags');
+
+  // i-3: Editor behält since='2026-01-31' beim Umbenennen am 28.2., verschiebt since bei #bDatum-Änderung
+  await p.evaluate(() => {
+    state = freshState(); migrate(state);
+    anchor = mondayOf(new Date('2026-02-28T12:00:00'));
+    state.blocks = [{
+      id: 'm-edit', title: 'Monatsabschluss', areaId: state.areas[0].id,
+      day: 5, date: '2026-01-31', repeat: 'monatlich', since: '2026-01-31', start: 600, end: 660, frog: false
+    }];
+    save(); renderAll();
+    editBlock('m-edit', '2026-02-28');
+  });
+  await p.waitForTimeout(300);
+  await p.fill('#bTitle', 'Monatsabschluss neu');
+  await p.click('.sheet__foot .btn--primary');
+  await p.waitForTimeout(200);
+  const nachUmbenennen = await p.evaluate(() => state.blocks.find(x => x.id === 'm-edit').since);
+  ok(nachUmbenennen === '2026-01-31', 'i-3a) Editor behält since=2026-01-31 beim reinen Umbenennen am 28.2. (' + nachUmbenennen + ')');
+
+  await p.evaluate(() => editBlock('m-edit', '2026-02-28'));
+  await p.waitForTimeout(300);
+  await p.fill('#bDatum', '2026-02-15');
+  await p.dispatchEvent('#bDatum', 'change');
+  await p.waitForTimeout(150);
+  await p.click('.sheet__foot .btn--primary');
+  await p.waitForTimeout(200);
+  const nachDatum = await p.evaluate(() => state.blocks.find(x => x.id === 'm-edit').since);
+  ok(nachDatum === '2026-02-15', 'i-3b) Editor setzt since auf das neu gewählte Datum (' + nachDatum + ')');
+
+  // i-4 & i-5: Schnelleingabe, .ics RRULE und #teilen= Roundtrip
+  const parseUndExport = await p.evaluate(() => {
+    state = freshState(); migrate(state);
+    const parsed = terminAusEingabe('Miete 10:00 monatlich');
+    state.blocks = [
+      { id: 'mi15', title: 'Miete', areaId: state.areas[0].id, day: 5, date: '2026-08-15', repeat: 'monatlich', since: '2026-08-15', start: 600, end: 630 },
+      { id: 'mi31', title: 'Abrechnung', areaId: state.areas[0].id, day: 4, date: '2026-07-31', repeat: 'monatlich', since: '2026-07-31', start: 720, end: 750 }
+    ];
+    const ics = kalenderIcs();
+    const url = planLinkBauen(null);
+    const gelesen = planLinkLesen(url.slice(url.indexOf('#teilen=')));
+    return { repeat: parsed.repeat, ics, linkBlocks: gelesen ? gelesen.blocks.map(x => x[8]) : [] };
+  });
+  ok(parseUndExport.repeat === 'monatlich', 'i-4) terminAusEingabe erkennt "monatlich"');
+  ok(parseUndExport.ics.includes('RRULE:FREQ=MONTHLY;BYMONTHDAY=15'), 'i-5a) kalenderIcs schreibt FREQ=MONTHLY;BYMONTHDAY=15');
+  ok(parseUndExport.ics.includes('RRULE:FREQ=MONTHLY;BYMONTHDAY=28,29,30,31;BYSETPOS=-1'), 'i-5b) kalenderIcs klemmt den 31. per BYSETPOS=-1');
+  ok(parseUndExport.linkBlocks.every(r => r === 'monatlich') && parseUndExport.linkBlocks.length === 2, 'i-5c) #teilen= erhält repeat="monatlich"');
+
+  // i-6: moveSheet "Nur diesen Termin" schiebt nur die gewählte Instanz
+  await p.evaluate(() => {
+    state = freshState(); migrate(state);
+    anchor = mondayOf(new Date('2026-08-03T12:00:00'));
+    state.blocks = [{
+      id: 'mv-serie', title: 'Standup', areaId: state.areas[0].id,
+      day: 2, date: '2026-08-05', repeat: 'weekly', since: '2026-08-05', start: 600, end: 630, frog: false
+    }];
+    save(); renderAll();
+    moveSheet('mv-serie', '2026-08-05');
+  });
+  await p.waitForTimeout(300);
+  await p.click("#mvDays button:has-text('Fr')");
+  await p.waitForTimeout(300);
+  await p.click(".sheet__foot button:has-text('Nur diesen Termin')");
+  await p.waitForTimeout(300);
+  const nachNurDiesem = await p.evaluate(() => {
+    const orig = state.blocks.find(x => x.id === 'mv-serie');
+    const neu = state.blocks.find(x => x.id !== 'mv-serie' && x.date === '2026-08-07');
+    return {
+      origAusnahme: orig ? orig.ausnahmen : null,
+      origMi: orig ? onDay(orig, '2026-08-05', 2) : null,
+      origNaechste: orig ? onDay(orig, '2026-08-12', 2) : null,
+      neuRepeat: neu ? neu.repeat : null,
+      neuDay: neu ? neu.day : null
+    };
+  });
+  ok(Array.isArray(nachNurDiesem.origAusnahme) && nachNurDiesem.origAusnahme.includes('2026-08-05'), 'i-6) "Nur diesen Termin" setzt Ausnahme auf altes Datum');
+  ok(nachNurDiesem.origMi === false && nachNurDiesem.origNaechste === true, 'i-6) Serie bleibt ab nächster Woche aktiv');
+  ok(nachNurDiesem.neuRepeat === 'none' && nachNurDiesem.neuDay === 4, 'i-6) Einzelkopie landet am Zieltag mit repeat=none');
+
+  // i-7: moveSheet mit mehrtägigem Ganztags-Block verschiebt bis mit
+  await p.evaluate(() => {
+    state = freshState(); migrate(state);
+    anchor = mondayOf(new Date('2026-08-03T12:00:00'));
+    state.blocks = [{
+      id: 'mv-festival', title: 'Festival', areaId: state.areas[0].id,
+      day: 4, date: '2026-08-07', bis: '2026-08-09', repeat: 'none', grob: true, ganztag: true, teil: 'mo', dauer: 0, start: 0, end: 0
+    }];
+    save(); renderAll();
+    moveSheet('mv-festival', '2026-08-07');
+  });
+  await p.waitForTimeout(300);
+  await p.click("#mvDays button:has-text('Mi')");
+  await p.waitForTimeout(300);
+  const nachFestival = await p.evaluate(() => {
+    const b = state.blocks.find(x => x.id === 'mv-festival');
+    return { date: b.date, bis: b.bis, spanneDa: onDay(b, '2026-08-05', 2) && onDay(b, '2026-08-07', 4) };
+  });
+  ok(nachFestival.date === '2026-08-05' && nachFestival.bis === '2026-08-07' && nachFestival.spanneDa, 'i-7) Mehrtägiges Ganztag-Verschieben behält die Tageslänge (' + nachFestival.date + ' bis ' + nachFestival.bis + ')');
+
+  // i-8: relieveSheet "Streichen" bei Serie überspringt nur heute
+  await p.evaluate(() => {
+    state = freshState(); migrate(state);
+    anchor = new Date(); selectedDayIdx = (new Date().getDay() + 6) % 7;
+    state.areas.forEach(a => { a.plan.must = false; });
+    state.days['2026-08-03'] = { energy: 'low' };
+    state.blocks = [{
+      id: 'rel-serie', title: 'Sport', areaId: state.areas[0].id,
+      day: 0, date: '2026-08-03', repeat: 'weekly', since: '2026-08-03', start: 1080, end: 1140, frog: false
+    }];
+    save(); renderAll();
+    relieveSheet();
+  });
+  await p.waitForTimeout(300);
+  await p.click("#reliefList button:has-text('Streichen')");
+  await p.waitForTimeout(250);
+  const nachRelief = await p.evaluate(() => {
+    const b = state.blocks.find(x => x.id === 'rel-serie');
+    return {
+      da: !!b,
+      heuteAus: b ? onDay(b, '2026-08-03', 0) : null,
+      naechsteWoche: b ? onDay(b, '2026-08-10', 0) : null
+    };
+  });
+  ok(nachRelief.da && nachRelief.heuteAus === false && nachRelief.naechsteWoche === true, 'i-8) relieveSheet "Streichen" trägt Ausnahme für heute ein statt die ganze Serie zu löschen');
+
   console.log('\n=== Konsolenfehler: ' + (konsolenfehler.length ? konsolenfehler.join(' | ') : 'keine'));
   if (konsolenfehler.length) fehler.push('Konsolenfehler aufgetreten');
 

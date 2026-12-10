@@ -182,6 +182,95 @@ const ok = (bed, txt) => { console.log((bed ? '   OK    ' : '   FEHLER ') + txt)
   ok(g2.scroll <= 1 && g2.doc <= 360, 'g) Plan-Studio ohne waagerechtes Scrollen');
   if (process.env.WP_BILD) await t.screenshot({ path: path.join(process.env.WP_BILD, 'planstudio-handy.png') });
 
+  console.log('=== g2) Isolation, Festival-Band, Teilen, pointercancel & Ausrichtung ===');
+  {
+    const px = await seite({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
+    await basis(px);
+    const isoRes = await px.evaluate(() => {
+      // Zweitplan (Festival) mit eigenem Block, Nachtpaar, gespeichertem Ort und Aufgabe
+      state.orte = [{ id: 'o-b', name: 'Mainstage' }];
+      const pid = planAnlegen(PLAN_VORLAGEN[0], 'Festival', '🎪', '2026-11-27');
+      const acts = state.areas.find(a => planVon(a) === pid);
+      state.tasks.find(t => t.id === 't1').frog = true; // Schwerpunkt in Meine Woche
+      state.tasks.push({ id: 'tf1', title: 'Zelt checken', areaId: acts.id, done: false, frog: true });
+      // Mehrtägiger Festival-Block Fr-So + Nacht-Paar
+      state.blocks.push(
+        { id: 'fg1', title: 'Sommerfestival', areaId: acts.id, day: 4, date: '2026-11-27', bis: '2026-11-29', repeat: 'none', start: 0, end: 0, grob: true, ganztag: true, sperrt: true, frog: false },
+        { id: 'fn1', title: 'Afterhour', areaId: acts.id, day: 5, date: '2026-11-28', repeat: 'none', start: 23 * 60, end: 1440, grob: false, nacht: 'fn2', ortId: 'o-b', frog: false },
+        { id: 'fn2', title: 'Afterhour', areaId: acts.id, day: 6, date: '2026-11-29', repeat: 'none', start: 0, end: 180, grob: false, nacht: 'fn1', ortId: 'o-b', frog: false }
+      );
+      // Rückblick & Zusage im Zweitplan
+      const mon = mondayOf(new Date('2026-11-27T12:00:00'));
+      const we = wocheEintraege(mon).length;
+      const zd = zusageDurchspielen(60, acts.id, mon).offeneZiele.length;
+      // regelnEditor bietet keine Bereiche aus Meine Woche an
+      const wrap = document.createElement('div');
+      regelnEditor(wrap, acts, acts.id, { fenster: false });
+      const ankerNamen = [...wrap.querySelectorAll('.rBereich .chip')].map(c => c.textContent).join(',');
+      // Teilen-Link erhält Nacht-Paar und Ort
+      const link = planLinkBauen(pid);
+      const parsed = planLinkLesen('#' + link.split('#')[1]);
+      planLinkImportSheet(parsed);
+      document.querySelector('.sheet .btn--primary').click();
+      const impNacht = state.blocks.filter(b => b.title === 'Afterhour' && b.nacht && !['fn1', 'fn2'].includes(b.id));
+      const impOrt = impNacht[0] ? impNacht[0].ort : '';
+      // Zurück zu Meine Woche: Schwerpunkt getrennt, restDesTagesBauen löscht Festival nicht, Festival sichtbar in #looseBand
+      planMerken(null);
+      state.blocks.push({ id: 'ms1', title: 'Sport', areaId: 'a3', day: 2, date: '2026-11-25', repeat: 'none', start: 1080, end: 1140, grob: false, sug: true, frog: false });
+      planMerken(pid);
+      restDesTagesBauen();
+      const mainSugNochDa = state.blocks.some(b => b.id === 'ms1');
+      planMerken(null);
+      anchor = new Date('2026-11-27T12:00:00'); selectedDayIdx = 2; renderAll();
+      const frogHaupt = document.querySelector('#agendaFrog').textContent;
+      const fremdChip = document.querySelector('#looseBand .loosechip.is-fremd');
+      return {
+        we, zd,
+        ankerSauber: !ankerNamen.includes('Arbeit'),
+        impPaar: impNacht.length === 2 && impNacht[0].nacht === impNacht[1].id,
+        impOrt,
+        mainSugNochDa,
+        frogHaupt,
+        fremdDa: !!fremdChip,
+        fremdPew: fremdChip ? getComputedStyle(fremdChip).pointerEvents : ''
+      };
+    });
+    ok(isoRes.we === 5 && isoRes.zd === 0 && isoRes.ankerSauber, 'g2a) wocheEintraege, zusageDurchspielen und regelnEditor pro Plan isoliert (' + JSON.stringify(isoRes) + ')');
+    ok(isoRes.mainSugNochDa && isoRes.frogHaupt === 'Steuer', 'g2b) restDesTagesBauen & Heute-zaehlt-Schwerpunkt pro Plan isoliert');
+    ok(isoRes.fremdDa && isoRes.fremdPew === 'none', 'g2c) Mehrtages-Festival erscheint in Meine Woche als schraffierte .loosechip.is-fremd');
+    ok(isoRes.impPaar && isoRes.impOrt === 'Mainstage', 'g2d) #teilen= erhaelt Nacht-Paar und Ortsnamen aus ortId');
+
+    // pointercancel auf Agenda-Zeile hakt nicht ab (auf m1 am Mi 25.11. ab 09:00, da Uhr 10:20 -> m1 laeuft, m2 Sa 28.11. -> wähle Sa 28.11. oder setze 09:00..10:00)
+    const cancelRes = await px.evaluate(() => {
+      anchor = new Date('2026-11-28T12:00:00'); selectedDayIdx = 5; setView('heute'); renderAll();
+      const row = document.querySelector('#agenda .agenda__row:not(.is-vorschlag)');
+      const cb = row.querySelector('.agenda__check');
+      const vorher = cb.checked;
+      row.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch', pointerId: 9, clientX: 50, clientY: 200 }));
+      row.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerType: 'touch', pointerId: 9, clientX: 150, clientY: 202 }));
+      row.dispatchEvent(new PointerEvent('pointercancel', { bubbles: true, pointerType: 'touch', pointerId: 9, clientX: 150, clientY: 202 }));
+      return { vorher, nachher: cb.checked };
+    });
+    ok(cancelRes.vorher === cancelRes.nachher, 'g2e) pointercancel auf Agenda-Zeile loest kein Abhaken aus');
+
+    // Querformat Sync-Wolke sichtbar & Wochenzeilen-Balken exakt ausgerichtet
+    const querSync = await px.evaluate(() => {
+      const sb = document.getElementById('syncBadge');
+      sb.hidden = false;
+      const ico = sb.querySelector('.syncbadge__ico');
+      const st = getComputedStyle(ico);
+      const stBtn = getComputedStyle(sb);
+      freizeitGesicht = 'belegt';
+      freizeitSheet();
+      const bars = [...document.querySelectorAll('.wochenzeile__bar')].map(b => Math.round(b.getBoundingClientRect().left));
+      closeModal();
+      return { icoDisplay: st.display, icoW: ico.getBoundingClientRect().width, border: stBtn.borderTopColor, minBar: Math.min(...bars), maxBar: Math.max(...bars), count: bars.length };
+    });
+    ok(querSync.icoDisplay !== 'none' && querSync.icoW >= 18, 'g2f) Querformat zeigt Sync-Wolken-Icon sauber statt einsamen Punkt');
+    ok(querSync.count === 7 && (querSync.maxBar - querSync.minBar) <= 1, 'g2g) alle 7 .wochenzeile__bar beginnen auf derselben X-Koordinate (' + querSync.minBar + '..' + querSync.maxBar + ')');
+    await px.close();
+  }
+
   console.log('=== h) Konsole ===');
   ok(konsolenfehler.length === 0, 'h) keine Konsolenfehler' + (konsolenfehler.length ? ': ' + konsolenfehler.join(' | ') : ''));
   await br.close();
