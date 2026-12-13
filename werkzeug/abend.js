@@ -51,7 +51,7 @@ const { kalender } = require("./bedienung.cjs");
     assert.ok(await p.isHidden("#gridWrap"));
     assert.equal(await p.locator("#wochenZeilen button").count(), 7);
     assert.match(await p.textContent("#wochenBilanz"), /^3 h verplant/);
-    assert.match(await p.textContent("#wochenZeilen [aria-current=date]"), /Frühstück.*1 weitere.*1 Vorschlag/);
+    assert.match(await p.textContent("#wochenZeilen [aria-current=date]"), /Frühstück.*1 weiterer.*1 Vorschlag/);
     await p.tap("#wochenZeilen button:nth-child(2)");
     assert.equal(await p.evaluate(() => currentDayIso()), "2026-12-08");
     assert.ok(await p.isVisible("#gridWrap"));

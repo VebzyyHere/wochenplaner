@@ -1878,7 +1878,6 @@ html[data-theme="dark"] .sheet__foot { box-shadow: 0 -10px 14px -10px oklch(0 0 
     flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain;
     padding-bottom: var(--s-4);
   }
-  .tasks .agenda__frog::after { right: 4px; }
 
   /* Eine Regel statt zweier gleich starker: die spätere gewann, und der
      Tagwechsler stand über den Wochenzielen.
@@ -3458,7 +3457,7 @@ html[data-theme="dark"] .kopf { box-shadow: 0 1px 0 var(--border); }
 .idee__leer { margin: 0 0 var(--s-4); color: var(--text-muted); line-height: 1.5; }
 @media (prefers-reduced-motion: no-preference) {
   @keyframes ideeRollt { from { opacity: 0; transform: translateY(8px) rotate(-3deg) scale(.96); } }
-  .idee.is-neu { animation: ideeRollt .32s var(--feder) both; }
+  .idee .is-neu { animation: ideeRollt .32s var(--feder) both; }
 }
 
 /* ============================================================
@@ -3784,7 +3783,7 @@ html[data-theme="dark"] .kopf { box-shadow: 0 1px 0 var(--border); }
 
 /* Dekorative Elemente ohne Information entfernen */
 .agenda__frog { padding-right: 0; }
-.agenda__frog::after, .tasks .agenda__frog::after,
+.agenda__frog::after,
 .goal.is-geschafft::after, .empty--frei::before { content: none; display: none; }
 .agenda__frogtext { background-image: none !important; padding-bottom: 0; }
 .dayhead__frei { transform: none; }
@@ -4756,10 +4755,6 @@ input.field[type="time"]::-webkit-calendar-picker-indicator { margin-left: auto;
   .kurzkopf svg,.zeitraum svg { width: 21px; height: 21px; stroke: currentColor; fill: none; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
   #kopfPfote svg { fill: currentColor; stroke: none; transform: rotate(15deg); width: 18px; }
   #anzeige[aria-expanded=true] svg { transform: rotate(180deg); }
-  html[data-theme] .zeitraum { margin: 4px 12px 10px 0; gap: 6px; }
-  #zeitraumText { font: 610 clamp(19px,6.1vw,27px)/1.16 Fraunces,Georgia,serif; letter-spacing: -.04em; }
-  html[data-theme] #wochenListe { font: 600 14px var(--font); background: var(--surface-2); color: var(--text); padding: 0 12px; }
-  #wochenListe svg { width: 16px; }
   html[data-theme] body:not(.mehrKopf) .topbar,html[data-theme] body:not(.mehrKopf):not([data-mview=plan]) #daySwitch { display: none; }
   html[data-theme] .topbar { padding-block: 3px; }
   html[data-theme] #daySwitch { padding: 0 13px 10px; background: var(--papier); border: 0; }
@@ -4867,7 +4862,7 @@ input.field[type="time"]::-webkit-calendar-picker-indicator { margin-left: auto;
   #settingsBtn .regler { display: block; }
   #settingsBtn .ui-icon { display: none; }
   #anzeige span { overflow-wrap: anywhere; }
-  html[data-theme] .kurzkopf button:not(#anzeige), #wochenListe { flex: none; }
+  html[data-theme] .kurzkopf button:not(#anzeige) { flex: none; }
   html[data-theme] .kurzkopf #todayBtn { font: 650 13px var(--font); padding-inline: 6px; color: inherit; text-decoration: underline; text-underline-offset: 3px; }
   .kurzkopf #settingsBtn { position: relative; }
   #kopf:has(#syncBadge:is(.is-warn,.is-danger):not([hidden])) #anzeige::after { content: ""; background: var(--danger); width: 9px; height: 9px; border-radius: 50%; flex: none; }
@@ -4961,8 +4956,6 @@ input.field[type="time"]::-webkit-calendar-picker-indicator { margin-left: auto;
   @media(max-width:365px) {
     html[data-theme] .kurzkopf { padding-left: 12px; }
     #anzeige { font-size: 14px; }
-    html[data-theme] .zeitraum { padding-left: 13px; margin-right: 5px; }
-    #zeitraumText { font-size: 19px; }
     #wochenZeilen button { gap: 6px; }
     #wochenZeilen small { font-size: 12px; }
     #wochenTage { padding-inline: 10px; }
@@ -5045,22 +5038,185 @@ input.field[type="time"]::-webkit-calendar-picker-indicator { margin-left: auto;
   .eingabe .sheet__title { font-size: 1.25rem; }
   .eingabe #bDays .chip { min-height: 48px; }
 }
+.weeknav__kurz { display:none; }
+/* Kalender und Ansicht sind zwei getrennte Entscheidungen. Der Umschalter
+   bleibt auch in der Liste stehen. */
+@media (max-width:640px) and (min-height:501px) {
+  #zeitraumText { display:none; }
+  #langkopf .weeknav { margin-inline:auto; justify-content:center; }
+  body:is([data-mview=plan],[data-mview=ziele]) #weekLabel :is(.weeknav__kw,small) { display:none; }
+  body:is([data-mview=plan],[data-mview=ziele]) #weekLabel .weeknav__kurz { display:inline; }
+  #agenda > .agenda__foot { margin-inline:8px; border-top:none; }
+  html[data-theme] body[data-mview=plan] #anzeige {
+    display:grid; grid-template-columns:max-content auto 1fr;
+    column-gap:6px; row-gap:1px; align-content:center; padding:4px 0 2px;
+    font:600 14px/1.2 var(--font); color:var(--text-muted);
+  }
+  body[data-mview=plan] #anzeige svg { grid-area:1/2; }
+  body[data-mview=plan] #anzeige .kurzPlan { grid-area:1/3; }
+  body[data-mview=plan] #zeitraumText {
+    display:block; grid-column:1 / -1; color:var(--text);
+    font:610 clamp(19px,6.1vw,27px)/1.16 "Fraunces",Georgia,serif;
+    letter-spacing:-.04em; overflow-wrap:normal;
+  }
+  html[data-theme] body[data-mview=plan] .zeitraum {
+    padding:0; margin:9px 16px 10px; gap:12px;
+  }
+  html[data-theme] .zeitraum #tagModus {
+    flex:1; display:flex; background:var(--surface-2); gap:1px; padding:3px;
+    border-radius:17px; min-width:0;
+  }
+  html[data-theme] #tagModus button, html[data-theme] #tagModus #wochenListe {
+    flex:1; width:auto; padding:0 4px; background:none; box-shadow:none;
+    color:var(--text-muted); font:600 14px/1.15 var(--font); border:0;
+    border-radius:14px; white-space:nowrap; min-height:44px;
+  }
+  html[data-theme] #tagModus button[aria-pressed=true],
+  html[data-theme] #tagModus #wochenListe[aria-pressed=true] {
+    color:var(--ink); background:var(--surface); box-shadow:inset 0 0 0 1.5px var(--ink),0 1px 5px #112c201c;
+  }
+  html[data-theme] .zeitraum #wuerfelBtn {
+    padding:0 14px; min-height:50px; border-radius:17px; color:var(--ink);
+    background:var(--selected); width:auto; flex:none; margin:0;
+  }
+  html[data-theme] .zeitraum #wuerfelBtn > span, html[data-theme] .zeitraum #wuerfelBtn .wuerfel__kurz {
+    display:inline; font:620 14px/1 var(--font);
+  }
+  #wuerfelBtn .ui-icon { transform:rotate(-12deg); stroke-width:1.9; width:22px; height:22px; }
+  @media(max-width:365px) {
+    html[data-theme] body[data-mview=plan] .zeitraum { margin:6px 10px 8px; gap:8px; }
+    html[data-theme] .zeitraum #wuerfelBtn { padding:0 10px; }
+  }
+  html[data-theme] body[data-mview=plan] .planhead:not(:has(.planhead__feiertag)) { display:none; }
+  #wochenTage { padding-bottom:calc(16px + var(--fuss-oben) - var(--fussleiste)); }
+  #grid .dayhead__num { display:grid; place-items:center; }
+}
+
+/* Eine leichte, eingefasste Leiste behält ihren Platz im Layout.
+   Dadurch liegen Termine und Vorschläge immer oberhalb der Tasten. */
+@media (max-width:640px) and (min-height:501px) {
+  html[data-theme] #tabbar {
+    --aussen:clamp(7px,3vw,16px); --oben:6px; --unten:max(9px,var(--safe-bottom)); --innen:5px;
+    --bereich:calc(var(--aussen) + var(--innen)); --breite:calc((100% - var(--bereich) * 2) / 5);
+    --steg:color-mix(in srgb,var(--surface) 90%,var(--selected));
+    --glanz:rgb(255 255 255 / .92); --platz:0;
+    grid-template-columns:repeat(5,minmax(0,1fr)); gap:0;
+    padding:calc(var(--oben) + var(--innen)) var(--bereich) calc(var(--unten) + var(--innen));
+    background:var(--papier) !important; box-shadow:none; isolation:isolate; overflow:visible;
+  }
+  html[data-theme=dark] #tabbar { --glanz:rgb(255 255 255 / .14); }
+  html[data-theme] #tabbar::before {
+    content:""; display:block; position:absolute; pointer-events:none; z-index:-2;
+    inset:var(--oben) var(--aussen) var(--unten); border-radius:32px;
+    background:linear-gradient(160deg,color-mix(in srgb,var(--glanz) 25%,transparent),transparent 62%),var(--steg); border:1px solid color-mix(in srgb,var(--text) 12%,transparent);
+    box-shadow:inset 0 1.5px 0 var(--glanz), 0 4px 14px -5px rgb(22 46 36 / .18);
+  }
+  html[data-theme] #tabbar::after {
+    content:""; position:absolute; width:var(--breite); pointer-events:none; z-index:-1;
+    left:var(--bereich); top:calc(var(--oben) + var(--innen)); bottom:calc(var(--unten) + var(--innen));
+    border-radius:28px; background:var(--selected); transform:translateX(calc(var(--platz) * 100%));
+  }
+  html[data-theme] body[data-mview=plan] #tabbar { --platz:1; }
+  html[data-theme] body[data-mview=ziele] #tabbar { --platz:3; }
+  html[data-theme] body[data-mview=aufgaben] #tabbar { --platz:4; }
+  html[data-theme] #tabbar button:not(.tabbar__plus) {
+    min-width:0; min-height:50px; font-size:clamp(11px,3.15vw,12px); letter-spacing:-.015em;
+    border-radius:28px; gap:2px; margin:0; padding:3px 0; color:var(--text-muted);
+  }
+  html[data-theme] #tabbar button[aria-current=true] { color:var(--ink); font-weight:700; }
+  html[data-theme] #tabbar #tabAdd {
+    width:46px; height:46px; min-height:46px; margin:0; place-self:center;
+    box-shadow:inset 0 1px 1px rgb(255 255 255 / .25), 0 2px 6px rgb(18 49 35 / .16);
+  }
+  @media (prefers-reduced-motion:no-preference) {
+    #tabbar::after { transition:transform .28s cubic-bezier(.22,.85,.22,1); }
+  }
+  @media (max-height:680px) {
+    html[data-theme] #tabbar { --oben:3px; --unten:max(4px,var(--safe-bottom)); --innen:3px; }
+    html[data-theme] #tabbar button:not(.tabbar__plus) { min-height:46px; }
+    html[data-theme] #tabbar #tabAdd { width:44px; height:44px; min-height:44px; }
+  }
+  @media (forced-colors:active) {
+    #tabbar button[aria-current=true] { outline:2px solid Highlight; }
+  }
+}
+
+/* Das Datum ist der Kalenderzugang. Die Überschrift benennt den Inhalt. */
+@media (max-width:640px) and (min-height:501px) {
+  body[data-mview=ziele] #zeitraumText { display:inline; font-weight:500; color:var(--text-muted); }
+  body[data-mview=ziele] #anzeige > span:first-child { white-space:nowrap; }
+  body[data-mview=ziele] #anzeige svg { order:1; }
+  html[data-theme] .card[data-card=aufgaben], html[data-theme] .card[data-card=ziele] {
+    padding-inline:clamp(0px,5vw - 12px,12px);
+  }
+  html[data-theme] .card:is([data-card=ziele],[data-card=aufgaben]) .card__title {
+    font:610 clamp(21px,6.1vw,27px)/1.13 "Fraunces",Georgia,serif; letter-spacing:-.035em;
+  }
+  #goalsEdit, #wochenkarteBtn, #ideeNeuAuf, #ideenglasListe button { min-height:44px; }
+  #wochenkarteBtn { min-width:44px; }
+  #wochenZeilen .wochenfrei { color:var(--text-muted); }
+  #goalsList .goal__top { flex-wrap:wrap; row-gap:4px; }
+  #goalsList .goal__name { white-space:normal; overflow-wrap:anywhere; }
+  #goalsList .goal__num { max-width:100%; }
+  #taskList { gap:6px; container-type:inline-size; }
+  #taskList .task__area { min-width:0; overflow-wrap:anywhere; }
+  /* Auch mit vergrößerter Schrift gehört die erste Zeile dem Titel. */
+  @container (max-width:21em) {
+    #taskList .task:has(.task__go) {
+      display:grid; grid-template-columns:24px minmax(0,1fr) 44px; gap:5px 8px;
+    }
+    #taskList .task:has(.task__go) .task__body { grid-column:2 / -1; }
+    #taskList .task__go { grid-column:2; justify-self:start; }
+    #taskList .task__more { grid-column:3; }
+  }
+  #taskList .task { border-radius:17px; padding-block:9px; box-shadow:inset 0 0 0 1px var(--border); }
+  #taskList .task__title { font-weight:570; hyphens:auto; }
+  #taskList .agenda__label { font-size:14px; margin:6px 0 0; }
+  #taskList .tasks__toggle { margin:0; }
+  #taskList .task__star {
+    width:auto; height:auto; background:none; color:var(--ink); vertical-align:baseline;
+    font:700 15px/1 system-ui;
+  }
+  #taskList .task__star::before { content:"☆"; }
+  #taskList .task:has(.task__star):not(.is-done) { box-shadow:inset 0 0 0 1.5px var(--ink); }
+  @media (min-width:415px) {
+    html[data-theme] .zeitraum #wuerfelBtn .wuerfel__lang { display:inline; }
+  }
+  @media (prefers-contrast:more), (prefers-reduced-transparency:reduce) {
+    html[data-theme] #tabbar::before { background:var(--surface); border-color:var(--border-strong); box-shadow:none; }
+  }
+}
+.ideenblatt__kopf { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
+.ideenblatt__kopf .sheet__title { margin:0; }
+#ideeZu { width:44px; height:44px; flex:none; border-radius:50%; background:var(--surface-2); }
+#ideeKarte.idee { border-radius:20px; padding:20px 14px; }
+#ideeKarte .idee__meta { font-size:14px; }
+#ideeKarte .idee__wann { line-height:1.55; text-wrap:balance; }
+#ideeKarte:has(#ideeZeit:not([hidden])) { padding-bottom:12px; }
+#ideeZeit { margin:10px auto 0; min-height:44px; border:0; border-radius:24px;
+  color:var(--text); background:var(--surface); padding-inline:16px; }
+.ideenblatt .sheet__foot:not([hidden]) { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.ideenblatt .sheet__foot .btn { min-height:48px; min-width:0; padding:6px; border-radius:15px; }
+#ideeNochmal svg { transform:rotate(-12deg); flex:none; }
+@media (max-width:365px) {
+  .ideenblatt .sheet__foot .btn { font-size:14px; gap:4px; }
+  #ideeNochmal svg { width:17px; }
+}
 </style>
 </head>
 <body>
 <a href="#main" class="sr">Zum Inhalt</a>
 
 <div class="app">
-  <!-- v1.32: Banner, Kopfzeile und Tagesstreifen bilden einen gemeinsamen
-       Kopf. Am Telefon liegt er als Glasfläche über dem Inhalt (s. .kopf). -->
+  <!-- Gemeinsamer Kopf mit Kalender, Ansicht und Tagesstreifen. -->
   <div class="kopf" id="kopf">
   <div id="banner"></div>
 
   <div class="kurzkopf" id="kurzkopf">
-    <button type="button" id="anzeige" aria-controls="langkopf daySwitch" aria-expanded="false"><span></span><span class="kurzPlan" aria-hidden="true" hidden></span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></button>
+    <button type="button" id="anzeige" aria-controls="langkopf daySwitch" aria-expanded="false"><span></span><span class="kurzPlan" aria-hidden="true" hidden></span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg><span id="zeitraumText"></span></button>
     <button type="button" title="Kleiner Geheimpunkt" id="kopfPfote" class="pfote" aria-label="Kleiner Geheimpunkt"><svg viewBox='0 0 24 24' aria-hidden='true'><ellipse cx='4' cy='9' rx='2' ry='3'/><ellipse cx='9' cy='5' rx='2' ry='3'/><ellipse cx='15' cy='5' rx='2' ry='3'/><ellipse cx='20' cy='9' rx='2' ry='3'/><path d='M6 14Q12 5 18 14C23 21 18 23 14 21Q12 20 10 21C6 23 1 21 6 14'/></svg></button>
   </div>
-  <div class="zeitraum"><span id="zeitraumText"></span></div>
+  <div class="zeitraum"></div>
   <header id="langkopf" class="topbar">
     <div class="brand">
       <svg class="brand__mark" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="3.5" width="19" height="17" rx="4.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 3.5v17M15 3.5v17M2.5 9.5h19" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".45"/><circle cx="12" cy="14.5" r="2.2" fill="var(--honig)" stroke="currentColor" stroke-width="1.2"/></svg>
@@ -5173,12 +5329,12 @@ input.field[type="time"]::-webkit-calendar-picker-indicator { margin-left: auto;
         <div><h1>Deine Woche</h1></div>
         <div class="waage" id="waage" role="group"></div>
         <div class="planhead__actions">
-          <div class="planmode" id="tagModus" role="group" aria-label="Tagesumfang">
+          <div class="planmode" id="tagModus" role="group" aria-label="Wochenansicht">
             <button type="button" data-tage="1" aria-pressed="true">Tag</button>
             <button type="button" data-tage="3" aria-pressed="false">3 Tage</button>
             <button type="button" id="wochenListe" aria-haspopup="dialog">Liste</button>
           </div>
-          <button type="button" class="btn wuerfel" id="wuerfelBtn" aria-label="Idee würfeln" title="Idee für freie Zeit würfeln"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 8.5h.01M15.5 8.5h.01M12 12h.01M8.5 15.5h.01M15.5 15.5h.01"/></svg><span><span class="wuerfel__kurz">Idee</span><span class="wuerfel__lang"> würfeln</span></span></button>
+          <button type="button" class="btn wuerfel" id="wuerfelBtn" aria-label="Idee würfeln" aria-haspopup="dialog" title="Idee für freie Zeit würfeln"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 8.5h.01M15.5 8.5h.01M12 12h.01M8.5 15.5h.01M15.5 15.5h.01"/></svg><span><span class="wuerfel__kurz">Idee</span><span class="wuerfel__lang"> würfeln</span></span></button>
           <button type="button" class="btn btn--primary" id="desktopAdd">+ Eintrag</button>
           <button class="fab" id="fabAdd" type="button" aria-label="Neuer Eintrag">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Eintrag</span>
@@ -5888,6 +6044,7 @@ let isMobile = window.matchMedia(MOBILE_Q).matches;
 let einTag   = window.matchMedia(EINTAG_Q).matches;
 let mobilTage = 1;
 let umfangGewaehlt = false, listeOffen = false;
+let listeMerken = false;
 const kompakt = matchMedia("(max-width: 640px) and (min-height: 501px)");
 function sichtbareTage() {
   if (!einTag) return [0, 1, 2, 3, 4, 5, 6];
@@ -5900,8 +6057,11 @@ function sichtbareTage() {
 function tagModusSync() {
   document.body.dataset.tage = einTag ? String(mobilTage) : "7";
   document.querySelectorAll("#tagModus button[data-tage]").forEach(b => {
-    b.setAttribute("aria-pressed", String(+b.dataset.tage === mobilTage));
+    b.setAttribute("aria-pressed", String(!listeOffen && +b.dataset.tage === mobilTage));
   });
+  const liste = $("#wochenListe");
+  if (kompakt.matches) liste.setAttribute("aria-pressed", String(listeOffen));
+  else liste.removeAttribute("aria-pressed");
 }
 
 /* ============================================================
@@ -6720,8 +6880,9 @@ function renderHeader() {
     : sameMonth
       ? mon.getDate() + ".–" + sun.getDate() + ". " + MONTHS[mon.getMonth()]
       : mon.getDate() + ". " + MONTHS[mon.getMonth()].slice(0, 3) + " – " + sun.getDate() + ". " + MONTHS[sun.getMonth()].slice(0, 3);
-  $("#weekLabel").innerHTML = "KW " + isoWeek(mon)
+  $("#weekLabel").innerHTML = "<span class='weeknav__kw'>KW " + isoWeek(mon) + "</span>"
     + "<small>" + range + "</small>"
+    + "<span class='weeknav__kurz'>Übersicht</span>"
     + "<svg class='weeknav__caret' viewBox='0 0 24 24' aria-hidden='true' focusable='false'><path d='M6 9l6 6 6-6'/></svg>";
   // Barrierefreiheit (Prüfung 2026-11): der Name nennt die Woche, nicht nur
   // den Zweck — sonst hört ein Screenreader nie, welche Woche gerade gilt,
@@ -8732,12 +8893,10 @@ function ampelZeichnen(el) {
     "<div class='ampel'><span>" + wieWoche + " zu <b style='color:var(--text)'>" + pctText + " %</b> verplant</span>" +
     "<span class='ampel__bar'><span class='ampel__fill' style='transform:scaleX(" +
       (Math.min(100, pct) / 100) + ");background:" + ampelFarbe(k.quote) + "'></span>" +
-      "<span class='ampel__mark' style='left:" + Math.round(VERPLANT_GRENZE * 100) + "%'></span>" +
+      "<span class='ampel__mark' title='Richtwert " + Math.round(VERPLANT_GRENZE * 100) + " %' style='left:" + Math.round(VERPLANT_GRENZE * 100) + "%'></span>" +
     "</span><span style='color:var(--text-faint)'>" + fmtDur(Math.round(k.bedarf)) + " von " +
       fmtDur(Math.round(k.wach)) + "</span></div>" +
-    (k.ok ? "" :
-      "<div class='goalrow__sub' style='margin:-2px 0 10px'>Über " +
-      Math.round(VERPLANT_GRENZE * 100) + " % verplant — wenig Puffer für Ungeplantes.</div>");
+    (k.ok ? "" : "<div class='goalrow__sub' style='margin:-2px 0 10px'>Wenig Puffer für Ungeplantes.</div>");
   return k;
 }
 
@@ -10471,8 +10630,8 @@ function renderGoals() {
     const mon = mondayOf(anchor);
     const bar = document.createElement("div");
     bar.className = "goals__which";
-    bar.textContent = (mon > mondayOf(new Date()) ? "Du planst voraus: " : "Vergangene Woche: ")
-      + "KW " + isoWeek(mon) + ", ab " + mon.getDate() + "." + (mon.getMonth() + 1) + ".";
+    bar.textContent = (mon > mondayOf(new Date()) ? "Du planst voraus" : "Vergangene Woche")
+      + (kompakt.matches ? "" : " · KW " + isoWeek(mon) + ", ab " + mon.getDate() + "." + (mon.getMonth() + 1) + ".");
     list.appendChild(bar);
   }
 
@@ -11474,7 +11633,7 @@ function renderGrid() {
     if (einzelTag && istFrei(einzelTag)) empty.classList.add("empty--frei");
     empty.innerHTML = (einzelTag && istFrei(einzelTag))
       ? "<b>Bewusst frei</b>Diesen Tag hast du dir bewusst freigehalten."
-      : "<b>Noch nichts geplant</b>Leere Seite, volle Freiheit. Tipp auf „Eintrag“ oder direkt auf eine freie Stunde.";
+      : "<b>Noch nichts geplant</b>Wähle eine freie Stunde oder das Plus.";
     grid.appendChild(empty);
   }
 
@@ -12655,16 +12814,26 @@ function ideeBereich(idee) {
   return bereiche.find(a => a.plan && a.plan.art === art)
     || bereiche.find(a => a.plan && a.plan.art === "erholung") || bereiche[0] || state.areas[0];
 }
+// Abendideen beginnen erst ab ihrer Wunschzeit, alle anderen ab 9 Uhr.
+// Würfeln und Zeitwechsel prüfen dieselben freien Lücken.
+function ideeStart(idee, f) {
+  const start = Math.max(f.start, idee.ab || IDEE_FRUEH);
+  return start + idee.min <= f.end ? start : null;
+}
+function ideeZeiten(idee, fenster) {
+  const zeiten = [];
+  for (const f of fenster) {
+    const start = ideeStart(idee, f);
+    if (start !== null) zeiten.push({ day: f.day, start, end: start + idee.min });
+  }
+  return zeiten;
+}
 /* Würfelt eine Idee, die in eine echte freie Lücke passt (kein Teasern);
    Anti-Wiederholungs-Gedächtnis verhindert direkte Titel- und Serien-Wiederholungen. */
 function ideeWuerfeln(nicht) {
   const fenster = ideeFenster();
   if (!fenster.length) return null;
-  // Frühester Beginn: Abend-Ideen ("ab") nicht mittags, alle anderen nicht
-  // vor 9 Uhr — ein Café-Besuch um 7 ist eine Lücke, aber keine gute Idee.
-  const frueh = i => i.ab || IDEE_FRUEH;
-  const platz = (i, f) => f.end - Math.max(f.start, frueh(i)) >= i.min;
-  let pool = alleIdeen().filter(i => fenster.some(f => platz(i, f)));
+  let pool = alleIdeen().filter(i => fenster.some(f => ideeStart(i, f) !== null));
   if (!pool.length) return null;
   if (pool.length > 1 && nicht) pool = pool.filter(i => i.t.toLowerCase() !== nicht.t.toLowerCase());
   let kandidaten = pool.filter(i => !ideeVerlauf.includes(i.t.toLowerCase()) && !ideeFamilien.includes(i.fam || ""));
@@ -12681,15 +12850,20 @@ function ideeWuerfeln(nicht) {
   const idee = auswahl[Math.floor(Math.random() * auswahl.length)];
   ideeVerlauf = [idee.t.toLowerCase()].concat(ideeVerlauf).slice(0, IDEE_VERLAUF_MAX);
   if (idee.fam) ideeFamilien = [idee.fam].concat(ideeFamilien).slice(0, 2);
-  const passend = fenster.filter(f => platz(idee, f));
-  const f = passend[Math.floor(Math.random() * passend.length)];
-  const start = Math.max(f.start, frueh(idee));
-  return { idee, day: f.day, start, end: start + idee.min, area: ideeBereich(idee) };
+  const zeiten = ideeZeiten(idee, fenster);
+  const zeit = zeiten[Math.floor(Math.random() * zeiten.length)];
+  return { idee, ...zeit, area: ideeBereich(idee) };
 }
 function ideeSheet() {
   let wurf = ideeWuerfeln(null);
   modal((s, close) => {
-    s.innerHTML = "<h2 class='sheet__title'>Idee für freie Zeit</h2><div id='ideeFeld' aria-live='polite'></div>" +
+    s.classList.add("ideenblatt");
+    s.innerHTML = "<div class='ideenblatt__kopf'><h2 class='sheet__title'>Idee für freie Zeit</h2>" +
+      "<button type='button' class='btn btn--icon btn--ghost' id='ideeZu' aria-label='Schließen'>" +
+        "<svg class='ui-icon' viewBox='0 0 24 24' aria-hidden='true'><path d='M6 6l12 12M6 18 18 6'/></svg></button></div>" +
+      "<div id='ideeKarte'><div id='ideeFeld' aria-live='polite' aria-atomic='true'></div>" +
+        "<button type='button' class='btn' id='ideeZeit' hidden>" +
+        "<svg class='ui-icon' viewBox='0 0 24 24' aria-hidden='true'><circle cx='12' cy='12' r='9'/><path d='M12 7v5l3 2'/></svg>Andere Zeit</button></div>" +
       "<div class='ideenglas'>" +
         "<div class='sheet__row' id='ideenglasRow' hidden><span class='label'>Dein Ideenglas</span><div class='chipset' id='ideenglasListe'></div></div>" +
         "<button type='button' class='btn btn--ghost btn--sm' id='ideeNeuAuf' aria-expanded='false'>+ Eigene Idee dazulegen</button>" +
@@ -12767,36 +12941,45 @@ function ideeSheet() {
     const foot = document.createElement("div");
     foot.className = "sheet__foot";
     const nochmal = document.createElement("button");
-    nochmal.type = "button"; nochmal.className = "btn"; nochmal.id = "ideeNochmal"; nochmal.textContent = "Nochmal würfeln";
-    const sp = document.createElement("span"); sp.className = "spacer";
-    const zu = document.createElement("button");
-    zu.type = "button"; zu.className = "btn"; zu.textContent = "Schließen";
+    nochmal.type = "button"; nochmal.className = "btn"; nochmal.id = "ideeNochmal";
+    nochmal.append($("#wuerfelBtn svg").cloneNode(true), "Neu würfeln");
+    const karte = s.querySelector("#ideeKarte"), zeit = s.querySelector("#ideeZeit");
+    s.querySelector("#ideeZu").onclick = close;
     const planen = document.createElement("button");
     planen.type = "button"; planen.className = "btn btn--primary"; planen.id = "ideePlanen"; planen.textContent = "Einplanen";
     const zeichnen = neu => {
       if (!wurf) {
-        feld.innerHTML = "<p class='idee__leer'>In dieser Woche ist kein freies Fenster mehr offen. Blättere eine Woche weiter und würfle dort.</p>";
-        nochmal.hidden = true; planen.hidden = true;
+        karte.className = "";
+        feld.innerHTML = "<p class='idee__leer'>Diese Woche gibt es kein freies Fenster für eine Idee. Versuch es in einer anderen Woche.</p>";
+        zeit.hidden = true; foot.hidden = true; nochmal.hidden = true; planen.hidden = true;
         return;
       }
       const d = wurf.day.d;
       const meta = "<span class='idee__meta'><span class='idee__meta-dot'></span>"
         + escapeHtml(wurf.area.name) + (wurf.idee.eigen ? " · Aus deinem Glas" : "") + "</span>";
-      feld.innerHTML = "<div class='idee" + (neu ? " is-neu" : "") + "' style='--h:" + wurf.area.hue + "'>"
-        + meta
+      karte.className = "idee";
+      karte.style.setProperty("--h", wurf.area.hue);
+      zeit.hidden = ideeZeiten(wurf.idee, ideeFenster()).length < 2;
+      feld.innerHTML = "<div" + (neu ? " class='is-neu'" : "") + ">" + meta
         + "<div class='idee__titel'>" + escapeHtml(wurf.idee.t) + "</div>"
         + "<div class='idee__wann'><b>" + DAY_LONG[wurf.day.i] + ", " + d.getDate() + "." + (d.getMonth() + 1) + ".</b> · "
         + fmtTime(wurf.start) + "–" + fmtTime(wurf.end) + " · " + fmtDur(wurf.idee.min).replace(/ /g, "\u00A0") + "</div></div>";
     };
     nochmal.onclick = () => { wurf = ideeWuerfeln(wurf && wurf.idee); zeichnen(true); };
-    zu.onclick = close;
+    zeit.onclick = () => {
+      // Bei einem längeren offenen Dialog können Fenster inzwischen belegt sein.
+      const zeiten = ideeZeiten(wurf.idee, ideeFenster());
+      const i = zeiten.findIndex(z => z.day.key === wurf.day.key && z.start === wurf.start);
+      wurf = zeiten.length ? { ...wurf, ...zeiten[(i + 1) % zeiten.length] } : null;
+      zeichnen(false);
+    };
     planen.onclick = () => {
       const w = wurf;
       close({ sofort: true });
       blockSheet({ id: null, title: w.idee.t, areaId: w.area.id, day: w.day.i, date: w.day.key,
         repeat: "none", start: w.start, end: w.end, frog: false }, undefined, { sofort: true });
     };
-    foot.append(nochmal, sp, zu, planen);
+    foot.append(nochmal, planen);
     s.appendChild(foot);
     zeichnen(true);
   });
@@ -13781,30 +13964,28 @@ function renderTasks() {
   const vorgeschlagen = sortiert.filter(t => blockInPlanwoche(aufgabenBlock(t)) && aufgabenBlock(t).sug);
   const andereWochen = sortiert.filter(t => !blockInPlanwoche(aufgabenBlock(t)));
 
-  // Punkt B: der Tagesschwerpunkt steht ganz oben, dieselbe Sprache wie die
-  // Agenda ("Heute zählt", ~5702) — dort für den Tag, hier für die Woche.
-  // Ist keiner gesetzt: eine ruhige Einladung, keine Mahnung, kein Zwang.
-  if (open.length) {
-    const wichtig = open.find(t => t.frog);
+  // Der Schwerpunkt ist eine vollständige Zeile. Für die Bilanz zählt er
+  // weiter in seiner Gruppe, in der Liste erscheint er genau einmal.
+  const wichtig = open.find(t => t.frog);
+  // Ein Termin aus einer anderen Woche bleibt dort mitsamt Markierung.
+  const oben = wichtig && !andereWochen.includes(wichtig);
+  if (open.length && (!wichtig || oben)) {
     const kopf = document.createElement("div");
     kopf.className = "agenda__label";
-    kopf.textContent = "Heute zählt";
+    kopf.textContent = currentDayIso() === iso(new Date()) ? "Heute zählt" : "Schwerpunkt";
     list.appendChild(kopf);
     if (wichtig) {
-      const frog = document.createElement("button");
-      frog.type = "button"; frog.className = "agenda__frog";
-      frog.textContent = wichtig.title;
-      frog.onclick = () => taskSheet(wichtig);
-      list.appendChild(frog);
+      list.appendChild(taskEl(wichtig));
     } else {
       const einladung = document.createElement("div");
       einladung.className = "tasks__invite";
-      einladung.textContent = "Noch kein Schwerpunkt gesetzt — öffne eine Aufgabe unten und wähle „Das Wichtigste“.";
+      einladung.textContent = "Für einen Schwerpunkt wähle in der Aufgabe „Das Wichtigste“.";
       list.appendChild(einladung);
     }
   }
 
   const abschnitt = (label, tasks) => {
+    if (oben) tasks = tasks.filter(t => t !== wichtig);
     if (!tasks.length) return;
     const kopf = document.createElement("div");
     kopf.className = "agenda__label";
@@ -13842,13 +14023,11 @@ function renderTasks() {
     }
   }
 
-  // Punkt F: eine Kennzahl im Fuß, keine Wertung — dieselbe Sprache wie im
-  // Wochenstart (Schritt "verteilen", ~6426: "X von Y Zielen hat einen
-  // Platz"). Kein Ring, kein Balken, keine Farbe, nur der Satz.
+  // Nur bestätigte Plätze der gewählten Woche zählen.
   if (open.length) {
     foot.hidden = false;
     const zeitraum = istDieseWoche() ? "diese Woche" : "in KW " + isoWeek(mondayOf(anchor));
-    foot.innerHTML = "<b>" + eingeplant.length + " von " + open.length + "</b> Aufgaben haben einen Platz " + zeitraum + "."
+    foot.innerHTML = "<b>" + eingeplant.length + " von " + open.length + "</b> " + zeitraum + " eingeplant."
       + (vorgeschlagen.length ? " " + vorgeschlagen.length + " noch vorgeschlagen." : "");
   }
 }
@@ -13924,7 +14103,7 @@ function taskEl(t) {
   })() : "";
   meta.innerHTML = "<span class='task__area'><span class='chip__dot'></span>" + escapeHtml(a.name) + "</span>"
     + (geplantBlock
-        ? "<span class='task__dur num'>" + (geplantBlock.sug ? "Vorschlag " : "eingeplant ") + tagText + "</span>"
+        ? "<span class='task__dur num'>" + (geplantBlock.sug ? "Vorgeschlagen für " : "Eingeplant für ") + tagText + "</span>"
         : (t.dauer ? "<span class='task__dur num'>" + fmtDur(t.dauer) + "</span>" : "<span>Dauer offen</span>"));
 
   body.append(ti, meta);
@@ -17062,17 +17241,24 @@ $("#monthBtn").onclick = () => monatSheet();
 function kurzkopfZeichnen() {
   if (!kompakt.matches) return;
   const mo = mondayOf(anchor), so = addDays(mo, 6), d = addDays(mo, selectedDayIdx);
-  const titel = mview === "plan" ? "KW " + isoWeek(mo)
-    : mview === "heute" ? DAY_LONG[selectedDayIdx] + ", " + d.getDate() + ". " + MONTHS[d.getMonth()]
-    : mview === "ziele" ? "Wochenziele" : "Aufgaben";
+  const woche = mview === "plan" || mview === "ziele";
+  const titel = woche ? "KW " + isoWeek(mo)
+    : DAY_LONG[selectedDayIdx] + ", " + d.getDate() + ". " + MONTHS[d.getMonth()];
   $("#anzeige span").textContent = titel;
   const plan = $("#anzeige .kurzPlan");
   plan.hidden = !aktiverPlan;
   if (aktiverPlan) plan.textContent = planInfo(aktiverPlan).emoji || "•";
-  $("#anzeige").setAttribute("aria-label", titel + (aktiverPlan ? " · " + planInfo(aktiverPlan).name : "") + " · Kalender und Pläne");
-  $("#zeitraumText").textContent = mo.getDate() + "."
-    + (mo.getMonth() === so.getMonth() ? "" : " " + MONTHS[mo.getMonth()].slice(0, 3) + ".")
-    + " – " + so.getDate() + ". " + MONTHS[so.getMonth()];
+  const wechsel = mo.getMonth() !== so.getMonth();
+  const kurz = datum => {
+    const monat = MONTHS[datum.getMonth()];
+    return monat.length <= 4 ? monat : monat.slice(0, 3) + ".";
+  };
+  const eng = currentDayIso() !== iso(new Date()) && window.innerWidth <= 380;
+  const zeitraum = mo.getDate() + "." + (wechsel ? " " + kurz(mo) : "")
+    + " – " + so.getDate() + ". " + (wechsel || eng ? kurz(so) : MONTHS[so.getMonth()]);
+  $("#zeitraumText").textContent = woche ? zeitraum : "";
+  $("#anzeige").setAttribute("aria-label", titel + (woche ? " · " + zeitraum : "")
+    + (aktiverPlan ? " · " + planInfo(aktiverPlan).name : "") + " · Kalender und Pläne");
   $("#todayBtn").hidden = currentDayIso() === iso(new Date());
 }
 function kopfAuf(offen) {
@@ -17085,16 +17271,17 @@ function kopfAuf(offen) {
 function kopfEinrichten() {
   kopfAuf(false);
   listeSchliessen();
+  listeMerken = false;
   const liste = $("#wochenListe");
   if (kompakt.matches) {
     $("#kurzkopf").append($("#todayBtn"), kopfPfote, $("#settingsBtn"));
-    $(".zeitraum").append(liste);
+    $(".zeitraum").append($("#tagModus"), $("#wuerfelBtn"));
     liste.removeAttribute("aria-haspopup");
     liste.setAttribute("aria-controls", "wochenTage");
     kurzkopfZeichnen();
   } else {
     $("#langkopf").append($("#todayBtn"), $("#settingsBtn"));
-    $("#tagModus").append(liste);
+    $(".planhead__actions").prepend($("#tagModus"), $("#wuerfelBtn"));
     liste.setAttribute("aria-haspopup", "dialog");
     liste.removeAttribute("aria-controls");
   }
@@ -17111,21 +17298,11 @@ $("#formZeigen").onclick = e => {
 
 /* Die sieben Tage nutzen dieselben Zusagen und dieselbe Zeitbilanz wie
    die Wochenübersicht. Vorschläge kosten bis zur Annahme keine freie Zeit. */
-function listenKnopf() {
-  const b = $("#wochenListe");
-  if (!kompakt.matches) { b.textContent = "Liste"; b.removeAttribute("aria-expanded"); return; }
-  b.setAttribute("aria-expanded", String(listeOffen));
-  const symbol = listeOffen
-    ? "M3 4h18v16H3zM3 9h18M9 9v11M15 9v11"
-    : "M10 5h11m-11 7h11m-11 7h11M2 4l2 2 3-4M2 11l2 2 3-4M2 18l2 2 3-4";
-  b.innerHTML = "<svg aria-hidden='true' viewBox='0 0 24 24'><path d='" + symbol + "'/></svg>"
-    + (listeOffen ? mobilTage === 3 ? "3 Tage" : "Tag" : "Liste");
-}
 function listeSchliessen() {
   listeOffen = false;
   document.body.classList.remove("ist-liste");
   $("#wochenTage").hidden = true;
-  listenKnopf();
+  tagModusSync();
 }
 function renderWochenListe() {
   const mon = mondayOf(anchor), w = wochenWaage(mon);
@@ -17137,20 +17314,22 @@ function renderWochenListe() {
     const { echt, sug } = wochenzeileEintraege({ d, i, key });
     const erster = echt[0]?.block;
     const titel = erster ? erster.title || areaById(erster.areaId).name
-      : istFrei(key) ? "Bewusst frei" : "Noch nichts geplant";
+      : istFrei(key) ? "Bewusst frei" : "";
     const zeit = !erster ? "" : erster.ganztag ? "Ganztägig"
       : erster.grob ? ungefaehrText(erster, " · ") : fmtTime(erster.start) + " – " + fmtTime(erster.end);
-    const detail = [zeit, echt.length > 1 ? "+" + (echt.length - 1) + " weitere" : "",
+    const detail = [zeit, echt.length > 1 ? "+" + (echt.length - 1) + (echt.length === 2 ? " weiterer" : " weitere") : "",
       sug.length ? sug.length + (sug.length === 1 ? " Vorschlag" : " Vorschläge") : ""].filter(Boolean).join(" · ");
     const frei = Math.max(0, w.wach / 7 - echt.reduce((sum, e) => sum + dauerVon(e.block), 0));
+    const freiText = fmtDur(frei) + " frei";
     const b = box.children[i] || box.appendChild(document.createElement("button"));
     b.type = "button";
     b.setAttribute("aria-pressed", String(i === selectedDayIdx));
     if (key === iso(new Date())) b.setAttribute("aria-current", "date");
     else b.removeAttribute("aria-current");
     b.innerHTML = "<span>" + DAY_SHORT[i] + "<b>" + d.getDate() + "</b></span>"
-      + "<span><b>" + escapeHtml(titel) + "</b>" + (detail ? "<small>" + escapeHtml(detail) + "</small>" : "") + "</span>"
-      + "<small>" + fmtDur(frei) + " frei</small><span aria-hidden='true'>›</span>";
+      + "<span>" + (titel ? "<b>" + escapeHtml(titel) + "</b>" : "<span class='wochenfrei'>" + freiText + "</span>")
+      + (detail ? "<small>" + escapeHtml(detail) + "</small>" : "") + "</span>"
+      + "<small>" + (titel ? freiText : "") + "</small><span aria-hidden='true'>›</span>";
     b.onclick = () => {
       selectedDayIdx = i;
       listeSchliessen();
@@ -17163,21 +17342,17 @@ function renderWochenListe() {
 function belegteZeiten() { freizeitGesicht = "belegt"; freizeitSheet(); }
 $("#wochenBilanz").onclick = belegteZeiten;
 $("#wochenZusage").onclick = () => zusageSheet();
-$("#wochenListe").onclick = () => {
-  if (!kompakt.matches) { belegteZeiten(); return; }
-  if (listeOffen) {
-    listeSchliessen();
-    renderGrid(); renderLoose(); renderDaySwitch();
-  } else {
-    listeOffen = true;
-    document.body.classList.add("ist-liste");
-    $("#wochenTage").hidden = false;
-    $("#wochenTage").scrollTop = 0;
-    listenKnopf();
-    renderWochenListe();
-  }
+function listeOeffnen() {
+  if (listeOffen) return;
+  listeOffen = true;
+  document.body.classList.add("ist-liste");
+  $("#wochenTage").hidden = false;
+  $("#wochenTage").scrollTop = 0;
+  tagModusSync();
+  renderWochenListe();
   kopfAuf(false);
-};
+}
+$("#wochenListe").onclick = () => kompakt.matches ? listeOeffnen() : belegteZeiten();
 $("#tagZusage").onclick = () => zusageSheet();
 $("#todayBtn").onclick = () => {
   anchor = new Date();
@@ -17908,6 +18083,9 @@ function wechselEnde() {
   main.querySelectorAll(".panel > .card, .planwrap > *").forEach(el => { el.style.transformOrigin = ""; });
 }
 function ansichtWechseln(v) {
+  if (mview === "plan") listeMerken = listeOffen;
+  // Nur beim Wechsel der Reiter merken. Direkte Sprünge zu einem Termin öffnen das Raster.
+  if (v === "plan" && listeOffen) return;
   const wechsel = v !== mview;
   // v1.48: am Telefon kommt die neue Ansicht von der Seite, auf der ihr
   // Reiter liegt (nach rechts getippt = von rechts herein) — die Tabbar
@@ -17916,6 +18094,7 @@ function ansichtWechseln(v) {
   const REIHE = ["heute", "plan", "ziele", "aufgaben"];
   const richtung = Math.sign(REIHE.indexOf(v) - REIHE.indexOf(mview));
   setView(v);
+  if (v === "plan" && kompakt.matches && listeMerken) listeOeffnen();
   if (!wechsel) return;
   $("#main").style.setProperty("--wechsel-x", isMobile ? (richtung * 18) + "px" : "0px");
   if (v === "ziele") steineFallen();   // v1.42: einmal je Öffnen, gestaffelt
@@ -18416,12 +18595,13 @@ tagModusSync();
 document.querySelectorAll("#tagModus button[data-tage]").forEach(btn => {
   btn.onclick = () => {
     umfangGewaehlt = true;
-    if (listeOffen) listeSchliessen();
-    const neu = +btn.dataset.tage;
-    if (neu === mobilTage) return;
+    const neu = +btn.dataset.tage, ausListe = listeOffen;
+    if (!ausListe && neu === mobilTage) return;
+    if (ausListe) listeSchliessen();
     mobilTage = neu;
     tagModusSync();
     renderGrid(); renderLoose(); renderDaySwitch();
+    if (ausListe) kopfAuf(false);
   };
 });
 setView("heute");

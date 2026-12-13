@@ -126,7 +126,7 @@ function zustand(p) {
     // Chromium verwirft den ersten Tipp nach einem per CDP erzeugten Schwung
     // (Tap-Unterdrückung nach Fling) — deshalb erst ein Tipp ins Leere.
     await p.waitForTimeout(600);
-    const leer = await p.evaluate(() => { const r = document.querySelector('#zeitraumText').getBoundingClientRect(); return { x: r.left + 10, y: r.top + r.height / 2 }; });
+    const leer = await p.evaluate(() => { const r = document.querySelector('#kurzkopf').getBoundingClientRect(); return { x: r.left + 4, y: r.top + r.height / 2 }; });
     await p.touchscreen.tap(leer.x, leer.y);   // erster Tipp nach dem Schwung: ins Leere
     await p.waitForTimeout(300);
     await p.touchscreen.tap(tipp.x, tipp.y);
@@ -240,10 +240,10 @@ function zustand(p) {
     await kalender(p);
     const reihenfolge = await p.evaluate(() => {
       const top = sel => document.querySelector(sel).getBoundingClientRect().top;
-      return [top('.topbar'), top('.dayswitch'), top('.planhead'), top('.gridwrap'), top('.tabbar')];
+      return [top('.zeitraum'), top('.topbar'), top('.dayswitch'), top('.gridwrap'), top('.tabbar')];
     });
     ok(reihenfolge.every((y, i) => i === 0 || y > reihenfolge[i - 1]),
-      '(g) Sichtbare Reihenfolge entspricht Tastaturfolge: Kopf, Tage, Plankopf, Raster, Tabbar');
+      '(g) Sichtbare Reihenfolge entspricht Tastaturfolge: Ansicht, Kalender, Tage, Raster, Tabbar');
     if (geo.sug != null) ok(geo.sug >= 40, '(g) Vorschlags-Checkknopf (Agenda) bei 393px sichtbar >=40px: ' + geo.sug);
     if (geo.blockSug != null) ok(geo.blockSug >= 40, '(g) Vorschlags-Checkknopf (Raster) bei 393px sichtbar >=40px: ' + geo.blockSug);
 

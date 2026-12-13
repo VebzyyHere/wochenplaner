@@ -1,4 +1,3 @@
-const { kalender } = require('./bedienung.cjs');
 /* ============================================================
    Pruefskript Ideen wuerfeln (v1.49)
 
@@ -116,7 +115,7 @@ const ok = (bed, txt) => { console.log((bed ? '   OK    ' : '   FEHLER ') + txt)
   await p.waitForTimeout(100);
   const c2 = await p.evaluate(() => document.querySelector('.idee__titel').textContent);
   ok(c2 !== c1.idee, 'c) „Nochmal wuerfeln" zeigt eine andere Idee („' + c2 + '")');
-  await p.click('.sheet__foot .btn:has-text("Schließen")');
+  await p.click('#ideeZu');
   await p.waitForTimeout(200);
   ok(await p.evaluate(v => JSON.stringify(state) === v && !document.querySelector('.idee'), vorher), 'c) nach Schliessen ist nichts gespeichert');
 
@@ -146,7 +145,6 @@ const ok = (bed, txt) => { console.log((bed ? '   OK    ' : '   FEHLER ') + txt)
   console.log('=== f) Telefon ===');
   const t = await seite({ viewport: { width: 320, height: 568 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
   await basis(t, PLAN);
-  await kalender(t);
   const f1 = await t.evaluate(() => { const r = document.querySelector('#wuerfelBtn').getBoundingClientRect(); return { w: r.width, h: r.height, rechts: r.right, quer: document.documentElement.scrollWidth }; });
   ok(f1.w >= 44 && f1.h >= 44 && f1.rechts <= 320 && f1.quer <= 320, 'f) Knopf ' + Math.round(f1.w) + ' × ' + Math.round(f1.h) + ' px, innerhalb der Breite');
   await t.tap('#wuerfelBtn');
@@ -220,7 +218,6 @@ const ok = (bed, txt) => { console.log((bed ? '   OK    ' : '   FEHLER ') + txt)
   await t.evaluate(() => closeModal());
   await t.waitForTimeout(500);
   await t.evaluate(() => { state.areas[0].ideen = [{ t: 'Eine ziemlich lange eigene Idee fuer den Sonntagnachmittag', min: 120 }]; save(); });
-  await kalender(t);
   await t.tap('#wuerfelBtn');
   await t.waitForSelector('#ideeNeuAuf');
   await t.tap('#ideeNeuAuf');

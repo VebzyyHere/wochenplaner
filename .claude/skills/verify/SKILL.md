@@ -1,22 +1,40 @@
 ---
 name: verify
-description: Prüft eine Änderung am Wochenplaner vor dem Commit – Schnellprüfung, volle Kette node alles.js, Screenshots ansehen. Vor jedem Commit in diesem Repo ausführen.
+description: Prüft Änderungen am Wochenplaner mit den passenden Playwright-Szenarien, einer Sichtprüfung und der vollständigen Prüfkette.
 ---
 
-# verify – Wochenplaner vor dem Commit prüfen
+# Wochenplaner prüfen
 
-Setzt den Vertrag „Commit und Push nur bei grüner `node alles.js`“ aus `CLAUDE.md` als festen Ablauf um.
-Dieser Skill prüft nur; er committet und pusht nicht.
+Die Befehle laufen in `werkzeug/` mit Node.js, Playwright und Chromium.
+Für ein vorhandenes Chrome kann `WP_CHROMIUM` den Pfad zur ausführbaren Datei angeben.
+[Die Skriptübersicht](../../../werkzeug/README.md) hilft bei der Auswahl.
 
-1. **Schnellprüfung** nach jeder UI-Änderung, aus `werkzeug/` heraus (rund eine Minute):
-   `node check.js && node audit.js && node dev.js`
-2. **Volle Kette** vor dem Commit, aus `werkzeug/` heraus: `node alles.js`.
-   Grün heißt: die Endtabelle zeigt 0 rot **und** 0 übersprungen (Exit-Code 0). Während `alles.js` läuft,
-   `index.html` nicht bearbeiten; bricht der Lauf ab, zuerst `git status` ansehen.
-3. **Sichtprüfung:** Screenshots der geänderten Ansichten ansehen, nicht nur messen. Verdeckung nie an einem
-   unscrollten Screenshot beurteilen.
-4. **Impeccable-Detektor** nur, wenn das Plugin installiert ist (Ordner
-   `~/.claude/plugins/cache/impeccable/impeccable/` vorhanden): genau drei `side-tab`-Treffer sind erlaubt, siehe
-   `CLAUDE.md`. Fehlt das Plugin, den Schritt im Bericht als übersprungen nennen.
-5. **Bericht:** ausgeführte Befehle, Endtabelle (rot / übersprungen), angesehene Screenshots. Bei Rot nicht
-   committen, sondern Ursache beheben und ab Schritt 2 wiederholen.
+## Während der Arbeit
+
+- Einzelne Szenarien lassen sich mit `node alles.js --nur <name>` starten.
+  Für einen ersten Überblick über die Oberfläche eignen sich `node check.js`,
+  `node audit.js` und `node dev.js`.
+- Die geänderten Wege mit Beispieldaten im Browser ausprobieren. Auf kleinen
+  Displays auch bis zum letzten Eintrag scrollen und mit geöffneter Tastatur prüfen,
+  ob der Inhalt erreichbar bleibt. Bei Änderungen am Kalenderkopf oder an der Navigation
+  auf die Position der Vorschlagsleiste und den Wechsel ins Querformat achten.
+- Safe-Area-Abstände vor dem Laden simulieren, da die App das Layout beim Start misst.
+  Für zeitabhängige Szenarien Datum, Uhrzeit und Zeitzone festlegen. Bei Touch-Gesten
+  echte Touch-Ereignisse verwenden. `kontrastlauf.js` prüft an der laufenden App
+  die Kontraste für Text (4,5:1), große Schrift und Bedienelemente (je 3:1).
+- Für Abgleich und Offlineverhalten die lokalen Testserver des Prüflaufs verwenden.
+  `test3.js` nutzt den Supabase-Nachbau. Die PWA-Tests brauchen HTTP.
+
+## Vollständiger Lauf
+
+`node alles.js` findet die Prüfskripte und startet die benötigten Server selbst.
+Mit `node alles.js --parallel 4` laufen unabhängige Skripte parallel.
+Die PWA-Tests folgen einzeln am Ende. **Während des Laufs keine Änderungen an
+`index.html` oder `sw.js` vornehmen.** `pwaupd.js` überschreibt beide Dateien kurzzeitig
+und stellt seinen Ausgangsstand wieder her. Nach einem Abbruch mit `git status` und
+`git diff` kontrollieren, ob noch Teständerungen vorliegen.
+
+Ein erfolgreicher Lauf endet mit Exit-Code 0 und enthält weder fehlgeschlagene
+noch übersprungene Skripte. Bei einem Fehler die Ursache prüfen, beheben und
+den Lauf wiederholen. Im Ergebnis die getesteten Wege und verbleibende Grenzen nennen,
+etwa eine Simulation ohne Prüfung auf einem physischen Gerät.

@@ -1,11 +1,19 @@
 # Release-Log (aus CLAUDE.md ausgelagert am 2026-10-04)
 
-Wörtlich übernommen aus `CLAUDE.md` (dort Zeilen 14–213, Stand v1.41). Neuere Einträge stehen
-oben und gehen älteren vor — z. B. ist `.kopf` am Telefon seit v1.35 `position: fixed`, nicht mehr
-absolut (v1.32). Zeilen-, Größen- und Skriptzahlen gelten für den damaligen Stand. Die bleibenden
-Regeln daraus stehen in `CLAUDE.md` unter „Kopplungen & Fallen", „Verträge" und „Produktentscheidungen".
+Die älteren Einträge stammen aus `CLAUDE.md`. Versionsnummern und Messwerte beziehen sich
+jeweils auf den damaligen Stand. Die aktuellen Projekthinweise stehen in [CLAUDE.md](CLAUDE.md).
 
 ---
+
+### v1.68 · Wochenansichten und Ideenwürfel
+
+Der Cache heißt `wp-v1.68`. Speicherformat, Synchronisation und persönliche Inhalte bleiben unverändert.
+
+- Auf dem Handy im Hochformat stehen „Tag“, „3 Tage“ und „Liste“ nebeneinander. Beim Wechsel der Reiter bleibt die zuletzt gewählte Ansicht erhalten. Ein Tipp auf einen Listentag öffnet das Raster für die Auswahl.
+- „Idee“ ist direkt daneben erreichbar. „Andere Zeit“ behält die Idee und zeigt das nächste passende freie Fenster. „Neu würfeln“ wechselt die Idee. „Einplanen“ öffnet den Entwurf zur Bestätigung.
+- Die untere Navigation hat eine Lichtkante und einen eigenen Platz oberhalb des Home-Indikators. Die Markierung folgt dem aktiven Reiter, auf Wunsch ohne Bewegung.
+- Der Schwerpunkt steht einmal mit allen Aktionen in der Aufgabenliste. Termine außerhalb der ausgewählten Woche bleiben unter „Andere Wochen“. Lange Zielnamen brechen um. Auf schmalen Bildschirmen wandern die Aktionen unter den Aufgabentitel.
+- Kalenderkopf, Wochenbilanz und leere Tage zeigen weniger doppelte Angaben. Die Hinweise zur Projektarbeit und zum Prüfen wurden gekürzt.
 
 ### v1.67 · Kalenderkopf, Feierabend und Espresso
 

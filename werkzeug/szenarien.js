@@ -194,7 +194,6 @@ async function boot(br, devName) {
     ok(vFest.frSo === 0 && vFest.miDo > 0, 'P2f) Verteiler sperrt Fr–So wegen Festival und nutzt Mi–Do (' + JSON.stringify(vFest) + ')');
 
     // Auf 3-Tage-Ansicht umschalten
-    await kalender(p);
     await p.click('#tagModus button[data-tage="3"]');
     await p.waitForTimeout(250);
     const ansicht3 = await p.evaluate(() => {
@@ -282,7 +281,6 @@ async function boot(br, devName) {
     ok(nachtRes.soSug.every(s => s.s >= 14 * 60),
       'P3b) Verteiler laesst am Sonntag nach 06:00 mind. 8 h Schlafpuffer bis 14:00 (' + JSON.stringify(nachtRes.soSug) + ')');
 
-    await kalender(p);
     await p.click('#tagModus button[data-tage="3"]');
     await p.waitForTimeout(250);
     const ansichtNacht = await p.evaluate(() => {
@@ -337,7 +335,6 @@ async function boot(br, devName) {
       await p.waitForTimeout(180);
       overflow[v] = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     }
-    await kalender(p);
     await p.click('#tagModus button[data-tage="3"]');
     await p.waitForTimeout(200);
     overflow.plan3 = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
