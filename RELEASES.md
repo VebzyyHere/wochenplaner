@@ -7,6 +7,18 @@ Regeln daraus stehen in `CLAUDE.md` unter „Kopplungen & Fallen", „Verträge"
 
 ---
 
+### v1.66 · Waldlicht
+
+PWA-Cache `wp-v1.66`, gleiches Speicherformat wie v1.65, 79 Prüfskripte.
+
+- Die Waldszene folgt den vier persönlichen Begrüßungen. „Mit Tageszeit“ schaltet von 21:30 Uhr bis 5 Uhr auf die dunkle Darstellung. Die Voreinstellung folgt weiter dem Gerät.
+- Der laufende Termin zeigt Fortschritt, Restzeit und den Einstieg in den Fokus. „Passt das noch?“ ist direkt aus der Tagesansicht erreichbar. Vergangene, noch offene Einträge werden beim Tagesabschluss berücksichtigt.
+- „Heute“ steht in der Kopfzeile und verdeckt keinen Tag im Wochenband. „Liste“ öffnet auf dem Handy die belegten Zeiten.
+- Über das Plus lässt sich auch eine Aufgabe anlegen. Beim Abbrechen bleibt der Terminentwurf erhalten. Der Editor meldet die erste Überschneidung an den ausgewählten Tagen, einschließlich der zweiten Hälfte eines Nachttermins. Er prüft die konkreten Daten, keine vollständigen zukünftigen Serien. Speichern bleibt möglich.
+- Die Pfote führt zur Kaffeekatze. Dreimaliges Tippen auf die Begrüßung funktioniert weiterhin. Nachts hat die Katze einen eigenen Platz.
+- Der Spotify-Player lädt erst auf Wunsch. Direktlink und „Erneut laden“ bleiben auch bei Verbindungsproblemen erreichbar. Beim Wechsel stoppt die andere Tonquelle im Planer.
+- Der Kurz-Rave besteht aus 16 Takten bei 150 BPM. Beide Stereokanäle entstehen lokal. Ohne Web Audio versucht der Browser die Wiedergabe als WAV. Bei Ablehnung der lokalen Datei erscheint ein Downloadlink.
+
 ### Release v1.64 vom 2026-11-25
 
 PWA-Cache `wp-v1.64`, Datenschema 10, Kette 76 Skripte.

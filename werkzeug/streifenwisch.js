@@ -85,7 +85,7 @@ function zustand(p) {
     const band = () => p.evaluate(() => {
       const b = document.querySelector('#daySwitch .dayswitch__band');
       return { links: Math.round(b.scrollLeft), breite: b.clientWidth, tage: b.children.length,
-        heuteKnopf: !document.querySelector('#daySwitch .dayswitch__heute').hidden };
+        heuteKnopf: !document.querySelector('#todayBtn').hidden };
     });
     const ziehen = async dx => {
       const r = await p.evaluate(() => { const rr = document.getElementById('daySwitch').getBoundingClientRect(); return { x: rr.left + rr.width / 2, y: rr.top + rr.height / 2 }; });
@@ -135,7 +135,7 @@ function zustand(p) {
     ok(Math.abs(b2.links - b1.links) < 3, '(c) das Band springt beim Tipp nicht weg');
     ok(z2.label !== start.label, '(c) die Kopfzeile nennt die neue Woche');
 
-    await p.click('#daySwitch .dayswitch__heute');
+    await p.click('#todayBtn');
     await p.waitForTimeout(700);
     const z3 = await zustand(p), b3 = await band();
     ok(z3.woche === start.woche && z3.idx === start.idx, '(b) Heute-Knopf holt Woche und Tag von heute zurück');
@@ -281,7 +281,7 @@ function zustand(p) {
     const { ctx, p, errs } = await neueSeite(b, { reducedMotion: true });
     await p.evaluate(() => { const b = document.querySelector('#daySwitch .dayswitch__band'); b.scrollLeft = b.scrollWidth; });
     await p.waitForTimeout(200);
-    await p.click('#daySwitch .dayswitch__heute');
+    await p.click('#todayBtn');
     await p.waitForTimeout(150);
     ok(await p.evaluate(() => { const b = document.querySelector('#daySwitch .dayswitch__band'), t = b.querySelector('.is-today');
       return t.offsetLeft >= b.scrollLeft && t.offsetLeft + t.offsetWidth <= b.scrollLeft + b.clientWidth + 1; }), '(i) reduced-motion: Heute-Knopf bringt heute sofort ins Bild');

@@ -1521,15 +1521,7 @@ html[data-theme="dark"] .rest {
 }
 .dayswitch__band::-webkit-scrollbar { display: none; }
 .dayswitch__band > .dayswitch__btn { scroll-snap-align: start; }
-.dayswitch__heute {
-  position: absolute; top: 50%; right: 8px; transform: translateY(-50%); z-index: 2;
-  min-height: 36px; padding: 0 14px; border: none; border-radius: 999px;
-  background: var(--lime); color: var(--on-lime);
-  font-family: var(--font-display); font-size: var(--t-sm); font-weight: 800;
-  box-shadow: 0 6px 18px oklch(0.25 0.04 155 / .25);
-}
-.dayswitch__heute.is-links { right: auto; left: 8px; }
-.dayswitch__heute::before { content: ""; position: absolute; inset: -4px; }
+
 /* Die Woche wird bereits über die Pfeile im Kopf gewechselt. Ohne zweite
    Pfeilreihe bekommen alle sieben Tage auch auf 320px eine Trefferfläche
    nahe 44px; Tastatur- und sichtbare Reihenfolge bleiben gleich. */
@@ -2585,10 +2577,7 @@ html[data-app="1"] .kopf { background: var(--kopf-flach) !important; }
 }
 .dayswitch__btn.is-frei, html[data-theme="dark"] .dayswitch__btn.is-frei { background: var(--mulde); }
 .dayswitch__btn.is-frei[aria-pressed="true"] { background: var(--ink); }
-.dayswitch__heute {
-  background: var(--ink); color: var(--on-ink);
-  box-shadow: inset 0 1px 0 var(--hi), inset 0 -2px 0 var(--lo), 0 4px 12px -4px var(--lo);
-}
+
 @media (hover: hover) { .dayswitch__btn:not([aria-pressed="true"]):hover { background: var(--mulde); } }
 
 /* ---- Heute: Agenda ---------------------------------------------------- */
@@ -4038,7 +4027,7 @@ html, .kopf, html[data-app="1"] .kopf {
 /* Radien überall konsequent auf 4 Stufen (6 / 10 / 14 / 20 px) */
 .tag, .dayhead__frei, .planhead__feiertag, .task__frist.is-nah, .kuerzel kbd,
 .waage button.waage__item, .waage button.waage__sum { border-radius: var(--r-xs); }
-.field, .planbtn, .syncbadge, .dayswitch__btn, .dayswitch__heute,
+.field, .planbtn, .syncbadge, .dayswitch__btn,
 .kommt__wann, .fremd, .monatcell, .monatweek, .hakenrow, .arearow__swatch { border-radius: var(--r-sm); }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .field:focus { outline: none; border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
@@ -4518,6 +4507,229 @@ input.field[type="time"]::-webkit-calendar-picker-indicator { margin-left: auto;
   body[data-sugoben="1"] .sugbar__accept { border-radius: var(--r-sm); }
   body:not([data-mview="plan"]) .tabbar .tabbar__plus:active { transform: scale(.94); box-shadow: none !important; }
 }
+
+/* Waldlicht · die Tageskarte nutzt die beiden bereits eingebetteten Schriften. */
+:root[data-theme="light"] {
+  --bg: #f7f7ef; --surface: #fffef9; --surface-2: #eef2e9; --surface-3: #e4ecdf;
+  --text: #183c31; --ink: #195942; --text-muted: #486154; --text-faint: #526a5b;
+  --selected: #e1eee0; --selected-text: #184834; --kopf-flach: #faf9f2;
+  --border: #dae3d6; --focus: #226149; --on-ink: #fffef8;
+}
+:root[data-theme="dark"] {
+  --bg: #141d30; --surface: #1d283e; --surface-2: #263248; --surface-3: #303e55;
+  --text: #fff6ea; --ink: #ffda92; --text-muted: #ccd3e1; --text-faint: #b7c1d5;
+  --border: #38455e; --border-strong: #68758d; --focus: #ffda92; --on-ink: #182237;
+  --ink-hover: #ffe4ab; --ink-active: #f7c471; --kopf-flach: #161e35;
+  --selected: #38394a; --selected-text: #ffe2aa;
+}
+#agenda { --see: 114px; --wald-rand: 16px; }
+#agenda .wald {
+  --himmel: #f5f4e3; --schrift: #173d31;
+  position: relative; align-items: flex-end; justify-content: flex-start; gap: 0 7px;
+  padding: 10px var(--wald-rand) var(--see); margin: 0;
+  background: var(--panorama) center bottom / 100% var(--see) no-repeat var(--himmel);
+  border-radius: 20px; color: var(--schrift);
+}
+[data-licht="mittag"] #agenda .wald { --himmel: #e3f3ef; }
+[data-licht="abend"] #agenda .wald { --himmel: #fbe6d6; --schrift: #57302f; }
+[data-theme="dark"] #agenda .wald { --himmel: #bec1bb; --schrift: #162c2b; }
+[data-theme="dark"][data-licht="mittag"] #agenda .wald { --himmel: #b0c0c3; }
+[data-theme="dark"][data-licht="abend"] #agenda .wald { --himmel: #c3b6b0; }
+[data-licht="nacht"] #agenda .wald { --himmel: #161e35; --schrift: #fff4e5; }
+#agenda .wald .agenda__label, #agenda .wald .agenda__fort { color: inherit; margin: 0 0 5px; }
+#agenda .wald .agenda__fort { margin-left: auto; margin-right: 35px; }
+#agenda .wald .agenda__fort circle { stroke: currentColor; opacity: .24; }
+#agenda .wald .agenda__fort .agenda__fortbogen { opacity: 1; }
+#agenda .wald .agenda__gruss {
+  margin: 0; order: 2; flex: 1 1 100%; color: inherit; text-align: left;
+  font: 610 clamp(22px,6.6vw,29px)/1.07 "Fraunces", Georgia, serif;
+  letter-spacing: -.038em; white-space: normal; overflow-wrap: anywhere; text-wrap: pretty;
+}
+.pfote {
+  position: absolute; top: -1px; right: 3px; border: 0; color: inherit;
+  background: transparent; padding: 12px; border-radius: 50%; width: 44px; height: 44px;
+}
+.pfote svg { width: 18px; height: 18px; fill: currentColor; transform: rotate(15deg); }
+.pfote:active svg { transform: scale(.88); }
+#agendaHero {
+  position: relative; background: #144939; color: #fffdf6; border: 0;
+  border-radius: 20px; padding: 15px 18px; margin: -28px 10px 6px;
+  box-shadow: 0 9px 18px -14px #081e19aa;
+}
+[data-theme="dark"] #agendaHero { background: #2b3751; box-shadow: inset 0 0 0 1px #ffffff25; }
+#agendaHero .agenda__hero-status, #agendaHero .agenda__hero-sub { color: inherit; font-size: var(--t-sm); }
+#agendaHero .agenda__hero-status { display: flex; flex-wrap: wrap; line-height: 1.2; }
+#agendaHero .agenda__hero-status > span:first-child { text-transform: uppercase; letter-spacing: .04em; font-weight: 720; }
+#agendaHero .tag { background: transparent; color: inherit; padding: 0; border: none; overflow-wrap: anywhere; }
+#agendaHero .tag::before, #agendaHero .agenda__hero-status > span::before { content: none; }
+#agendaHero .agenda__hero-title { color: inherit; font: 630 26px/1.15 "Fraunces", Georgia, serif; margin: 6px 0 10px; }
+#agendaHero .agenda__hero-sub { margin: 0; align-items: center; min-height: 26px; }
+#agendaHero .agenda__hero-sub > span:first-child::first-letter { text-transform: uppercase; }
+#agendaHero .agenda__hero-tuer { color: #143f31; background: #e3f6c4; padding: 5px 13px; border-radius: 24px; line-height: 16px; }
+[data-theme="dark"] #agendaHero .agenda__hero-tuer { background: #ffda92; color: #152034; }
+.zeitspur { height: 4px; background: #ffffff40; border-radius: 5px; margin: 0 0 8px; }
+.zeitspur i { display: block; height: 100%; border-radius: inherit; background: #e3f6c4; }
+[data-theme="dark"] .zeitspur i { background: #ffda92; }
+.nachtkarte {
+  display: flex; align-items: center; gap: 12px; padding: 6px 14px; margin: 9px 0;
+  border: 1px solid #ffffff30; border-radius: 20px; background: #30344b; color: #f7f5ff;
+  text-align: left; font: 500 14px/1.3 var(--font); overflow-wrap: anywhere;
+}
+.wald + .nachtkarte { position: relative; margin: -26px 10px 8px; }
+.nachtkarte b { font: 600 21px/1.3 "Fraunces", Georgia, serif; color: #ffda92; display: block; }
+.nachtkarte > span:last-child { margin-left: auto; font-size: 24px; }
+#agendaFrog { display: flex; text-align: left; align-items: center; gap: 10px; min-height: 48px; }
+#agendaFrog::before { content: "☆"; color: #955d0f; background: #f7ebd1; font: 700 22px/34px system-ui; min-width: 34px; border-radius: 50%; text-align: center; }
+#agenda .agenda__frogtext { overflow-wrap: anywhere; }
+#agenda > .agenda__label { font: 620 21px/1.18 "Fraunces", Georgia, serif; color: var(--text); letter-spacing: -.03em; margin: 14px 0 9px; }
+#agenda .agenda__list { border: 1px solid var(--border); border-radius: 16px; }
+#agenda .agenda__row:not(.is-vorschlag) { padding: 10px 12px; align-items: center; }
+#agenda .agenda__check { order: 2; }
+#agenda .agenda__row:not(.is-vorschlag) .agenda__time { order: -1; margin-left: 0; color: var(--text); font-weight: 640; }
+#tagZusage { width: 100%; margin-top: 6px; color: var(--ink); }
+.wahl { display: flex; margin-top: 8px; background: var(--surface-2); padding: 3px; border-radius: 14px; }
+.wahl > * { flex: 1; text-align: center; font: 600 var(--t-md, 16px)/44px var(--font); color: var(--text); border: none; background: transparent; }
+.wahl b { background: var(--surface); border-radius: 12px; }
+#bKonflikt:not([hidden]) { color: var(--text); padding: 10px; background: var(--surface-2); border-radius: 10px; overflow-wrap: anywhere; }
+#geheimPlayer:not([hidden]) { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: space-between; scroll-margin-bottom: 85px; }
+#geheimPlayer .geheim__iframe { height: 352px; }
+#geheimPlayer .geheim__link { margin: 0; display: inline-flex; align-items: center; min-height: 44px; }
+@media (min-width:1101px) {
+  #agenda .wald { --see: 96px; --wald-rand: 12px; padding-top: 12px; }
+  #agenda .wald .agenda__gruss { font-size: 23px; }
+  #agenda .wald:not(.is-lang) .agenda__gruss { flex-basis: 0; margin-right: 28px; font-size: 19px; }
+  #agenda .wald:not(.is-lang) .agenda__fort { order: 3; margin: 0; position: absolute; bottom: 47px; right: 12px; background: #163e34; color: #fff; padding: 5px 8px; border-radius: 16px; }
+  #agenda .wald:not(.is-lang) .agenda__label { margin-bottom: 2px; }
+}
+@media (max-width:1100px) {
+  #agenda .wald { margin: 0 -12px; }
+  #agendaHero, .wald + .nachtkarte { margin-inline: 0; }
+}
+@media (max-height:750px), (max-width:355px) {
+  #agenda { --see: 68px; --wald-rand: 12px; }
+  #agenda .wald .agenda__gruss { font-size: 21px; }
+  #agenda .wald { padding-top: 6px; }
+  #agendaHero { padding: 9px 13px; margin-top: -15px; }
+  #agendaHero .agenda__hero-title { font-size: 21px; margin: 2px 0 5px; }
+  #agendaHero .zeitspur { margin-bottom: 4px; height: 3px; }
+  #agenda .agenda__row:not(.is-vorschlag) { padding: 6px 10px; }
+  #agenda > .agenda__label { font-size: 18px; margin: 5px 0; }
+  .nachtkarte { padding: 5px 11px; }
+  .nachtkarte .kaffeekatze.katze-svg.kaffeekatze--klein { width: 68px; }
+}
+@media (max-width:390px) {
+  #tagModus button { padding-inline: 7px; }
+}
+
+/* Ausreichender Kontrast auch für Vorschläge und getönte Bedienelemente. */
+#agenda .is-vorschlag .agenda__line { opacity: 1; }
+[data-theme="dark"] #agendaHero { border: 1px solid #8794ab; }
+[data-theme="dark"] .kaffeekatze.katze-svg, .nachtkarte .kaffeekatze.katze-svg { stroke: #f0e2c9; }
+.kaffeekatze .katze-kopf { stroke: #2b3040; }
+#agenda .pfote { display: grid; place-items: center; }
+#agenda .agenda__gruss { text-wrap: balance; }
+#agenda .agenda__row:not(.is-vorschlag) .agenda__body { display: flex; flex-direction: column; min-width: 0; }
+#agenda .agenda__time { flex-shrink: 1; min-width: 0; overflow-wrap: anywhere; }
+#agenda .agenda__title { min-width: 0; overflow-wrap: anywhere; }
+#agenda .agenda__row + .agenda__row { border-image: none; }
+@media (max-width:1100px) {
+  .topbar:has(#todayBtn:not([hidden])) #weekLabel small { display: none; }
+  .planhead h1 { white-space: normal; font-size: 1rem; text-wrap: balance; }
+  .planhead__actions { gap: 5px; }
+  #tagModus button { min-width: 44px; padding-inline: 8px; white-space: nowrap; }
+  #wuerfelBtn > span { display: none; }
+  #wuerfelBtn { width: 44px; padding: 0; }
+}
+@media (max-width:440px) {
+  .topbar:has(#syncBadge:not([hidden])) #weekLabel small { display: none; }
+  #tagModus button { padding-inline: 5px; }
+  .planhead h1 { font-size: 15px; }
+}
+@media (max-width:365px) {
+  .planhead { padding-inline: 7px; gap: 4px; }
+  .planhead h1 { overflow-wrap: anywhere; font-size: 14px; }
+}
+@media (max-height:620px) {
+  #agenda:has(#agendaHero) .wald {
+    padding: 4px 12px 6px; background-image: none; margin: -6px 0 0;
+    border-radius: 12px 12px 0 0;
+  }
+  #agenda:has(#agendaHero) .wald .agenda__gruss { font-size: 18px; }
+  #agenda .wald .agenda__label, #agenda .wald .agenda__fort { margin-bottom: 0; }
+  #agendaHero { margin: 0; padding: 6px 12px; border-radius: 0 0 14px 14px; }
+  #agendaHero .agenda__hero-title { font-size: 18px; margin: 0 0 3px; }
+  #agendaHero .agenda__hero-status { margin-bottom: 1px; }
+  #agendaHero .agenda__hero-sub { min-height: 16px; }
+  #agendaHero .agenda__hero-tuer { background: none; padding: 0; color: inherit; }
+  #agendaHero .zeitspur { height: 2px; margin-bottom: 2px; }
+  #agendaFrog { padding: 1px 0; min-height: 44px; }
+  #agendaFrog .agenda__frogtext { font: 650 14px/1.1 var(--font); }
+  #agenda > .agenda__label { margin-block: 2px; font-size: 16px; }
+  #agenda .agenda__row:not(.is-vorschlag) { padding: 2px 9px; }
+  #agenda .agenda__foot { padding-top: 1px; }
+}
+@media (min-width:360px) and (min-height:750px) and (max-width:1100px) {
+  #agenda .wald { --see: 132px; --wald-rand: 20px; padding-top: 14px; }
+  #agenda .wald .agenda__gruss { font-size: 27px; text-wrap: balance; line-height: 1.12; padding-bottom: 4px; }
+  #agenda .agenda__row:not(.is-vorschlag) .agenda__body { --zeit: 76px; }
+  #agenda .agenda__row--grob .agenda__time { text-wrap: balance; }
+  #agenda .agenda__row:not(.is-vorschlag) .agenda__time { flex: 0 0 var(--zeit); font-size: 14px; }
+  #agenda .agenda__row:not(.is-vorschlag) .agenda__title { font-size: 16px; }
+  #agenda .agenda__row:not(.is-vorschlag) .agenda__line { align-items: flex-start; }
+  #agenda .agenda__row:not(.is-vorschlag) .agenda__sub { margin-left: calc(var(--zeit) + 8px); font-size: 13px; }
+  #agenda .agenda__row:not(.is-vorschlag) .agenda__title::before { content: none; }
+  #agenda .agenda__row:not(.is-vorschlag) .agenda__title, #agenda .agenda__row:not(.is-vorschlag) .agenda__sub { padding-left: 11px; box-shadow: inset 3px 0 var(--area-dot); margin-top: 0; }
+  #agenda .agenda__row:not(.is-vorschlag) { padding: 13px 15px; }
+  #agendaFrog { min-height: 56px; }
+  #agenda .agenda__frogtext { font: 620 16px/1.22 var(--font); }
+  #agenda .agenda__label:not(:first-child) { margin-top: 10px; }
+  #agendaHero .agenda__hero-title { font-size: 29px; }
+  #agendaHero .agenda__hero-tuer { position: absolute; top: 24px; right: 16px; padding: 13px; }
+  #agendaHero .agenda__hero-title, #agendaHero .agenda__hero-status { margin-right: 75px; }
+  #agendaHero .agenda__hero-sub { min-height: 18px; }
+  #agendaHero .agenda__hero-status .tag { display: none; }
+}
+/* Kaffeekatze im Geheimpunkt und auf der Nachtkarte. */
+.kaffeekatze.katze-svg {
+  width: min(164px, 100%); height: auto;
+  stroke: #2b3040; stroke-width: 3.4; fill: none;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+.kaffeekatze.katze-svg.kaffeekatze--klein {
+  width: min(100px, 30%); height: auto; margin: 0; flex: none;
+}
+.kaffeekatze.katze-svg .katze-fell { fill: #b6b9c3; stroke: #2b3040; }
+.kaffeekatze.katze-svg .katze-tasse { fill: #52a88f; stroke: #2b3040; }
+.kaffeekatze.katze-svg .katze-ohr { fill: #f0ae9f; stroke: none; }
+.kaffeekatze .katze-dampf { stroke: #fff7eb; }
+.kaffeekatze .katze-brille, .kaffeekatze .katze-grinsen { display: none; }
+.kaffeekatze.kaffeekatze--klein .katze-augen, .kaffeekatze.is-schnurr .katze-augen { display: none; }
+.kaffeekatze.kaffeekatze--klein .katze-grinsen, .kaffeekatze.is-schnurr .katze-grinsen { display: inline; }
+.geheim.is-rave .kaffeekatze .katze-brille { display: inline; }
+@media (max-height: 570px) {
+  .geheim .kaffeekatze.katze-svg { width: 110px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .kaffeekatze .katze-augen { transform-origin: 90px 66px; animation: katzeBlinzelt 5s infinite; }
+  .kaffeekatze .katze-dampf { animation: katzeDampf 2.8s ease-out infinite; }
+  .kaffeekatze .katze-schwanz { transform-origin: 132px 128px; animation: katzeWedelt 4s ease-in-out infinite alternate; }
+  .kaffeekatze.is-schnurr .katze-grinsen { animation: katzeLaechelt .8s step-end forwards; }
+  .kaffeekatze.is-schnurr .katze-augen { display: inline; animation: katzeErwacht .8s step-end forwards, katzeBlinzelt 5s infinite; }
+  .geheim.is-rave .kaffeekatze .katze-kopf { animation: katzeNickt .4s ease-in-out infinite alternate; transform-origin: 90px 83px; }
+}
+@keyframes katzeBlinzelt {
+  0%, 62%, 66%, 100% { transform: scaleY(1); }
+  64% { transform: scaleY(.1); }
+}
+@keyframes katzeDampf {
+  0% { opacity: 0; transform: translateY(3px); }
+  32% { opacity: .9; }
+  100% { opacity: 0; transform: translate(-2px, -10px); }
+}
+@keyframes katzeWedelt { to { transform: rotate(6deg); } }
+@keyframes katzeLaechelt { to { opacity: 0; } }
+@keyframes katzeErwacht { from { opacity: 0; } to { opacity: 1; } }
+@keyframes katzeNickt { to { transform: rotate(4deg) translateY(2px); } }
 </style>
 </head>
 <body>
@@ -4588,6 +4800,7 @@ input.field[type="time"]::-webkit-calendar-picker-indicator { margin-left: auto;
         <div class="hint" id="energyHint"></div>
         <div id="energyAct"></div>
         <label class="switch freischalter"><input type="checkbox" id="dayFrei"> <span id="dayFreiLab">Diesen Tag freihalten</span></label>
+        <button type="button" class="btn btn--ghost" id="tagZusage" aria-haspopup="dialog">✧ &nbsp; Passt das noch? &nbsp; ›</button>
       </section>
 
       <!-- Wochenstart -->
@@ -4634,6 +4847,7 @@ input.field[type="time"]::-webkit-calendar-picker-indicator { margin-left: auto;
           <div class="planmode" id="tagModus" role="group" aria-label="Tagesumfang">
             <button type="button" data-tage="1" aria-pressed="true">Tag</button>
             <button type="button" data-tage="3" aria-pressed="false">3 Tage</button>
+            <button type="button" id="wochenListe" aria-haspopup="dialog">Liste</button>
           </div>
           <button type="button" class="btn wuerfel" id="wuerfelBtn" aria-label="Idee würfeln" title="Idee für freie Zeit würfeln"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 8.5h.01M15.5 8.5h.01M12 12h.01M8.5 15.5h.01M15.5 15.5h.01"/></svg><span><span class="wuerfel__kurz">Idee</span><span class="wuerfel__lang"> würfeln</span></span></button>
           <button type="button" class="btn btn--primary" id="desktopAdd">+ Eintrag</button>
@@ -5790,7 +6004,9 @@ function brueckenTipps(ab, tage) {
 function applyTheme() {
   const t = state.settings.theme;
   const sysDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-  const dunkel = (t === "auto" ? sysDark : t === "dark");
+  const licht = tageslicht();
+  document.documentElement.dataset.licht = licht;
+  const dunkel = t === "auto" ? sysDark : t === "wald" ? licht === "nacht" : t === "dark";
   document.documentElement.dataset.theme = dunkel ? "dark" : "light";
   // v1.33: installiert (Home-Bildschirm) — flacher Kopf, s. html[data-app].
   document.documentElement.dataset.app = laeuftAlsApp() ? "1" : "0";
@@ -5801,7 +6017,7 @@ function applyTheme() {
     || (dunkel ? "#101b15" : "#ffffff"));
 }
 window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
-  if (state.settings.theme === "auto") applyTheme();
+  if (state.settings.theme === "auto") { applyTheme(); renderAgenda(); }
 });
 
 /* ============================================================ Toast */
@@ -5819,6 +6035,10 @@ function toast(msg, action) {
     b.className = "toast__act"; b.type = "button"; b.textContent = action.label;
     b.onclick = () => { el.remove(); action.run(); };
     el.appendChild(b);
+  }
+  // Gleiche Meldungen bei schnellen Wiederholungen nur einmal anzeigen.
+  if (!action) for (const alt of [...toasts.children]) {
+    if (!alt.querySelector("button") && alt.textContent === el.textContent) alt.remove();
   }
   toasts.appendChild(el);
   setTimeout(() => { el.style.opacity = "0"; el.style.transition = "opacity .3s"; }, life);
@@ -7058,16 +7278,7 @@ function renderDaySwitch() {
   });
   wrap.appendChild(band);
 
-  const zuHeute = document.createElement("button");
-  zuHeute.type = "button";
-  zuHeute.className = "dayswitch__heute";
-  zuHeute.hidden = true;
-  zuHeute.onclick = () => {
-    anchor = new Date(); selectedDayIdx = (new Date().getDay() + 6) % 7;
-    renderAll();
-    bandAusrichten(null, true);
-  };
-  wrap.appendChild(zuHeute);
+
   let ruhe = null;
   band.addEventListener("scroll", () => {
     requestAnimationFrame(heuteKnopfZeigen);
@@ -7109,18 +7320,17 @@ function bandEinrasten(band) {
   if (best !== null && Math.abs(best) > 1) band.scrollBy({ left: best, behavior: "smooth" });
 }
 
-/* „Heute"-Knopf, sobald heute aus dem Band gescrollt ist — mit Pfeil in
-   die Richtung, in der heute liegt. */
+/* Der Rückweg steht im Kopf. Auf dem Band bleiben alle sieben Tage frei. */
 function heuteKnopfZeigen() {
-  const band = $("#daySwitch .dayswitch__band"), knopf = $("#daySwitch .dayswitch__heute");
+  const band = $("#daySwitch .dayswitch__band"), knopf = $("#todayBtn");
   if (!band || !knopf) return;
   const t = band.querySelector(".is-today");
-  if (!t || !band.clientWidth) { knopf.hidden = true; return; }
+  if (!band.clientWidth) { knopf.hidden = true; return; }
+  if (!t) { knopf.hidden = false; return; }
   const links = t.offsetLeft + t.offsetWidth <= band.scrollLeft + 2;
   const rechts = t.offsetLeft >= band.scrollLeft + band.clientWidth - 2;
   knopf.hidden = !(links || rechts);
-  knopf.textContent = links ? "‹ Heute" : "Heute ›";
-  knopf.classList.toggle("is-links", links);
+
 }
 
 /* ============================================================
@@ -11647,12 +11857,12 @@ function holdToMove(e, blockNode, b, col, hourH, tapAbbrechen, visStart, visEnd)
 }
 
 /* ============================================================ Block-Editor */
-function newBlock(dayIdx, dateIso, start, end) {
+function newBlock(dayIdx, dateIso, start, end, wahl = false) {
   blockSheet({
     id: null, title: "", areaId: planBereiche()[0].id,
     day: dayIdx, date: dateIso, repeat: "none",
     start, end, frog: false
-  });
+  }, undefined, { wahl });
 }
 function editBlock(id, dayKey) {
   const b = state.blocks.find(x => x.id === id);
@@ -12321,7 +12531,7 @@ function blockSheet(draft, dayKey, opts = {}) {
 
   modal((s, close) => {
     s.innerHTML =
-      (isNew ? "<h2 class='sheet__title'>Neuer Eintrag</h2>"
+      (isNew ? "<h2 class='sheet__title'>Neuer Eintrag</h2>" + (opts.wahl ? "<div class='wahl'><b>Termin</b><button type='button' id='alsAufgabe'>Aufgabe</button></div>" : "")
         // Kopieren steht oben neben dem Titel, nicht im Fuß: dort liegen am
         // Telefon schon zwei Zeilen Knöpfe, eine dritte verdeckte das Formular.
         : "<div class='sheet__kopf'><h2 class='sheet__title'>Eintrag bearbeiten</h2>" +
@@ -12349,6 +12559,7 @@ function blockSheet(draft, dayKey, opts = {}) {
         "<div><label class='label' for='bTo'>Bis</label><input class='field' id='bTo' type='time' step='300'></div>" +
       "</div>" +
       "<p class='field-error' id='bZeitError' role='status' hidden></p>" +
+      "<p class='hint' id='bKonflikt' role='status' hidden></p>" +
       "<p id='bNachtHint' role='status' style='margin:-6px 0 12px;font-size:var(--t-sm);color:var(--text-faint);line-height:1.45' hidden></p>" +
       "<div class='sheet__row' id='bGrobRow' hidden>" +
         "<span class='label'>Wann ungefähr?</span><div class='chipset' id='bTeil'></div>" +
@@ -12386,6 +12597,11 @@ function blockSheet(draft, dayKey, opts = {}) {
 
     const title = s.querySelector("#bTitle");
     title.value = draft.title;
+    const alsAufgabe = s.querySelector("#alsAufgabe");
+    if (alsAufgabe) alsAufgabe.onclick = () => {
+      const t = aufgabeAusEingabe(title.value.trim());
+      taskSheet({ id: uid(), title: t.title, dauer: t.dauer, areaId: t.areaId || draft.areaId, done: false, frog: false }, true);
+    };
     const mehrInfo = s.querySelector("#bMehrInfo");
     let ortInp, notizFeld, schritte = [], repeatMode = "none";
     const paintMehrInfo = () => {
@@ -12563,6 +12779,29 @@ function blockSheet(draft, dayKey, opts = {}) {
     // gleiche Zeiten sind ein Fehler.
     const ueberNacht = () => !grob && !ganztag && !!from.value && !!to.value &&
       parseTime(to.value) > 0 && parseTime(to.value) < parseTime(from.value);
+    const konflikt = s.querySelector("#bKonflikt");
+    function zeigeKonflikt() {
+      konflikt.hidden = true;
+      if (grob || ganztag || !from.value || !to.value) return;
+      const von = parseTime(from.value), bis = parseTime(to.value);
+      if (von === bis) return;
+      // Eine Serie wird am gewählten Datum geprüft, Nachtpaare in beiden Hälften.
+      const suche = (i, start, ende) => {
+        const datum = iso(addDays(mon, i));
+        return state.blocks.find(b => b.id !== draft.id && (!paar || b.id !== paar.zweit.id)
+          && !b.sug && !b.grob && !b.ganztag && start < b.end && b.start < ende && onDay(b, datum, i % 7));
+      };
+      for (const i of days) {
+        const amTag = suche(i, von, bis < von ? 1440 : bis);
+        const b = amTag || (ueberNacht() && suche(i + 1, 0, bis));
+        if (!b) continue;
+        const was = imPlan(b) ? "„" + (b.title || areaById(b.areaId).name) + "“" : "einem anderen Plan";
+        konflikt.textContent = "Überschneidung am " + DAY_LONG[(i + (amTag ? 0 : 1)) % 7] + " mit "
+          + was + " (" + fmtTime(b.start) + " – " + fmtTime(b.end) + ").";
+        konflikt.hidden = false;
+        break;
+      }
+    }
     const pruefeZeit = (fokus = false) => {
       const exakt = !grob && !ganztag;
       const fehltVon = !from.value, fehltBis = !to.value;
@@ -12572,6 +12811,7 @@ function blockSheet(draft, dayKey, opts = {}) {
         ? (fehltVon || fehltBis ? "Bitte Start- und Endzeit angeben." : "Start und Ende sind gleich.") : "";
       const nacht = ueberNacht();
       nachtHint.hidden = !nacht;
+      zeigeKonflikt();
       if (nacht) {
         const tage = [...days].map(i => DAY_SHORT[(i + 1) % 7]).join(", ");
         nachtHint.textContent = "Über Mitternacht — endet am nächsten Tag (" + tage + ") um " + to.value + ".";
@@ -12737,6 +12977,7 @@ function blockSheet(draft, dayKey, opts = {}) {
     const dayWrap = s.querySelector("#bDays");
     const hint = s.querySelector("#bDaysHint");
     const paintDays = () => {
+      zeigeKonflikt();
       dayWrap.innerHTML = "";
       for (let i = 0; i < 7; i++) {
         const c = document.createElement("button");
@@ -13415,8 +13656,8 @@ function planTask(t) {
   }, iso(d));
 }
 
-function taskSheet(t) {
-  modal((s, close) => {
+function taskSheet(t, neuAnlegen = false) {
+  (neuAnlegen ? modalPush : modal)((s, close) => {
     let areaId = t.areaId || planBereiche()[0].id;
     let dauer = t.dauer || 0;
     let wichtig = !!t.frog;
@@ -13538,7 +13779,7 @@ function taskSheet(t) {
       // uebernehmen() zieht Titel/Bereich/Dauer/Stern vorher auf t, damit
       // planTask(t) denselben Stand sieht wie diese Felder gerade zeigen.
       if (!uebernehmen()) return;
-      close();
+      if (neuAnlegen) closeModal(); else close();
       planTask(t);
     };
     s.appendChild(inPlan);
@@ -13558,6 +13799,7 @@ function taskSheet(t) {
       const geplant = aufgabenBlock(t);
       if (geplant) { geplant.title = t.title; geplant.areaId = areaId; geplant.frog = wichtig; }
       regeln.commit();
+      if (neuAnlegen) state.tasks.unshift(t);
       save();
       renderAll();
       return true;
@@ -13567,6 +13809,7 @@ function taskSheet(t) {
     foot.className = "sheet__foot";
     const del = document.createElement("button");
     del.className = "btn btn--danger"; del.type = "button"; del.textContent = "Löschen";
+    del.hidden = neuAnlegen;
     del.onclick = () => {
       // Stufe 12: der Block bleibt stehen, verliert nur die Verbindung —
       // sonst würde eine gelöschte Aufgabe stillschweigend einen Termin
@@ -13581,7 +13824,7 @@ function taskSheet(t) {
     ab.onclick = close;
     const ok = document.createElement("button");
     ok.className = "btn btn--primary"; ok.type = "button"; ok.textContent = "Speichern";
-    ok.onclick = () => { if (!uebernehmen()) return; close(); renderAll(); };
+    ok.onclick = () => { if (!uebernehmen()) return; if (neuAnlegen) { closeModal(); toast("Aufgabe gespeichert"); } else close(); };
     titel.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); ok.onclick(); } };
     foot.append(del, sp, ab, ok);
     s.appendChild(foot);
@@ -13756,6 +13999,86 @@ function currentDayIso() { return iso(addDays(mondayOf(anchor), selectedDayIdx))
    die Karte die Schraffur statt eines Standes, der gleich stillschweigend
    getauscht werden könnte — auf einem Zweitgerät sähe das sonst aus wie
    Datenverlust. */
+/* Waldlicht. Die Zeitabschnitte entsprechen gruss(). Helle und dunkle
+   Geräteeinstellungen bleiben von der Uhrzeit unabhängig wählbar. */
+function tageslicht(d = new Date()) {
+  const min = d.getHours() * 60 + d.getMinutes();
+  return min < 300 || min >= 1290 ? "nacht" : min < 660 ? "morgen" : min < 1080 ? "mittag" : "abend";
+}
+
+function restzeit(min) {
+  if (min < 60) return min + " min";
+  return Math.floor(min / 60) + " Std." + (min % 60 ? " " + min % 60 + " Min." : "");
+}
+
+// Ein zwischengespeichertes Hintergrundbild pro Lichtstimmung. Keine
+// externen Abrufe und keine Hundertschaften von Bäumen im Agenda-DOM.
+const waldBilder = new Map();
+function waldZeichnen(kopf, licht) {
+  const dunkel = document.documentElement.dataset.theme === "dark";
+  const key = licht + (dunkel ? "-dunkel" : "");
+  if (!waldBilder.has(key)) {
+    const svg = waldPanorama(licht, dunkel);
+    waldBilder.set(key, 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")');
+  }
+  kopf.style.setProperty("--panorama", waldBilder.get(key));
+}
+
+function waldPanorama(licht, dunkel) {
+  const nacht = licht === "nacht";
+  const farben = {
+    morgen: ["#f5f4e3","#fff0ca","#ffdb95","#d4c194","#9eb79b","#66958a","#a7d5be","#477f70","#285e50","#143f35","#ffb54d"],
+    mittag: ["#e3f3ef","#cfe9ee","#fff5d5","#acc7c5","#75afaa","#4e908e","#91d7ce","#448974","#255f54","#133e38","#ffda7c"],
+    abend: ["#fbe6d6","#ffc79e","#ffad73","#da8b72","#b57771","#955e65","#ec9e78","#805867","#513f54","#322e42","#ff8645"],
+    nacht: ["#161e35","#333958","#8a7994","#6e6988","#55577a","#404763","#6975a0","#303b58","#232d49","#111c30","#f4e7c7"]
+  };
+  const [himmel, mitte, rand, fern, huegel, grat, see, ufer, wald, vorn, lichtung] = farben[licht];
+  let seed = 939;
+  const zufall = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  const reihe = (n, f) => Array.from({length: n}, (_, i) => f(i)).join("");
+  const baum = (x, y, h, c) => `<use href="#tanne" fill="${c}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${(h/60).toFixed(2)})"/>`;
+  const gruppe = (x,y,w,dy,h,c,n) => reihe(n, i =>
+    baum(x+i/n*w, y+i/n*dy+zufall()*3, h*(.18+zufall()*.82), c));
+  const verlauf = (id, werte) => `<linearGradient id="${id}" x2="0" y2="1">${werte.map((c,i) =>
+    `<stop offset="${i/(werte.length-1)}" stop-color="${c}"/>`).join("")}</linearGradient>`;
+  const x = { morgen:113, mittag:202, abend:299, nacht:261 }[licht];
+  const bogen = p => 231-208*(p-26)*(367-p)/341**2;
+  const linie = nacht ? "#f8e6d2" : "#905b20";
+  const sterne = reihe(36, () => `<circle cx="${(zufall()*393).toFixed(1)}" cy="${(155+zufall()*85).toFixed(1)}" r=".8"/>`);
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 152 393 156" preserveAspectRatio="none">
+    <defs>
+      ${verlauf("himmel", [himmel,mitte,rand])}
+      ${verlauf("see", [see,mitte,see])}
+      ${verlauf("berge", [huegel,grat])}
+      <path id="tanne" d="M0 0h-1l-.5-9-11 3 6-7-4 1 6-8-5 1 6-8-4 1 5-7-4 1 5-8-3 1 4-9-2 1L0-60l3 13-1 0 3 8-2-1 4 9-4-2 6 8-4-1 5 7-5-1 6 8-4-1 6 7L1-9 1 0Z"/>
+      <radialGradient id="schein"><stop stop-color="${lichtung}" stop-opacity=".85"/><stop offset="1" stop-color="${lichtung}" stop-opacity="0"/></radialGradient>
+    </defs>
+    <rect y="152" width="393" height="156" fill="url(#himmel)"/>
+    ${nacht ? `<g fill="#fff5ce" opacity=".8">${sterne}<path d="M73 174l1 4 4 1-4 1-1 4-1-4-4-1 4-1zM181 198l1 4 4 1-4 1-1 4-1-4-4-1 4-1z"/></g>` : ""}
+    <path d="M26 231Q196.5 127 367 231" stroke="${linie}" stroke-opacity=".5" stroke-dasharray="3 4" fill="none"/>
+    ${reihe(15,i => `<circle fill="${linie}" opacity=".65" cx="${26+i*341/14}" cy="${bogen(26+i*341/14)}" r="${i%3 ? 1 : 2}"/>`)}
+    <g transform="translate(${x} ${bogen(x)})">
+      <ellipse rx="47" ry="27" fill="url(#schein)" opacity=".72"/>
+      ${nacht ? '<path d="M6-16A17 17 0 1 0 16 6A17 17 0 0 1 6-16" fill="#fff5ce"/>' :
+        `<circle r="15" fill="#fff9cd" stroke="#fff9dc"/><path transform="translate(${-x} ${-bogen(x)})" d="M227 201q5 0 7 4 3-4 7-4m7-5q3 0 5 3 2-3 5-3" stroke="${vorn}" stroke-width="1.5" fill="none"/>`}
+    </g>
+    <path fill="${fern}" d="M0 225L51 199L94 219L113 212L140 223L160 220L201 233L245 219L267 221L302 208L324 211L375 189L393 212V298H0Z"/>
+    <path fill="${huegel}" d="M0 210Q53 204 125 233T268 233L350 206L393 202V285H0Z"/>
+    <path fill="url(#berge)" d="M0 211Q32 218 74 226T176 247Q244 244 275 236T393 211V277H0Z"/>
+    <path fill="${grat}" d="M0 226L125 248L238 252Q334 235 393 219V271H0Z"/>
+    <rect x="0" y="254" width="393" height="68" fill="url(#see)"/>
+    ${reihe(16,i => `<rect x="${(x-zufall()*23-2).toFixed(1)}" y="${254+i*1.6}" width="${(6+zufall()*29).toFixed(1)}" height=".95" fill="#fff9cd" opacity=".77"/>`)}
+    ${gruppe(0,221,157,33,20,ufer,55)+gruppe(393,224,-124,30,19,ufer,48)}
+    <path d="M0 218L157 254L81 260L0 265ZM393 216L271 254L350 264L393 267Z" fill="${ufer}"/>
+    ${gruppe(0,239,124,23,36,wald,38)+gruppe(393,238,-99,23,46,wald,36)}
+    <path d="M0 231L133 262L95 266L0 291ZM393 235L283 262L393 283Z" fill="${wald}"/>
+    <path d="M0 244Q61 267 152 285L277 279L393 258V322H0Z" fill="${vorn}"/>
+    ${gruppe(0,256,77,18,55,vorn,16)+gruppe(393,265,-64,15,51,vorn,14)}
+    ${baum(14,266,79,vorn)+baum(367,268,69,vorn)+baum(351,268,55,vorn)}
+    ${dunkel && !nacht ? '<rect y="152" width="393" height="156" fill="#102037" opacity=".24"/>' : ""}
+  </svg>`;
+}
+
 function renderAgenda() {
   const box = $("#agenda");
   if (!box) return;
@@ -13768,14 +14091,15 @@ function renderAgenda() {
   const dayKey = currentDayIso();
   const dayIdx = selectedDayIdx;
   const heute = dayKey === iso(new Date());
+  const licht = tageslicht();
+  if (document.documentElement.dataset.licht !== licht) applyTheme();
   const jetzt = new Date().getHours() * 60 + new Date().getMinutes();
 
   const wichtig = state.tasks.find(t => t.frog && !t.done && bereichImPlan(t.areaId));
   // Stufe C Punkt C3: das Hero-Label heißt nur am heutigen Tag "Heute
   // zählt" — an einem anderen Tag im Tagesstreifen (der seine Tagesform
   // korrekt "Sonntag, 9.8." nennt) wäre "Heute" schlicht falsch.
-  // v1.33: die Begrüßung steht in derselben Zeile wie „Heute zählt" —
-  // nur am heutigen Tag, und ohne eine Zeile Höhe zu kosten.
+
   const eintraege = tagesAgenda(dayKey, dayIdx);
   // v1.36: kleiner Fortschrittsring „x/y" neben der Begrüßung — nur lesen,
   // gezählt wird über istErledigt() wie beim Abhaken. Kostet keine Zeile.
@@ -13788,8 +14112,10 @@ function renderAgenda() {
       + "<b class='num'>" + fertigZahl + "/" + eintraege.length + "</b></span>"
     : "";
   const grussText = heute ? gruss() : "";
-  let html = "<div class='agenda__kopfzeile" + (grussText.length > 22 ? " is-lang" : "") + "'><div class='agenda__label'>" + (heute ? "Heute" : DAY_LONG[dayIdx]) + " zählt</div>"
+  let html = "<div class='agenda__kopfzeile" + (heute ? " wald" : "") + (grussText.length > 22 ? " is-lang" : "") + "'><div class='agenda__label'>" + (heute ? "Heute" : DAY_LONG[dayIdx]) + " zählt</div>"
     + (heute ? "<span class='agenda__gruss'>" + escapeHtml(grussText) + "</span>" : "") + fortHtml + "</div>"
+    + (heute && licht === "nacht" ? "<button type='button' id='waldNacht' class='nachtkarte'>" + kaffeeKatze(true)
+      + "<span><b>Für dich" + (nutzerName() ? ", " + escapeHtml(nutzerName()) : "") + "</b>Ein Gedanke zur Nacht</span><span aria-hidden='true'>›</span></button>" : "")
     + "<button type='button' class='agenda__frog' id='agendaFrog'>"
     + (wichtig ? "<span class='agenda__frogtext'>" + escapeHtml(wichtig.title) + "</span>" : "Schwerpunkt wählen") + "</button>"
     + (wichtig && wichtig.schritt ? "<div class='agenda__step'><b>Erster Schritt:</b> " + escapeHtml(wichtig.schritt) + "</div>" : "");
@@ -13839,6 +14165,7 @@ function renderAgenda() {
       + "</div>"
     : "";
 
+  const offenHeute = heute ? eintraege.filter(e => !istErledigt(e.block, dayKey)) : [];
   if (!laufend && !danach.length) {
     // Ein bewusst freigehaltener Tag ohne Eintraege sieht sonst wortgleich
     // aus wie ein einfach vergessener — samt "Vorschlagen"-Knopf, der hier
@@ -13853,22 +14180,25 @@ function renderAgenda() {
       html += "<div class='empty'><b>Noch nichts fest</b>" + heutigeVorschlaege.length
         + (heutigeVorschlaege.length === 1 ? " Vorschlag" : " Vorschläge") + " für diesen Tag.</div>"
         + vorschlagHtml;
+    } else if (offenHeute.length) {
+      html += "<div class='empty'><b>Keine weiteren Termine</b>"
+        + (offenHeute.length === 1 ? "Ein Eintrag ist noch offen." : offenHeute.length + " Einträge sind noch offen.") + "</div>" + vorschlagHtml;
     } else {
       html += "<div class='empty'><b>" + (eintraege.length ? "Nichts mehr offen" : "Noch nichts geplant") + "</b>"
         + (eintraege.length ? "Für heute ist nichts mehr fällig. Gut gemacht." : "Der Tag gehört noch ganz dir. Soll der Planer etwas vorschlagen?")
-        + "</div><button type='button' class='btn btn--primary btn--sm' id='agendaVorschlag'>Vorschlagen</button>";
+        + "</div>" + (heutigeVorschlaege.length ? vorschlagHtml : "<button type='button' class='btn btn--primary btn--sm' id='agendaVorschlag'>Vorschlagen</button>");
     }
   } else {
     if (laufend) {
       const a = areaById(laufend.block.areaId);
       const rest = laufend.block.end - jetzt;
-      // Die Karte ist die Tür zum Fokus-Blatt; „Fokus ›" steht in der Zeile
-      // „noch …" und kostet keine Höhe (Falz-Vertrag).
+      const prozent = 100 * (jetzt - laufend.block.start) / (laufend.block.end - laufend.block.start);
       html += "<div class='agenda__hero' id='agendaHero' role='button' tabindex='0' data-id='" + laufend.block.id + "'"
-        + " aria-label='Fokus öffnen: " + escapeHtml(laufend.block.title || a.name) + ", noch " + fmtDur(rest) + "' style='--h:" + a.hue + "'>"
-        + "<div class='agenda__hero-status'><span>" + escapeHtml(a.name) + "</span><span class='tag'>läuft</span></div>"
+        + " aria-label='Fokus öffnen: " + escapeHtml(laufend.block.title || a.name) + ", noch " + restzeit(rest) + "' style='--h:" + a.hue + "'>"
+        + "<div class='agenda__hero-status'><span>Jetzt &nbsp; · &nbsp; " + fmtTime(laufend.block.start) + " – " + fmtTime(laufend.block.end) + "</span><span class='tag'>" + escapeHtml(a.name) + "</span></div>"
         + "<div class='agenda__hero-title'>" + escapeHtml(laufend.block.title || a.name) + "</div>"
-        + "<div class='agenda__hero-sub'><span>noch " + fmtDur(rest) + "</span><span class='agenda__hero-tuer' aria-hidden='true'>Fokus ›</span></div>"
+        + "<div class='zeitspur' aria-hidden='true'><i style='width:" + prozent.toFixed(2) + "%'></i></div>"
+        + "<div class='agenda__hero-sub'><span>noch " + restzeit(rest) + "</span><span class='agenda__hero-tuer' aria-hidden='true'>Fokus ›</span></div>"
         + "</div>";
     }
 
@@ -13885,7 +14215,7 @@ function renderAgenda() {
         let zeit, sub = "";
         const grundAnzeige = grundZumZeigen(b);
         if (e.grob) {
-          zeit = ungefaehrText(b);
+          zeit = ungefaehrText(b).replace(/ (h|min)/g, "\u00a0$1");
           if (b.ort) sub = escapeHtml(b.ort);
           else if (grundAnzeige) sub = escapeHtml(grundAnzeige);
         } else {
@@ -13971,7 +14301,7 @@ function renderAgenda() {
   const feierabendRuhe = restSpans().filter(r => r.end >= 1440).map(r => r.start);
   const feierabend = Math.min(state.settings.dayEnd * 60, ...(feierabendRuhe.length ? feierabendRuhe : [1440]));
   const tagMeta = heute ? dayMetaLesen(dayKey) : null;
-  const offenHeute = heute ? eintraege.filter(e => !istErledigt(e.block, dayKey)) : [];
+
   if (heute && jetzt >= feierabend && !(tagMeta && tagMeta.abschlussWeg) && offenHeute.length) {
     html += "<div class='agenda__label'>Tagesabschluss</div>"
       + "<div class='abschlussliste'>"
@@ -13996,10 +14326,23 @@ function renderAgenda() {
 
   const kopfEl = box.querySelector(".agenda__kopfzeile");
   if (kopfEl) geheimTippRegistrieren(kopfEl);
+  if (heute && kopfEl) {
+    waldZeichnen(kopfEl, licht);
+    const pfote = document.createElement("button");
+    pfote.type = "button";
+    pfote.className = "pfote";
+    pfote.title = "Kleiner Geheimpunkt";
+    pfote.setAttribute("aria-label", pfote.title);
+    pfote.innerHTML = "<svg viewBox='0 0 24 24' aria-hidden='true'><ellipse cx='4' cy='9' rx='2' ry='3'/><ellipse cx='9' cy='5' rx='2' ry='3'/><ellipse cx='15' cy='5' rx='2' ry='3'/><ellipse cx='20' cy='9' rx='2' ry='3'/><path d='M6 14Q12 5 18 14C23 21 18 23 14 21Q12 20 10 21C6 23 1 21 6 14'/></svg>";
+    pfote.onclick = e => { e.stopPropagation(); geheimTippN = 0; geheimSheet(); };
+    kopfEl.appendChild(pfote);
+    if ($("#waldNacht")) $("#waldNacht").onclick = geheimSheet;
+  }
 
   $("#agendaFrog").onclick = () => { if (wichtig) taskSheet(wichtig); else setView("aufgaben"); };
   const hero = $("#agendaHero");
   if (hero) {
+    kopfEl.after(hero);
     hero.onclick = () => fokusSheet(hero.dataset.id, dayKey);
     hero.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fokusSheet(hero.dataset.id, dayKey); } };
   }
@@ -15331,12 +15674,12 @@ function settingsSheet(startSeite) {
       const wrap = s.querySelector("#sTheme");
       const paintTheme = () => {
         wrap.innerHTML = "";
-        [["auto", "Wie das Gerät"], ["light", "Hell"], ["dark", "Dunkel"]].forEach(([wert, text]) => {
+        [["wald", "Mit Tageszeit"], ["auto", "Wie das Gerät"], ["light", "Hell"], ["dark", "Dunkel"]].forEach(([wert, text]) => {
           const c = document.createElement("button");
           c.type = "button"; c.className = "chip";
           c.setAttribute("aria-pressed", String(state.settings.theme === wert));
           c.textContent = text;
-          c.onclick = () => { state.settings.theme = wert; save(); applyTheme(); paintTheme(); };
+          c.onclick = () => { state.settings.theme = wert; save(); applyTheme(); renderAgenda(); paintTheme(); };
           wrap.appendChild(c);
         });
       };
@@ -15401,7 +15744,7 @@ const SETTINGS_SEITEN = [
       return n ? n + (n === 1 ? " Ort" : " Orte") : "noch keine Orte";
     } },
   { id: "ansicht",  name: "Darstellung",         kurz: () => (
-      { auto: "Wie das Gerät", light: "Hell", dark: "Dunkel" }[state.settings.theme] || "Wie das Gerät") },
+      { wald: "Mit Tageszeit", auto: "Wie das Gerät", light: "Hell", dark: "Dunkel" }[state.settings.theme] || "Wie das Gerät") },
   { id: "konto",    name: "Konto",               kurz: () => (Sync.active() ? "angemeldet" : "nur dieses Gerät"),
     wennVerfuegbar: () => Sync.configured() },
   { id: "daten",    name: "Daten und Sicherung", kurz: () => (
@@ -16266,10 +16609,13 @@ $("#waage").onclick = e => {
   freizeitGesicht = "belegt"; freizeitSheet();
 };
 $("#monthBtn").onclick = () => monatSheet();
+$("#wochenListe").onclick = () => { freizeitGesicht = "belegt"; freizeitSheet(); };
+$("#tagZusage").onclick = () => zusageSheet();
 $("#todayBtn").onclick = () => {
   anchor = new Date();
   selectedDayIdx = (new Date().getDay() + 6) % 7;
   renderAll();
+  bandAusrichten(null, true);
 };
 /* Hell/Dunkel wird in den Einstellungen umgeschaltet — siehe Abschnitt
    „Darstellung". In der Kopfzeile war dafür am Telefon kein Platz. */
@@ -16351,72 +16697,283 @@ const GEHEIM_SPRUECHE = [
   "Kopfhörer auf, 150 BPM rein — manchmal spült ein einziger Track den Kopf frei."
 ];
 let geheimSpruchIdx = 0;
-let geheimRaveTimer = null;
-function geheimRaveStop() {
-  if (geheimRaveTimer) { clearInterval(geheimRaveTimer); geheimRaveTimer = null; }
-  if (fokusKlangCtx && fokusKlangCtx.state === "running" && !fokusKlangStopRef) {
-    fokusKlangCtx.suspend().catch(() => {});
-  }
+/* Eigene kleine Kaffeekatze. Nur die große Fassung bekommt die ID
+   zum Schnurren. So kann die Nachtkarte unter dem Blatt stehen bleiben. */
+function kaffeeKatze(klein = false) {
+  return `<svg class="katze-svg kaffeekatze${klein ? " kaffeekatze--klein" : ""}"${klein ? "" : ' id="katzeSvg"'}
+      viewBox="0 0 202 156" aria-hidden="true" focusable="false">
+    <ellipse cx="104" cy="142" rx="76" ry="7" stroke="none" fill="#222b37" opacity=".14"/>
+    <g class="katze-schwanz">
+      <path fill="#9396a4" d="M124 117c28 4 43-6 44-21 1-12-10-19-3-29 6-9 20-7 24 6 8 24-1 48-22 60-10 6-27 8-42 5Z"/>
+      <path fill="#727685" stroke="none" d="M167 102q7 6 23 4l-3 7q-14 3-23-4Zm-8 12q4 8 18 12l-7 5q-11-3-17-13Z"/>
+      <path fill="#e1dfde" stroke="none" d="M169 89c-1-9-8-14-2-22 5-7 16-5 20 5q2 5 3 12-10 7-21 5Z"/>
+    </g>
+    <path fill="#9699a6" d="M44 76c-15 17-25 46-9 58 16 11 89 9 105 3 19-8 12-43-3-58Z"/>
+    <path fill="#ebebeb" stroke="none" d="M52 136q35-83 80 1Z"/>
+    <g class="katze-kopf">
+      <path class="katze-fell" d="M29 52C27 43 23 16 30 12c6-4 27 9 36 16q9-3 19-3l-2-6 11 6q12-1 20 2c9-8 27-21 33-17 5 3 5 27 2 43q12 14 8 29l5 4-9 3c-7 16-31 23-61 23-38 0-58-7-68-22l-7-3 5-5c-3-12 0-20 7-30Z"/>
+      <path class="katze-ohr" d="M36 44q-5-26 0-25 7 0 21 13-12 3-21 12ZM122 31q15-15 21-14 3 4-1 26-9-9-20-12Z"/>
+      <path fill="#777c8c" stroke="none" d="M67 29q3 21 9 16 3-6 0-18Zm17-2q3 27 9 22 4-4 3-22Zm19 0q1 23 7 16l4-14ZM24 67q24 7 18 12l-19-3Zm2 14q24 1 17 7l-14 3Zm129-15q-24 8-18 12l19-3Zm-2 15q-23 1-17 7l14 3Z"/>
+      <path fill="#e9e7e5" stroke="none" d="M51 89C66 70 77 84 89 71c14 13 27 0 42 17q-2 22-42 21-38 0-38-20Z"/>
+      <path d="M33 78l-19-4m20 10L11 87m133-9 16-5m-15 11 17 2" stroke-width="2.6"/>
+      <g fill="#eb9c90" stroke="none">
+        <ellipse cx="51" cy="79" rx="9" ry="4.5"/><ellipse cx="128" cy="79" rx="9" ry="4.5"/>
+      </g>
+      <g class="katze-augen">
+        <path d="M53 62h21q0 12-11 12-9 0-10-12Zm54 0h21q0 12-11 12-9 0-10-12Z" fill="#ffda91" stroke-width="2.8"/>
+        <path d="M51 62h24m30 0h25M68 55q-6-3-11-1m52 0q5-4 11-3"/>
+        <g fill="#253041" stroke="none">
+          <circle cx="64" cy="67" r="6"/><circle cx="118" cy="67" r="6"/>
+          <circle cx="66" cy="65" r="1.8" fill="white"/><circle cx="120" cy="65" r="1.8" fill="white"/>
+        </g>
+      </g>
+      <g class="katze-grinsen">
+        <path d="M54 68q9 7 18 0m35 0q9 7 18 0"/>
+      </g>
+      <path fill="#282d3c" d="M86 75h7l-3.5 3Z"/>
+      <path d="M89.5 78v3c-2 5-8 4-10 1m10-1c3 5 9 4 11 0" stroke-width="2.7"/>
+      <g class="katze-brille">
+        <path fill="#25233b" d="M44 57h35q6 1 3 8l-4 9q-3 5-15 4-13 0-16-8Zm56 0h36l-4 13q-4 9-16 8-13 0-15-6l-4-10q0-5 3-5Z"/>
+        <path d="M44 60L34 56m102 4 9-5M83 62q6-5 14 0"/>
+        <path stroke="#7ee9d5" d="M54 69l7-7m1 11 11-11"/>
+        <path stroke="#ffb5a2" d="M106 69l7-7m1 11 11-11"/>
+      </g>
+    </g>
+    <g class="katze-dampf" fill="none" stroke-width="3">
+      <path d="M68 90c-3-5-12-1-10-13"/><path d="M76 87c1-5-7-6-7-10"/>
+    </g>
+    <path fill="#8bc7ac" d="M109 96c26-3 29 24 1 26l-1-7c18 0 16-15-1-11Z"/>
+    <path class="katze-tasse" d="M65 98q0 30 11 32h27q11-3 11-32Z"/>
+    <ellipse cx="89.5" cy="98" rx="24.5" ry="6" fill="#f3ebda"/>
+    <ellipse cx="89.5" cy="99" rx="19" ry="3" fill="#68412f" stroke="none"/>
+    <path fill="#fff5ce" stroke="none" d="M90 123c-21-10-7-20 0-12 7-8 20 2 0 12Z"/>
+    <g fill="#eeecea">
+      <path d="M48 117q4-14 17-12c11 1 9 15 0 18q-8 3-14 0m80-7q-6-13-17-11c-11 1-9 15 0 18q7 3 14 0"/>
+      <path d="M45 133c5-12 31-9 29 3-1 7-23 7-28 4q-3-2-1-7Zm62 1c1-11 26-11 28 1 2 8-22 9-27 4Z"/>
+    </g>
+    <path stroke-width="2.4" d="M68 111l4 2m-6 3 5 2m39-5 4-2m-4 7 5-2m-61 20v5m8-5v5m57-5v5m7-5v5"/>
+    <g fill="#ffca70" stroke="none">
+      <path d="M12 38q0 8 8 9-7 1-8 9-1-8-8-9 7-1 8-9Z"/>
+      <path d="M174 21q1 13 12 14-10 2-12 14-2-12-12-14 11-1 12-14Z"/>
+      <circle cx="159" cy="28" r="2.5"/>
+    </g>
+  </svg>`;
 }
-function geheimRaveStart() {
+
+let geheimRaveTimer = null;
+
+/* Originaler Kurz-Rave in g-Moll. 150 BPM, 16 Takte, 25,6 Sekunden.
+   Der Beat liegt im Audiopuffer, nicht im Takt eines JS-Timers. Nur auf
+   Wunsch rechnen, in kleinen Etappen, damit Mobilgeräte bedienbar bleiben. */
+async function geheimRaveSpur(ctx, aktiv) {
+  const hz = 32000, schlag = hz * 60 / 150, takt = schlag * 4;
+  const spur = ctx && ctx.createBuffer(2, 16 * takt, hz);
+  const kanal = i => spur ? spur.getChannelData(i) : new Float32Array(16 * takt);
+  const links = kanal(0), rechts = kanal(1);
+  const { sin, exp, tanh, PI } = Math, kreis = 2 * PI;
+  const ton = midi => 440 * 2 ** ((midi - 69) / 12);
+  const rampe = x => Math.max(0, Math.min(1, x));
+  let seed = 41;
+  const rauschen = () => ((seed = Math.imul(1664525, seed) + 1013904223 >>> 0) / 2147483648) - 1;
+
+  // Die Kick besteht aus einem kurzen Schlag und einem gestimmten,
+  // verzerrten Ausklang. Der saubere Tiefbass bleibt in der Mitte.
+  function kick(bass) {
+    const daten = new Float32Array(schlag);
+    let p = 0, filter = 0;
+    for (let i = 0; i < schlag; i++) {
+      const t = i / hz;
+      p += kreis / hz * (bass + 880 * exp(-900*t) + 217 * exp(-96*t) + 65 * exp(-35*t));
+      const sub = sin(p);
+      const knack = (sin(2.2 * p) + rauschen()) * exp(-215*t);
+      const wucht = tanh(3.6 * (sub + knack * .5)) * exp(-25*t);
+      const druck = rampe((t - .028) * 20) * rampe((.39 - t) * 14);
+      const farbe = 2.3 * exp(-13*t) + .48 + .48 * sin(t * 19);
+      const welle = tanh(5.5 * (sub + .55 * sin(p*2) + farbe * sin(p*3 + sub)));
+      filter += (.20 + .61 * exp(-17*t)) * (welle - filter);
+      daten[i] = rampe(i/9) * (wucht + .25 * knack + druck * (.42 * sub + .43 * filter + .12 * sin(p * 8 + 4 * sub)));
+    }
+    return daten;
+  }
+  const grund = [31, 27, 34, 29]; // G, Es, B, F
+  const kicks = grund.map(n => kick(ton(n)));
+  const akkorde = [[55,58,62], [55,58,63], [53,58,62], [53,57,60]];
+  // Melodie als [Sechzehntel, Länge, MIDI-Ton].
+  const thema = [
+    [[0,3,74],[3,2,70],[6,2,67],[8,3,74],[12,2,75],[14,2,77]],
+    [[0,5,79],[6,2,77],[8,3,75],[11,2,74],[14,2,70]],
+    [[0,3,74],[3,3,77],[7,1,74],[8,3,70],[12,2,72],[14,2,74]],
+    [[0,4,72],[5,2,69],[8,3,65],[12,2,69],[14,2,72]],
+    [[0,2,72],[3,2,74],[6,2,77],[8,3,81],[11,2,77],[14,2,72]]
+  ];
+  // Zwei leicht gegeneinander verstimmte Sägezähne pro Stereoseite.
+  // Weicher Übergang am Ende jeder Schwingung gegen scharfe Obertöne.
+  function saege(p) {
+    p -= Math.floor(p);
+    return 2 * p - 1 + rampe(1 - p * 21) - rampe(1 - (1 - p) * 21);
+  }
+  const echo = schlag * 3 / 4, hall = new Float32Array(echo);
+  let tief = 0, alt = 0, wind = 0;
+  for (let bar = 0; bar < 16; bar++) {
+    if (!aktiv()) return null;
+    const k = bar % 4, pause = bar >= 8 && bar <= 11;
+    const anlauf = bar === 11, wechsel = bar === 7 || bar === 15;
+    const akkord = akkorde[k].map(ton);
+    const noten = thema[bar === 7 || bar === 11 ? 4 : k].map(([von, dauer, midi]) => ({
+      von: von * schlag / 4, laenge: dauer * schlag / 4,
+      f: ton(midi - (pause ? 12 : 0))
+    }));
+    let note = 0, l = 0, r = 0;
+    for (let i = 0; i < takt; i++) {
+      const j = bar * takt + i, beat = Math.floor(i / schlag);
+      const b = i % schlag, t = b / hz, sek = i / hz;
+      const ende = wechsel && beat === 3;
+      const neu = bar === 0 || bar === 4 || bar === 12;
+      const luft = rauschen(), hoch = luft - alt;
+      alt = luft;
+      const roll = ende ? schlag / 2 : schlag;
+      let drums = pause ? 0 : kicks[k][b % roll] * rampe((roll - b % roll)/350);
+      // Offbeat-Hat, drei dicht gesetzte Claps und ein Snare-Wirbel vor dem Drop.
+      const hat = (b + schlag/2) % schlag / hz;
+      const sn = anlauf ? (i % (schlag / (beat < 2 ? 2 : 4))) / hz : t;
+      tief += .51 * (luft - tief);
+      const klatsch = exp(-24*sn) + .6*exp(-190*(sn % .013)) * rampe((.039-sn)*150);
+      if (anlauf || (beat%2 && !pause)) {
+        drums += (anlauf ? .18 + .18*sek : .43) * (tief * klatsch + .55 * sin(1310*sn) * exp(-32*sn));
+      }
+      if (!pause) drums += hoch * (.11 * exp(-32*hat) + .041 * exp(-90*(t % .1)));
+      if (neu) drums += hoch * .125 * exp(-4*sek);
+      if (bar === 10 || anlauf || wechsel) {
+        const auf = anlauf ? .5 + i/takt/2 : i/takt/2;
+        wind += (.01 + .4 * auf**3) * (luft - wind);
+        drums += wind * auf * .52 + .1*auf*auf*sin(2*PI*sek*(200 + 620*auf));
+      }
+      const pump = pause ? .84 : .13 + .87 * rampe((t-.01)/.13);
+      let flaeche = 0;
+      for (const f of akkord) flaeche += saege(sek*f) + .46 * saege(sek * f * 2.01);
+      flaeche *= .067 * pump;
+      if (note + 1 < noten.length && i >= noten[note+1].von) note++;
+      const n = noten[note], x = (i - n.von) / hz, p = x * n.f;
+      const huelle = rampe(x * 270) * rampe((n.laenge/hz - x)*24);
+      const offen = (pause ? .08 : .26) + .42 * exp(-12*x);
+      const mitte = .85 * saege(p) + .46 * saege(2*p) + .28 * sin(p*kreis) + .30 * saege(p/2);
+      l += offen * (mitte + .63 * saege(p * .993) + .55 * saege(p * 1.016) + .32 * saege(p * 1.991) - l);
+      r += offen * (mitte + .63 * saege(p * 1.006) + .55 * saege(p * .984) + .32 * saege(p * 2.018) - r);
+      const laut = (.14 + pump * .18) * huelle;
+      const antwort = hall[j % echo];
+      hall[j % echo] = laut * (l+r) * .19 + .38 * antwort;
+      const basis = drums + flaeche;
+      const master = .45 * rampe(i/28) * rampe((takt-i)/160);
+      links[j] = master * tanh(1.13 * (basis + l * laut + .8 * antwort));
+      rechts[j] = master * tanh(1.13 * (basis + r * laut + antwort));
+    }
+    // Zwischen den Takten darf der Browser zeichnen und Stopps verarbeiten.
+    await new Promise(fertig => setTimeout(fertig, 0));
+  }
+  return spur || raveWav(links, rechts, hz);
+}
+
+// Einige mobile WebViews kennen <audio>, aber keinen AudioContext.
+// Dieselben beiden Spuren lassen sich auch als temporäre PCM-Datei abspielen.
+function raveWav(links, rechts, hz) {
+  const pcm = new DataView(new ArrayBuffer(44 + links.length * 4));
+  const wort = (i, wert) => pcm.setUint16(i, wert, true);
+  const zahl = (i, wert) => pcm.setUint32(i, wert, true);
+  const kennung = (i, text) => {
+    for (let k = 0; k < text.length; k++) pcm.setUint8(i+k, text.charCodeAt(k));
+  };
+  kennung(0, "RIFF"); zahl(4, pcm.byteLength - 8); kennung(8, "WAVEfmt ");
+  zahl(16, 16); wort(20, 1); wort(22, 2); zahl(24, hz);
+  zahl(28, hz * 4); wort(32, 4); wort(34, 16);
+  kennung(36, "data"); zahl(40, pcm.byteLength - 44);
+  for (let i = 0; i < links.length; i++) {
+    pcm.setInt16(44 + i*4, Math.round(links[i] * 32767), true);
+    pcm.setInt16(46 + i*4, Math.round(rechts[i] * 32767), true);
+  }
+  return new Blob([pcm], { type: "audio/wav" });
+}
+
+function geheimRaveStop() {
+  const an = geheimRaveTimer;
+  if (!an) return;
+  geheimRaveTimer = null;
+  if (an.audio) {
+    an.audio.pause();
+    an.audio.removeAttribute("src");
+    an.audio.load();
+    if (an.url) URL.revokeObjectURL(an.url);
+    return;
+  }
+  const ctx = fokusKlangCtx;
+  if (an.quelle && an.pegel) {
+    const t = ctx.currentTime;
+    an.pegel.gain.setValueAtTime(an.pegel.gain.value, t);
+    an.pegel.gain.linearRampToValueAtTime(0, t + .018);
+    an.quelle.stop(t + .02);
+  }
+  setTimeout(() => {
+    if (an.quelle && an.pegel) { an.quelle.disconnect(); an.pegel.disconnect(); }
+    if (!geheimRaveTimer && !fokusKlangStopRef && ctx.state === "running") ctx.suspend().catch(() => {});
+  }, 35);
+}
+
+async function geheimRaveStart(angebot) {
   geheimRaveStop();
+  const an = {};
   try {
     const AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return;
-    if (!fokusKlangCtx) fokusKlangCtx = new AC();
-    const ctx = fokusKlangCtx;
-    const noten = [220, 261.6, 293.7, 329.6, 293.7, 261.6, 246.9, 196];
-    let step = 0;
-    const tick = () => {
-      const t = ctx.currentTime;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      if (step % 2 === 0) {
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(165, t);
-        osc.frequency.exponentialRampToValueAtTime(48, t + 0.13);
-        gain.gain.setValueAtTime(0.16, t);
-        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
-        osc.connect(gain); gain.connect(ctx.destination);
-        osc.start(t); osc.stop(t + 0.14);
-      } else {
-        const f = noten[Math.floor(step / 2) % noten.length];
-        osc.type = "triangle";
-        osc.frequency.setValueAtTime(f, t);
-        gain.gain.setValueAtTime(0.065, t);
-        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.15);
-        osc.connect(gain); gain.connect(ctx.destination);
-        osc.start(t); osc.stop(t + 0.15);
-      }
-      step++;
-    };
-    geheimRaveTimer = setInterval(tick, 200);
-    if (ctx.state === "suspended") {
-      ctx.resume().then(() => { if (geheimRaveTimer !== null) tick(); }).catch(() => {});
-    } else {
-      tick();
+    const aktiv = () => geheimRaveTimer === an;
+    if (!AC) {
+      an.audio = new Audio();
+      geheimRaveTimer = an;
+      const wav = await geheimRaveSpur(null, aktiv);
+      if (!aktiv()) return;
+      an.url = URL.createObjectURL(wav);
+      an.audio.src = an.url;
+      an.audio.loop = true;
+      await an.audio.play();
+      return;
     }
-  } catch (e) {}
+    if (!fokusKlangCtx || fokusKlangCtx.state === "closed") fokusKlangCtx = new AC();
+    const ctx = fokusKlangCtx;
+    geheimRaveTimer = an;
+    await ctx.resume();
+    const spur = await geheimRaveSpur(ctx, aktiv);
+    if (!aktiv()) return;
+    an.quelle = ctx.createBufferSource();
+    an.pegel = ctx.createGain();
+    an.quelle.buffer = spur;
+    an.quelle.loop = true;
+    an.quelle.connect(an.pegel);
+    an.pegel.connect(ctx.destination);
+    an.quelle.start();
+  } catch (e) {
+    if ((an.audio || geheimRaveTimer) && geheimRaveTimer !== an) return;
+    // Manche WebViews dekodieren WAV nur aus Dateien, nicht aus Blob-URLs.
+    // Bis zum Schließen darf man die lokal berechnete Spur mitnehmen.
+    const datei = an.url && angebot;
+    if (datei) { angebot(an.url); an.url = null; }
+    geheimRaveStop();
+    const taste = document.getElementById("geheimRave");
+    if (taste) {
+      taste.closest(".geheim").classList.remove("is-rave");
+      taste.setAttribute("aria-pressed", "false");
+      taste.textContent = "150 BPM · Kurz-Rave";
+      toast(datei ? "Hier lässt sich der Beat nur als Datei anhören." : "Der Kurz-Rave kann gerade nicht starten.");
+    }
+  }
 }
+
 function geheimSheet() {
   modal((s, close) => {
-    modalOnCancel = geheimRaveStop;
-    const zuGeheim = o => { modalOnCancel = null; geheimRaveStop(); close(o); };
     s.classList.add("geheim");
     const nm = nutzerName();
     const spruch = () => GEHEIM_SPRUECHE[geheimSpruchIdx % GEHEIM_SPRUECHE.length];
     s.innerHTML =
       "<h2 class='sheet__title'>" + escapeHtml(nm ? "Kleiner Geheimpunkt für " + nm : "Kleiner Geheimpunkt") + "</h2>" +
       "<button type='button' class='geheim__karte' id='geheimKarte'>" +
-        "<svg class='katze-svg' id='katzeSvg' viewBox='0 0 120 90' aria-hidden='true'>" +
-          "<circle class='katze-sonne' cx='95' cy='21' r='8.5'/>" +
-          "<path d='M83 64c11 0 18-5 19-12 1-4.5-3.5-7.5-8-4.8'/>" +
-          "<path class='katze-fell' d='M36 68C25 68 24 53 32 44c3-3 7-4 9-8l3-12 7 8c4-1 10-1 14 0l7-8 3 12c2 4 6 5 9 9 5 6 4 17-3 22-3 2-7 3-13 3H36Z'/>" +
-          "<path class='katze-ohr' d='M45 28.5l4.2 4.5-4.7 1.2zM67 28.5l-4.2 4.5 4.7 1.2z'/>" +
-          "<path d='M48 43q2.5-2.2 5 0M60 43q2.5-2.2 5 0M55 47l1.5 2 1.5-2M39 46l-4-.8M39 49l-4 1M72 46l4-.8M72 49l4 1'/>" +
-          "<rect class='katze-tasse' x='11' y='52' width='14' height='15' rx='3'/><path d='M25 56c3.5 0 3.5 7 0 7M15 46c-1-3 2-5 1-8M20 47c-1-3 2-5 1-8'/>" +
-        "</svg>" +
-        "<p class='geheim__spruch' id='geheimSpruch'>" + escapeHtml(spruch()) + "</p>" +
+        kaffeeKatze() +
+        "<p class='geheim__spruch' id='geheimSpruch' aria-live='polite'>" + escapeHtml(spruch()) + "</p>" +
         "<p class='geheim__hinweis'>Auf die graue Katze tippen für den nächsten Gedanken</p>" +
       "</button>" +
       "<div class='geheim__eq' aria-hidden='true'>" +
@@ -16424,8 +16981,9 @@ function geheimSheet() {
       "</div>" +
       "<div class='geheim__aktionen'>" +
         "<button type='button' class='btn btn--sm' id='geheimRave' aria-pressed='false'>150 BPM · Kurz-Rave</button>" +
-        "<button type='button' class='btn btn--sm' id='geheimPlayerBtn' aria-expanded='false'>Playlist anhören</button>" +
+        "<button type='button' class='btn btn--sm' id='geheimPlayerBtn' aria-controls='geheimPlayer' aria-expanded='false'>Playlist anhören</button>" +
       "</div>" +
+      "<a class='geheim__link' id='geheimDatei' download='Waldlicht-Kurzrave.wav' hidden>Kurz-Rave als WAV speichern</a>" +
       "<div class='geheim__player' id='geheimPlayer' hidden></div>";
     s.querySelector("#geheimKarte").onclick = () => {
       geheimSpruchIdx = (geheimSpruchIdx + 1) % GEHEIM_SPRUECHE.length;
@@ -16435,23 +16993,37 @@ function geheimSheet() {
       void k.offsetWidth;
       k.classList.add("is-schnurr");
     };
+    const datei = s.querySelector("#geheimDatei");
+    const dateiEntfernen = () => {
+      if (datei.hasAttribute("href")) URL.revokeObjectURL(datei.href);
+      datei.removeAttribute("href");
+      datei.hidden = true;
+    };
     const raveBtn = s.querySelector("#geheimRave");
     raveBtn.onclick = () => {
       const an = s.classList.toggle("is-rave");
       raveBtn.setAttribute("aria-pressed", String(an));
       raveBtn.textContent = an ? "150 BPM · Stoppen" : "150 BPM · Kurz-Rave";
-      if (an) geheimRaveStart(); else geheimRaveStop();
+      if (an) playerSchliessen();
+      dateiEntfernen();
+      if (an) geheimRaveStart(url => { datei.href = url; datei.hidden = false; });
+      else geheimRaveStop();
     };
     const playerBtn = s.querySelector("#geheimPlayerBtn");
     const playerBox = s.querySelector("#geheimPlayer");
+    function playerSchliessen() {
+      playerBox.replaceChildren();
+      playerBox.hidden = true;
+      playerBtn.setAttribute("aria-expanded", "false");
+      playerBtn.textContent = "Playlist anhören";
+    }
+    // Beide Tonquellen vor dem Klonen für die Abgangsanimation entfernen.
+    const musikAus = () => { geheimRaveStop(); dateiEntfernen(); playerSchliessen(); };
+    modalOnCancel = musikAus;
+    const zuGeheim = () => { modalOnCancel = null; musikAus(); close(); };
     playerBtn.onclick = () => {
-      if (!playerBox.hidden) {
-        playerBox.innerHTML = "";
-        playerBox.hidden = true;
-        playerBtn.setAttribute("aria-expanded", "false");
-        playerBtn.textContent = "Playlist anhören";
-        return;
-      }
+      dateiEntfernen();
+      if (!playerBox.hidden) return playerSchliessen();
       if (s.classList.contains("is-rave")) {
         s.classList.remove("is-rave");
         raveBtn.setAttribute("aria-pressed", "false");
@@ -16472,8 +17044,8 @@ function geheimSheet() {
         const iframe = document.createElement("iframe");
         iframe.className = "geheim__iframe";
         iframe.title = "Spotify Playlist";
-        iframe.loading = "lazy";
-        iframe.allow = "encrypted-media; clipboard-write; picture-in-picture";
+        iframe.referrerPolicy = "strict-origin-when-cross-origin";
+        iframe.allow = "encrypted-media; picture-in-picture";
         iframe.src = "https://open.spotify.com/embed/playlist/" + GEHEIM_PLAYLIST_ID + "?utm_source=generator" + themeParam;
         playerBox.appendChild(iframe);
       }
@@ -16484,6 +17056,21 @@ function geheimSheet() {
       link.rel = "noopener noreferrer";
       link.textContent = "In Spotify öffnen ↗";
       playerBox.appendChild(link);
+      // Ein blockiertes Fremd-iframe meldet mitunter ebenfalls „load“.
+      // Direktlink und neuer Versuch bleiben daher immer erreichbar.
+      const retry = document.createElement("button");
+      retry.type = "button";
+      retry.className = "btn btn--ghost btn--sm";
+      retry.textContent = "Erneut laden";
+      retry.onclick = () => {
+        playerSchliessen();
+        playerBtn.click();
+        playerBox.querySelector("button").focus({preventScroll: true});
+      };
+      playerBox.appendChild(retry);
+      requestAnimationFrame(() => {
+        if (playerBox.isConnected && !playerBox.hidden) playerBox.scrollIntoView({block: "nearest"});
+      });
     };
     const foot = document.createElement("div");
     foot.className = "sheet__foot";
@@ -16717,7 +17304,7 @@ function neuerEintragOeffnen() {
   const jetzt = new Date().getHours() * 60 + new Date().getMinutes();
   let s = heute ? Math.ceil((jetzt + 5) / 30) * 30 : 9 * 60;
   s = clamp(s, dayStart * 60, dayEnd * 60 - 60);
-  newBlock(selectedDayIdx, iso(d), s, s + 60);
+  newBlock(selectedDayIdx, iso(d), s, s + 60, true);
 }
 // v1.36: das „+" mitten in der Tabbar — derselbe Einstieg.
 $("#tabAdd").onclick = () => {
@@ -17215,7 +17802,7 @@ document.addEventListener("pointerup", e => zeigerImRaster.delete(e.pointerId), 
 document.addEventListener("pointercancel", e => zeigerImRaster.delete(e.pointerId), true);
 
 let letzterTag = iso(new Date());
-setInterval(() => {
+function aktualisiereUhr() {
   if (openModal) return;
   // Über Mitternacht hinweg zeigte die App weiter die abgelaufene Woche,
   // weil "anchor" nur beim Laden gesetzt wurde. Bei aktivem Zeiger wird
@@ -17235,7 +17822,8 @@ setInterval(() => {
   // sie nicht mit, bleibt "noch 40 Min" stehen und ein vorbeigegangener
   // Eintrag rutscht nie von "läuft" nach "danach".
   renderGrid(); renderAgenda();
-}, 60000);
+}
+setInterval(aktualisiereUhr, 60000);
 // Beim Zurückkommen auf den Tab: kurz nachsehen, ob woanders was passiert ist
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) {
@@ -17251,6 +17839,7 @@ document.addEventListener("visibilitychange", () => {
     if (fk.length) fk.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.klang === "aus")));
     return;
   }
+  aktualisiereUhr();
   if (Sync.active()) Sync.pull();
   sucheNeueFassung();
 });
