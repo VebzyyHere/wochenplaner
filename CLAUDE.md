@@ -33,6 +33,8 @@ die ausgewählte Woche und den Tag. Das Ziehen im Tagesband und das Blättern in
 von `monatSheet()` und `freizeitSheet()` lassen die Auswahl stehen, bis ein Tag gewählt wird.
 Auf dem Handy stehen „Tag“, „3 Tage“ und „Liste“ direkt im Wochenkopf.
 Ein Reiterwechsel merkt sich die Liste. Direkte Sprünge zu einem Termin führen ins Raster.
+Die Lupe und die Taste S öffnen `sucheSheet()` für den gewählten Plan. `suchDatum()`
+ermittelt den passenden Serientermin ab dem ausgewählten Tag und beachtet Ausnahmen.
 Ansichten und Filter sind lokale Bedienzustände. Beim Umschalten bleiben die Plandaten erhalten.
 
 **Handy.** Die Media Queries im CSS und ihre Entsprechungen im JavaScript steuern
@@ -67,6 +69,9 @@ Bedienelemente per Touch und Tastatur erreichbar halten und reduzierte Bewegung 
   und Ausnahmen. `b.nacht` verbindet beide Teile über Mitternacht. Für Serien hängen
   Haken und Checklisten vom Datum ab. Die gemeinsamen Wege zum Abhaken sind
   `abhaken()` und `aufgabeAbhaken()`. `task.geplant` verweist auf den zugeordneten Termin.
+  `auslassen()` markiert eine einzelne Ausnahme, `einzelVerschieben()` erstellt den
+  Ersatztermin. `terminEntfernen()` löst Aufgabenverknüpfungen und entfernt bei
+  einem Nachttermin beide Hälften.
 - `ideeWuerfeln()` kombiniert `alleIdeen()` mit freien Zeiten aus `ideeFenster()`.
   „Andere Zeit“ durchsucht mit `ideeZeiten()` die freien Fenster für dieselbe Idee.
   Eigene Ideen gehören zu `area.ideen`. Würfeln, „Passt das noch?“, Schnelleingabe
@@ -75,6 +80,8 @@ Bedienelemente per Touch und Tastatur erreichbar halten und reduzierte Bewegung 
 - Kalenderexport und Wochenkarte lesen die Plandaten. `kalenderIcs()` behandelt
   ganztägige Termine, Serien, Ausnahmen und verbundene Nachthälften gesondert.
   Vorschläge und ungefähre Einträge ohne feste Uhrzeit bleiben außerhalb des Exports.
+  Beim Import erstellt `kalenderLesen()` die Vorschau. `kalenderAuswahl()` übernimmt
+  die bestätigten Einträge nur bei unverändertem Konto, Plan und Datenstand.
 
 ## Daten, Datenschutz und Offlinebetrieb
 

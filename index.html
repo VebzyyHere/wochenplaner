@@ -1053,7 +1053,7 @@ html[data-theme="dark"] .agenda__loading {
 /* Tagesabschluss (Stufe 13 Teil E) — drei Aktionen statt zwei, darum eigene
    Zeile statt .reliefrow: Titel oben, Aktionen darunter im eigenen, umbrechenden
    Streifen. Nebeneinander wie bei .reliefrow würde auf 320px überlaufen. */
-.abschlussliste { display: flex; flex-direction: column; gap: var(--s-2); margin-bottom: var(--s-3); }
+.abschlussliste, .frueherListe { display: flex; flex-direction: column; gap: var(--s-2); margin-bottom: var(--s-3); }
 .abschlussrow {
   border: 1px solid var(--border); border-radius: var(--radius);
   padding: var(--s-3); background: var(--surface);
@@ -4829,7 +4829,7 @@ input.field[type="time"]::-webkit-calendar-picker-indicator { margin-left: auto;
 #formZeigen, #settingsBtn .regler { display: none; }
 
 /* Abend. Ein direkter Haken, die beiden anderen Aktionen unter dem Eintrag. */
-#agenda .abschlussliste {
+#agenda :is(.abschlussliste,.frueherListe) {
   display: block; border-radius: 20px; background: var(--surface); padding: 0 12px;
   border: 1px solid var(--border); overflow: hidden;
 }
@@ -4878,7 +4878,7 @@ input.field[type="time"]::-webkit-calendar-picker-indicator { margin-left: auto;
   html[data-theme] #agendaFrog > [aria-hidden] { grid-column: 3; grid-row: 1/3; font: 500 23px var(--font); align-self: center; }
   #agendaFrog .agenda__label[data-stand]::after { content: " · " attr(data-stand); }
   html[data-theme] #agenda .abschlussliste { margin: 0 8px; }
-  #agenda:has(.abschlussliste) .restmeldung { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); padding: 0; }
+  #agenda:has(.abschlussliste,#frueherOffen) .restmeldung { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); padding: 0; }
   #formZeigen {
     display: flex; align-items: center; gap: 9px; color: var(--text); cursor: pointer;
     width: calc(100% - 16px); min-height: 50px; margin: 6px 8px 0; border: 0; border-radius: 16px;
@@ -5202,6 +5202,165 @@ input.field[type="time"]::-webkit-calendar-picker-indicator { margin-left: auto;
   .ideenblatt .sheet__foot .btn { font-size:14px; gap:4px; }
   #ideeNochmal svg { width:17px; }
 }
+/* Suchen, vergleichen, verschieben */
+#sucheAuf { color:var(--ink); }
+.suchkopf, .schieben__woche, .wochenwege { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.suchkopf .sheet__title, .schieben .sheet__title, .zusagen .sheet__title, .sheet.fokus .sheet__title {
+  margin:0; font:620 24px/1.2 "Fraunces",Georgia,serif; letter-spacing:-.03em;
+}
+.suche .suchkopf .btn, .schieben__woche .btn { min-height:44px; min-width:44px; }
+.sheet.suche { display:flex; flex-direction:column; height:min(660px,82dvh); gap:12px; }
+.suchfeld { position:relative; }
+#suchfeld { width:100%; min-height:50px; border-radius:16px; font-size:max(16px,1rem); }
+#suchArt, .zusagen #zWoche { padding:3px; border-radius:16px; display:flex; gap:3px; background:var(--surface-2); }
+#suchArt button, .zusagen #zWoche .chip, .zusagen #zDauer .chip {
+  display:flex; align-items:center; justify-content:center; text-align:center;
+  min-height:44px; flex:1; padding:2px; margin:0; border:0; box-shadow:none; border-radius:13px;
+  color:var(--text-muted); background:none; cursor:pointer; font:600 14px/1.15 var(--font);
+}
+#suchArt button[aria-pressed=true], .zusagen #zWoche .chip[aria-pressed=true], .zusagen #zDauer .chip[aria-pressed=true] {
+  background:var(--surface); color:var(--ink); box-shadow:inset 0 0 0 1.5px var(--ink);
+}
+.suchzahl { color:var(--text-muted); font:550 var(--t-sm)/1.4 var(--font); overflow-wrap:anywhere; }
+#suchListe { flex:1; min-height:96px; overflow:auto; overscroll-behavior:contain; padding:2px; }
+.suchzeile, .zSlot {
+  position:relative; display:flex; align-items:center; justify-content:space-between; width:100%;
+  min-height:48px; gap:8px; padding:11px 6px; border:0; border-bottom:1px solid var(--border);
+  background:none; color:var(--text); text-align:left; font:540 16px/1.3 var(--font); cursor:pointer;
+}
+.suchzeile { padding-left:16px; overflow-wrap:anywhere; }
+.suchzeile::before { content:""; position:absolute; left:1px; top:14px; bottom:14px; width:4px;
+  background:oklch(var(--stone-L) var(--stone-C) var(--h)); border-radius:4px; }
+.suchzeile small { display:block; font-size:14px; font-weight:480; margin-top:3px; color:var(--text-muted); }
+.suchzeile [aria-hidden], .zSlot [aria-hidden] { font-size:22px; color:var(--ink); }
+.suchzeile:focus-visible, .zSlot:focus-visible { outline-offset:-2px; }
+#frueherOffen { margin:8px; }
+#frueherOffen summary, .abschlussliste summary { padding:12px 0; min-height:44px; font-weight:580; color:var(--ink); cursor:pointer; }
+.zeitpruefen { color:var(--danger); }
+#fokusRest.lang { max-width:142px; white-space:normal; text-align:center; text-wrap:balance; font-size:20px; }
+.fokus .fokus__klang button { min-height:44px; }
+#agenda .frueherListe { margin:0; }
+#toasts .toast span { min-width:0; overflow-wrap:anywhere; }
+#toasts .toast:has(button) { padding-block:4px; }
+#toasts .toast button { min-height:44px; margin:0; }
+.schieben__was { margin:14px 0; overflow-wrap:anywhere; }
+.schieben__was span { color:var(--text-muted); display:block; margin-top:4px; }
+.schieben__woche { margin-bottom:8px; }
+.schieben__woche button { font-size:22px; font-weight:600; }
+.schieben #mvDays { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px; }
+.schieben #mvDays button { display:flex; flex-direction:column; padding:6px 0; gap:1px; min-width:0;
+  border-radius:14px; background:var(--selected); color:var(--ink); font-size:14px; border:0; }
+.schieben #mvDays button::after { content:attr(data-datum); font-size:18px; font-weight:700; }
+#mvHint { color:var(--text-muted); margin:14px 0; font-size:var(--t-sm); }
+.sheet__foot.serienwahl { display:grid; grid-template-columns:auto 1fr; gap:8px; }
+.sheet__foot.serienwahl button { padding:6px 8px; min-height:44px; border-radius:14px; }
+.sheet__foot.serienwahl .btn--primary { grid-column:1 / -1; }
+.zusagen .zusage__intro { margin:6px 0 12px; font-size:var(--t-sm); }
+.zusagen #zDauer { display:grid; grid-template-columns:repeat(6,1fr); gap:3px; }
+.zusagen #zDauer .chip { font-size:14px; background:var(--surface-2); padding:0; min-width:0; }
+.zusagen .zusage__lage { font-size:var(--t-body); text-wrap:balance; }
+.zusagen .zusage__var { border:0; padding:4px 0; gap:4px; }
+.zusagen .zusage__kopf { font-weight:650; }
+.zusagen .zsteinzeile { padding:10px 12px; }
+.zusagen .zsteinzeile p { margin:6px 0 0; }
+.zusagen .zSlot { background:var(--selected); border-radius:14px; border:0; padding:6px 14px; color:var(--ink); font-weight:600; gap:2px; }
+.zusagen .zusage__absagen { overflow-wrap:anywhere; }
+@media (hover:hover) {
+  .suchzeile:hover, .zSlot:hover { background:var(--surface-2); }
+}
+@media (max-width:640px) and (min-height:501px) {
+  html[data-theme] #formZeigen[aria-expanded=false] ~ #tagFreiWahl:not(:has(:checked)) { display:none; }
+  #tagFreiWahl { scroll-margin-bottom:var(--fuss-oben); }
+  #wochenTage .wochenwege { gap:6px; margin-bottom:6px; }
+  #wochenTage .wochenwege button {
+    background:var(--surface-2); padding:4px 6px; min-height:44px; flex:1; border-radius:14px;
+    font:600 14px/1.2 var(--font); color:var(--ink);
+  }
+  #wochenTage .wochenwege #wochenZusage { background:var(--ink); color:var(--on-ink); }
+  #wochenZeilen .wochenZeit { text-align:right; }
+  #wochenZeilen .wochenZeit span { display:block; font-size:12px; }
+  #wochenZeilen button { gap:clamp(5px,1.8vw,11px); }
+  #wochenZeilen button > span:nth-child(2) b { white-space:normal; overflow-wrap:anywhere; }
+  .sheet.suche { height:min(82dvh,740px); gap:9px; }
+  .zusagen .sheet__row { margin-bottom:10px; }
+  html[data-theme] #kurzkopf #sucheAuf { color:inherit; }
+}
+@media (max-width:365px) {
+  .schieben #mvDays { grid-template-columns:repeat(4,minmax(0,1fr)); }
+  .zusagen #zDauer { grid-template-columns:repeat(3,1fr); }
+  #wochenZeilen button { font-size:14px; }
+  html[data-theme] .kurzkopf { gap:0; padding-inline:10px 3px; }
+  #wochenZeilen .wochenZeit { font-size:12px; }
+}
+
+/* Waldlicht · Erststart */
+.erststart .sheet__foot > .btn { flex: 0 1 auto; }
+.erststart .sheet__foot > .btn--primary { flex-grow: 1; }
+.erststart .sheet__title { text-wrap: balance; margin-bottom: 10px; outline: none; }
+.erststart .ritual__lead { line-height: 1.48; margin: 0 0 18px; }
+.erststart__wald {
+  display: flex; align-items: flex-end; justify-content: flex-end; padding: 0 5% 3px;
+  height: clamp(80px, 14vh, 132px); border-radius: 17px; margin-bottom: 18px;
+  background: var(--panorama) center 65% / cover no-repeat;
+}
+.erststart__wald .kaffeekatze.katze-svg.kaffeekatze--klein { width: auto; height: 83%; }
+.erststart .steps__dot { height: 5px; width: 22px; border-radius: 3px; }
+.erststart .steps__lab { font-weight: 600; color: var(--text-muted); }
+.erststart #wSchlafHint { background: var(--surface-2); padding: 12px; text-align: center; border-radius: 12px; }
+.erststart .switch { min-height: 44px; cursor: pointer; }
+.erststart #wFestTage { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 4px; }
+.erststart #wFestTage .chip { font-weight: 600; padding: 0; min-height: 44px; min-width: 0; border-radius: 12px; }
+.erststart .zielrow { opacity: 1; padding: 0; }
+.erststart .zielrow__name { overflow-wrap: anywhere; }
+.erststart .stepper .btn { min-width: 44px; min-height: 44px; border-radius: 13px; font-size: 1.14rem; }
+.erststart .stepper__val { min-width: 34px; }
+.startwoche {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px;
+  margin: 0; padding: 0; border: 0; min-width: 0;
+}
+.startwoche legend { font-weight: 600; font-size: .93rem; padding: 0; margin-bottom: 8px; }
+.startwoche label {
+  display: flex; align-items: center; gap: 7px; cursor: pointer; border-radius: 14px;
+  padding: 11px; font-size: .92rem; line-height: 1.2; border: 1px solid var(--border-strong);
+}
+.startwoche input { width: 17px; height: 17px; margin: 0; flex: none; accent-color: var(--ink); }
+.startwoche small { display: block; font-size: .83rem; margin-top: 4px; font-variant-numeric: tabular-nums; }
+.startwoche label:has(:checked) {
+  color: var(--selected-text); background: var(--selected); border-color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+.erststart__hinweis { color: var(--text-muted); font-size: .9rem; line-height: 1.4; margin: 11px 0; }
+@media (max-width: 420px) {
+  .startwoche label { font-size: .86rem; gap: 5px; padding: 9px 7px; }
+  .erststart .sheet__foot { gap: 5px; }
+  .erststart .sheet__foot .btn { font-size: .89rem; padding-inline: 9px; }
+}
+@media (max-width: 360px) {
+  .startwoche label { font-size: .82rem; padding: 8px 6px; }
+  .startwoche small { font-size: .76rem; }
+  .erststart .sheet__foot .btn { font-size: .84rem; padding-inline: 7px; }
+  .erststart .sheet__foot .spacer { display: none; }
+  .erststart .sheet__foot .btn--primary { margin-left: auto; }
+}
+.ics-hinweis { color:var(--text-muted); line-height:1.55; margin:0 0 12px; font-size:var(--t-body); }
+.ics-vorschau :is(.label,.ics-eintrag) { overflow-wrap:anywhere; }
+.ics-eintrag { display:flex; gap:12px; align-items:flex-start; border-top:1px solid var(--border); padding:12px 0; line-height:1.4; font-weight:650; }
+.ics-eintrag small { display:block; white-space:pre-line; color:var(--text-muted); font-weight:450; font-size:var(--t-sm); margin-top:3px; }
+label.ics-eintrag { cursor:pointer; }
+.ics-eintrag input { flex:none; width:21px; height:21px; margin:1px 0 0; accent-color:var(--ink); }
+.ics-vorschau .sheet__foot > .btn { min-width:0; min-height:46px; padding:6px; white-space:normal; }
+.ics-vorschau .sheet__foot > .btn:disabled { opacity:.5; }
+
+/* Waldlicht · der Entwurf bleibt bis zum Speichern änderbar. */
+.eingabe #bKonflikt:not([hidden]) { margin: 0 0 14px; padding: 12px; border-radius: 14px; font-size: .91rem; line-height: 1.4; }
+#bAlternative, .btn.fristvorschlag {
+  margin-top: 8px; max-width: 100%; min-height: 44px;
+  padding: 8px 12px; font-size: .91rem; line-height: 1.25;
+  white-space: normal; border: 0; border-radius: 12px;
+  background: var(--selected); color: var(--selected-text);
+}
+#bAlternative { width: 100%; background: var(--surface); color: var(--ink); }
+#taskFristVorschlag { margin: 0 0 10px; }
 </style>
 </head>
 <body>
@@ -5236,6 +5395,9 @@ input.field[type="time"]::-webkit-calendar-picker-indicator { margin-left: auto;
     </button>
     <button class="syncbadge" id="syncBadge" hidden></button>
     <button class="btn btn--sm" id="todayBtn">Heute</button>
+    <button class="btn btn--icon btn--ghost" type="button" id="sucheAuf" aria-label="Termine und Aufgaben suchen" title="Suchen (S)" aria-haspopup="dialog">
+      <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.8"/><path d="m16 16 5 5"/></svg>
+    </button>
     <button class="btn btn--icon btn--ghost" id="settingsBtn" aria-label="Einstellungen" title="Einstellungen"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m10 3-.6 2.2-2 .9-2-.6-2 3.5 1.6 1.6v2.8L3.4 15l2 3.5 2-.6 2 .9L10 21h4l.6-2.2 2-.9 2 .6 2-3.5-1.6-1.6v-2.8L20.6 9l-2-3.5-2 .6-2-.9L14 3Z"/><circle cx="12" cy="12" r="3"/></svg><svg class="regler" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h6m5 0h9M2 17h12m5 0h3"/><circle cx="10.5" cy="7" r="2.5"/><circle cx="16.5" cy="17" r="2.5"/></svg></button>
   </header>
 
@@ -5255,8 +5417,8 @@ input.field[type="time"]::-webkit-calendar-picker-indicator { margin-left: auto;
       <!-- Tagesform -->
       <section class="card" data-card="heute">
         <div class="agenda" id="agenda"></div>
-        <button type="button" id="formZeigen" aria-controls="formWahl" aria-expanded="false">
-          <span class="energy__bars" aria-hidden="true"><i></i><i></i><i></i></span>Tagesform
+        <button type="button" id="formZeigen" aria-controls="formWahl tagFreiWahl" aria-expanded="false">
+          <span class="energy__bars" aria-hidden="true"><i></i><i></i><i></i></span>Tag anpassen
           <span id="formStufe"></span><span aria-hidden="true"></span>
         </button>
         <div id="formWahl" class="card__head tagesform">
@@ -5279,7 +5441,7 @@ input.field[type="time"]::-webkit-calendar-picker-indicator { margin-left: auto;
         </div>
         <div class="hint" id="energyHint"></div>
         <div id="energyAct"></div>
-        <label class="switch freischalter"><input type="checkbox" id="dayFrei"> <span id="dayFreiLab">Diesen Tag freihalten</span></label>
+        <label id="tagFreiWahl" class="switch freischalter"><input type="checkbox" id="dayFrei"> <span id="dayFreiLab">Diesen Tag freihalten</span></label>
         <button type="button" class="btn btn--ghost" id="tagZusage" aria-haspopup="dialog">✧ &nbsp; Passt das noch? &nbsp; ›</button>
       </section>
 
@@ -5312,6 +5474,7 @@ input.field[type="time"]::-webkit-calendar-picker-indicator { margin-left: auto;
           <input class="field" id="taskInput" placeholder="Was steht an?" aria-label="Neue Aufgabe" autocomplete="off">
           <button class="btn btn--primary" type="submit" aria-label="Aufgabe hinzufügen"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
         </form>
+        <button type="button" class="btn fristvorschlag" id="taskFristVorschlag" hidden></button>
         <p class="field-error" id="taskError" role="status" hidden></p>
         <div class="tasks" id="taskList"></div>
         <div class="agenda__foot" id="tasksFoot" hidden></div>
@@ -5322,8 +5485,11 @@ input.field[type="time"]::-webkit-calendar-picker-indicator { margin-left: auto;
     <div class="planwrap">
       <div id="wochenTage" hidden>
         <button type="button" id="wochenBilanz" aria-haspopup="dialog"></button>
+        <div class="wochenwege">
+          <button type="button" id="wochenZiele"></button>
+          <button type="button" id="wochenZusage" aria-haspopup="dialog">Passt das noch? <span aria-hidden="true">›</span></button>
+        </div>
         <div id="wochenZeilen"></div>
-        <button type="button" id="wochenZusage" class="btn btn--ghost" aria-haspopup="dialog">✧ &nbsp; Passt das noch? &nbsp; ›</button>
       </div>
       <div class="planhead">
         <div><h1>Deine Woche</h1></div>
@@ -6132,6 +6298,7 @@ function save() {
   stampChanges();
   Store.save(state);
   lastSavedJson = JSON.stringify(state);
+  if (vorher !== lastSavedJson) $("#toasts [data-undo]")?.remove();
   if (!imUndo && vorher && vorher !== lastSavedJson) {
     undoStapel.push(vorher);
     if (undoStapel.length > UNDO_MAX) undoStapel.shift();
@@ -6517,6 +6684,10 @@ window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () 
 /* ============================================================ Toast */
 function toast(msg, action) {
   const toasts = $("#toasts");
+  // Eine Bestätigung ersetzt die vorige. Eine noch ausführbare Aktion
+  // behält Vorrang vor reinen Hinweisen bis ihre Änderung überholt ist.
+  const bisher = toasts.firstElementChild;
+  if (bisher?.querySelector("button") && (!action || bisher.dataset.sichern)) return;
   if (toasts) toasts.classList.toggle("is-ueber-modal", !!(openModal && openModal.isConnected));
   const el = document.createElement("div");
   el.className = "toast";
@@ -6527,21 +6698,29 @@ function toast(msg, action) {
   if (action) {
     const b = document.createElement("button");
     b.className = "toast__act"; b.type = "button"; b.textContent = action.label;
-    b.onclick = () => { el.remove(); action.run(); };
+    if (action.undo) el.dataset.undo = "1";
+    if (action.sichern) el.dataset.sichern = "1";
+    b.onclick = () => {
+      if (!el.isConnected) return;
+      el.remove();
+      action.run();
+    };
     el.appendChild(b);
   }
-  // Gleiche Meldungen bei schnellen Wiederholungen nur einmal anzeigen.
-  if (!action) for (const alt of [...toasts.children]) {
-    if (!alt.querySelector("button") && alt.textContent === el.textContent) alt.remove();
-  }
-  toasts.appendChild(el);
+  toasts.replaceChildren(el);
   setTimeout(() => { el.style.opacity = "0"; el.style.transition = "opacity .3s"; }, life);
   setTimeout(() => el.remove(), life + 400);
 }
 
 /* Toast mit Rückgängig — für alles, was etwas wegnimmt. */
-function toastUndo(msg) {
-  toast(msg, { label: "Rückgängig", run: () => undoLast() });
+function toastUndo(msg, danach) {
+  const ziel = undoStapel[undoStapel.length - 1], stand = lastSavedJson, konto = Store.scope;
+  if (!ziel) { toast(msg); return; }
+  toast(msg, { label: "Rückgängig", undo: true, run: () => {
+    if (konto !== Store.scope || stand !== lastSavedJson || ziel !== undoStapel[undoStapel.length - 1]) return;
+    undoLast();
+    if (danach) danach();
+  } });
 }
 
 /* ============================================================ Modal */
@@ -6625,7 +6804,7 @@ function modal(builder, opts = {}) {
   // Auf dem Handy deckt die aufspringende Tastatur sonst rund 40% von
   // 568px Höhe zu — Autofokus nur, wo ein Zeiger fein genug ist, um ihn
   // absichtlich ins Feld gesetzt zu haben.
-  const focusable = sheet.querySelector("input, select, textarea, button");
+  const focusable = sheet.querySelector(opts.fokus || "input, select, textarea, button");
   if (focusable && window.matchMedia("(pointer: fine)").matches) setTimeout(() => focusable.focus(), 40);
   return sheet;
 }
@@ -6857,10 +7036,18 @@ function confirmSheet(title, text, confirmLabel, onYes, opts = {}) {
     }
     const yes = document.createElement("button");
     yes.className = "btn btn--primary"; yes.textContent = confirmLabel;
-    yes.style.background = "var(--danger)"; yes.style.borderColor = "var(--danger)";
-    yes.style.color = "var(--on-danger)";
+    if (!opts.positiv) {
+      yes.style.background = "var(--danger)"; yes.style.borderColor = "var(--danger)";
+      yes.style.color = "var(--on-danger)";
+    }
     yes.onclick = () => { close(); onYes(); };
-    if (extra) foot.append(cancel, extra, yes); else foot.append(cancel, yes);
+    if (opts.einzel && extra) {
+      extra.classList.add("btn--primary");
+      yes.className = "btn btn--danger btn--leise"; yes.removeAttribute("style");
+      foot.classList.add("serienwahl");
+      foot.append(extra, cancel, yes);
+    } else if (extra) foot.append(cancel, extra, yes);
+    else foot.append(cancel, yes);
     s.appendChild(foot);
   });
 }
@@ -8267,14 +8454,20 @@ function freieZeitDanach(dayKey, dayIdx) {
     .filter(s => s.end > start && s.start < ende)
     .sort((a, b) => a.start - b.start);
 
-  let cursor = start, total = 0, longest = 0;
+  let cursor = start, total = 0, longest = 0, ab = start;
+  const zaehle = bis => {
+    const minuten = bis - cursor;
+    if (minuten <= 0) return;
+    total += minuten;
+    if (minuten > longest) { longest = minuten; ab = cursor; }
+  };
   busy.forEach(s => {
     const a = Math.max(s.start, start), e = Math.min(s.end, ende);
-    if (a > cursor) { const len = a - cursor; total += len; longest = Math.max(longest, len); }
+    zaehle(a);
     cursor = Math.max(cursor, e);
   });
-  if (ende > cursor) { const len = ende - cursor; total += len; longest = Math.max(longest, len); }
-  return { total, longest };
+  zaehle(ende);
+  return { total, longest, ab };
 }
 
 /* Überlappungen nebeneinander legen */
@@ -8575,6 +8768,10 @@ function hasSuggestions() {
 }
 
 /* Stunden lesbar: 90 → „1,5 h", 45 → „45 min" */
+function fmtDauerGenau(m) {
+  if (m < 60) return m + " min";
+  return Math.floor(m / 60) + " h" + (m % 60 ? " " + (m % 60) + " min" : "");
+}
 function fmtDur(min) {
   if (min <= 0) return "0 h";
   if (min < 60) return min + " min";
@@ -10158,9 +10355,10 @@ function zusageSheet() {
   let titel = "", minuten = 120, areaId = standardBereich, montag = ersteWoche;
 
   modal((s, close) => {
+    s.classList.add("zusagen");
     s.innerHTML =
       "<h2 class='sheet__title'>Passt das noch?</h2>" +
-      "<p class='zusage__intro'>Bevor du zusagst: Was kostet es deine Woche? Nichts wird eingetragen, bevor du es bestätigst.</p>" +
+      "<p class='zusage__intro'>Wähle ein freies Zeitfenster für deinen Entwurf.</p>" +
       // Dauer und Woche zuerst, das Ergebnis direkt darunter — am Telefon
       // sieht man so, was ein Tipp auf „3 h" bewirkt. Titel und Bereich
       // braucht erst der Eintrag (der Bereich ändert nur Pausen und Wege).
@@ -10178,15 +10376,16 @@ function zusageSheet() {
         c.type = "button"; c.className = "chip";
         c.setAttribute("aria-pressed", String(wert === aktuell()));
         c.textContent = text;
-        c.onclick = () => { setzen(wert); malen(); };
+        c.onclick = () => { setzen(wert); malen();
+          wrap.children[optionen.findIndex(o => o[0] === wert)]?.focus({ preventScroll: true }); };
         wrap.appendChild(c);
       });
     };
     const inp = s.querySelector("#zTitel");
     inp.addEventListener("input", () => { titel = inp.value.trim(); });
 
-    const slotText = l => DAY_SHORT[l.day.i] + " " + l.day.d.getDate() + "." + (l.day.d.getMonth() + 1) + ". " +
-      fmtTime(l.start) + "–" + fmtTime(Math.min(l.end, l.start + minuten));
+    const slotText = (l, dauer) => DAY_SHORT[l.day.i] + " " + l.day.d.getDate() + "." + (l.day.d.getMonth() + 1) + ". " +
+      fmtTime(l.start) + "–" + fmtTime(Math.min(l.end, l.start + dauer));
     const eintragen = (tagIdx, datum, start, laenge) => {
       close({ sofort: true });
       anchor = new Date(datum + "T12:00:00");
@@ -10195,21 +10394,29 @@ function zusageSheet() {
       blockSheet({ id: null, title: titel, areaId, day: tagIdx, date: datum, repeat: "none",
         start, end: Math.min(state.settings.dayEnd * 60, start + laenge), frog: false }, undefined, { sofort: true });
     };
-    const variante = (kopf, text, knopf, aktion) => {
+    const variante = (kopf, text, zeiten, dauer) => {
       const v = document.createElement("div");
       v.className = "zusage__var";
-      v.innerHTML = "<div class='zusage__kopf'>" + kopf + "</div><div class='zusage__text'>" + text + "</div>";
-      if (knopf) {
+      const label = document.createElement("div");
+      label.className = "zusage__kopf"; label.textContent = kopf;
+      v.append(label);
+      for (const l of zeiten) {
         const b = document.createElement("button");
-        b.type = "button"; b.className = "btn btn--sm"; b.textContent = knopf;
-        b.onclick = aktion;
-        v.appendChild(b);
+        b.type = "button"; b.className = "zSlot";
+        const termin = slotText(l, dauer);
+        b.setAttribute("aria-label", kopf + " · " + termin + " als Entwurf öffnen");
+        b.innerHTML = "<span>" + termin + "</span><span aria-hidden='true'>›</span>";
+        b.onclick = () => eintragen(l.day.i, l.day.key, l.start, dauer);
+        v.append(b);
+      }
+      if (text) {
+        const info = document.createElement("div");
+        info.className = "zusage__text"; info.textContent = text; v.append(info);
       }
       return v;
     };
     const pct = q => (q > 2 ? "über 200" : String(Math.round(q * 100))) + " %";
     // „3 h 15 min" statt „3,3 h" — so sagt man eine Dauer zu.
-    const genau = m => m >= 60 ? Math.floor(m / 60) + " h" + (m % 60 ? " " + (m % 60) + " min" : "") : m + " min";
 
     const malen = () => {
       chips(s.querySelector("#zDauer"), [[30, "30 min"], [60, "1 h"], [120, "2 h"], [180, "3 h"], [240, "4 h"], [360, "6 h"]],
@@ -10225,10 +10432,8 @@ function zusageSheet() {
       box.innerHTML = "";
       const lage = document.createElement("p");
       lage.className = "zusage__lage";
-      lage.innerHTML = "Jetzt zu <b>" + pct(r.quoteVor) + "</b> verplant, mit dieser Zusage zu <b>" + pct(r.quoteNach) + "</b>. " +
-        (r.okNach
-          ? "Das bleibt unter der Marke von " + Math.round(VERPLANT_GRENZE * 100) + " %."
-          : "Das liegt " + fmtDur(r.ueber) + " über der Marke von " + Math.round(VERPLANT_GRENZE * 100) + " %.");
+      lage.innerHTML = "Verplant &nbsp; " + pct(r.quoteVor) + " → <b>" + pct(r.quoteNach) + "</b>"
+        + (r.okNach ? "" : " · " + fmtDauerGenau(r.ueber) + " über dem Richtwert");
       box.appendChild(lage);
 
       // v1.42: dieselbe Rechnung als Steine. Mulden = Luft bis zur Marke
@@ -10242,57 +10447,43 @@ function zusageSheet() {
       const zeile = document.createElement("div");
       zeile.className = "zsteinzeile";
       zeile.innerHTML = steinReihe({ soll: zeigeLuft, ist: braucht, plan: braucht, verdraengt: true,
-          ueber: r.luft > zeigeLuft ? "+" + genau(r.luft - zeigeLuft) : null, ueberLeise: true }) +
-        "<p>" + (r.luft ? "Die Mulden sind die Luft bis zur Marke: " + genau(r.luft) + "." : "Bis zur Marke ist keine Luft mehr.") +
-        " Die Zusage braucht " + genau(braucht) + (r.pause ? " mit Pausen." : ".") +
-        // Nur, wenn wirklich ein Stein übersteht (auf volle Stunden gezählt).
-        (!r.okNach && r.offeneZiele.length && Math.ceil(braucht / 60) > Math.ceil(zeigeLuft / 60)
-          ? " Was übersteht, fehlt deinen offenen Zielen." : "") + "</p>";
+          ueber: r.luft > zeigeLuft ? "+" + fmtDauerGenau(r.luft - zeigeLuft) : null, ueberLeise: true }) +
+        "<p>" + fmtDauerGenau(braucht) + (r.pause ? " inkl. Pausen" : " benötigt")
+        + " · " + (r.luft ? fmtDauerGenau(r.luft) + " frei bis " : "Richtwert ")
+        + Math.round(VERPLANT_GRENZE * 100) + " %</p>";
       box.appendChild(zeile);
 
-      // 1) Ganz zusagen
-      const erste = r.passend[0];
-      const folge = r.okNach ? "Keine Folgen für deine Wochenziele."
-        : r.offeneZiele.length
-          ? "Dann konkurrieren deine offenen Ziele um den Rest: " +
-            r.offeneZiele.map(x => escapeHtml(x.a.name) + " " + fmtDur(x.rest)).join(", ") + "."
-          : "Die Woche wird eng — Pausen und Puffer schrumpfen.";
-      box.appendChild(variante(
-        "Ganz zusagen · " + fmtDur(minuten),
-        (erste ? "Frei am Stück: " + r.passend.map(slotText).join(" · ") + ". " : "Am Stück ist dafür keine Lücke frei. ") + folge,
-        erste ? "Eintragen am " + DAY_SHORT[erste.day.i] : null,
-        erste ? () => eintragen(erste.day.i, erste.day.key, erste.start, minuten) : null));
+      const folge = r.okNach ? "" : r.offeneZiele.length
+        ? "Um die restliche Zeit konkurrieren " + r.offeneZiele.map(x => x.a.name + " (" + fmtDur(x.rest) + ")").join(", ") + "."
+        : "Die Woche wird eng.";
+      box.appendChild(variante("Ganz zusagen · " + fmtDur(minuten),
+        r.passend.length ? "" : "Kein freies Fenster am Stück.", r.passend, minuten));
 
       // 2) Kleiner zusagen — nur, wenn das Ganze nicht folgenlos passt,
       //    aber ein spürbarer Teil schon: höchstens die Luft bis zur Marke
       //    und höchstens die größte freie Lücke.
-      if (!r.okNach || !erste) {
-        const kleiner = Math.min(r.luft, r.groesste ? Math.floor(r.groesste.laenge / 15) * 15 : 0, minuten - 15);
+      if (!r.okNach || !r.passend.length) {
+        // Der kleinere Termin muss inklusive seiner eigenen Pausen
+        // unter dem Richtwert bleiben. Gleiche Rechnung wie oben.
+        let kleiner = Math.min(r.luft, r.groesste ? Math.floor(r.groesste.laenge / 15) * 15 : 0, minuten - 15);
+        const art = artOf(areaById(areaId));
+        while (kleiner >= 30 && kleiner + Math.ceil(kleiner / art.max) * art.pause > r.luft) kleiner -= 15;
         if (kleiner >= 30) {
-          const l = r.groesste;
-          box.appendChild(variante(
-            "Kleiner zusagen · " + genau(kleiner),
-            "Ein klar begrenzter Teil passt ohne Folgen für deine Ziele, z.B. " +
-              DAY_SHORT[l.day.i] + " " + l.day.d.getDate() + "." + (l.day.d.getMonth() + 1) + ". ab " + fmtTime(l.start) + ".",
-            "Teil eintragen",
-            () => eintragen(l.day.i, l.day.key, l.start, kleiner)));
+          box.appendChild(variante("Kleiner zusagen · " + fmtDauerGenau(kleiner), "Passt mit Pausen unter den Richtwert.",
+            [r.groesste], kleiner));
         }
       }
 
       // 3) Eine Woche später
       const spaeter = addDays(montag, 7);
       const r2 = zusageDurchspielen(minuten, areaId, spaeter);
-      const erste2 = r2.passend[0];
-      box.appendChild(variante(
-        "Eine Woche später · KW " + isoWeek(spaeter),
-        "Dort zu " + pct(r2.quoteNach) + " verplant" + (r2.okNach ? ", unter der Marke." : ", " + fmtDur(r2.ueber) + " über der Marke.") +
-          (erste2 ? " Frei am Stück: " + slotText(erste2) + "." : " Am Stück keine Lücke frei."),
-        erste2 ? "Dort eintragen" : null,
-        erste2 ? () => eintragen(erste2.day.i, erste2.day.key, erste2.start, minuten) : null));
+      box.appendChild(variante("Eine Woche später · KW " + isoWeek(spaeter),
+        r2.passend.length ? "Dann " + pct(r2.quoteNach) + " verplant." : "Kein freies Fenster am Stück.",
+        r2.passend.slice(0, 1), minuten));
 
       const absagen = document.createElement("p");
       absagen.className = "zusage__absagen";
-      absagen.textContent = "Und Absagen ist auch eine Variante: Deine Woche bleibt, wie sie ist.";
+      absagen.textContent = [folge, "Absagen hält die Zeit frei."].filter(Boolean).join(" ");
       box.appendChild(absagen);
     };
     malen();
@@ -12543,7 +12734,7 @@ function fokusSheet(id, dayKey) {
     s.style.setProperty("--h", a.hue);
     s.innerHTML =
       "<h2 class='sheet__title'>" + escapeHtml(b.title || a.name) + "</h2>" +
-      "<p class='fokus__wo'><span class='goal__dot'></span>" + escapeHtml(a.name) + (ortText ? " · " + escapeHtml(ortText) : "") + "</p>" +
+      "<p class='fokus__wo'><span class='goal__dot'></span>" + escapeHtml(a.name) + (ortText && ortText !== (b.title || a.name) ? " · " + escapeHtml(ortText) : "") + "</p>" +
       "<div class='fokus__ring' id='fokusRing' role='img'>" +
         "<svg viewBox='0 0 200 200' aria-hidden='true'><circle class='fokus__spur' cx='100' cy='100' r='" + R + "'/>" +
         "<circle class='fokus__bogen' id='fokusBogen' cx='100' cy='100' r='" + R + "' transform='rotate(-90 100 100)'/></svg>" +
@@ -12568,16 +12759,17 @@ function fokusSheet(id, dayKey) {
       if ((istErsterTag && jetzt >= b.start) || (istZweiterTag && jetztRel <= endeRel)) {
         const rest = Math.max(0, endeRel - jetztRel);
         anteil = clamp(rest / spanne, 0, 1);
-        restText = rest > 0 ? "noch " + fmtDur(rest) : "Zeit ist um";
+        restText = rest > 0 ? "noch " + restzeit(rest) : "Zeit ist um";
         bisText = (rest > 0 ? "bis " : "geplant bis ") + fmtTime(endeMin);
       } else {
-        restText = fmtDur(spanne);
+        restText = restzeit(spanne);
         bisText = fmtTime(b.start) + "–" + fmtTime(endeMin);
       }
       s.querySelector("#fokusBogen").setAttribute("stroke-dasharray", (UMFANG * anteil).toFixed(1) + " " + UMFANG.toFixed(1));
       // Runde Enden zeichnen auch bei Länge 0 einen Punkt — dann ganz weg.
       s.querySelector("#fokusBogen").style.visibility = anteil > 0 ? "" : "hidden";
       s.querySelector("#fokusRest").textContent = restText;
+      s.querySelector("#fokusRest").classList.toggle("lang", restText.length > 12);
       s.querySelector("#fokusBis").textContent = bisText;
       s.querySelector("#fokusRing").setAttribute("aria-label", restText + ", " + bisText);
     };
@@ -13080,6 +13272,41 @@ function eingabeKopf(s, aufgabe) {
   kopf.after(wahl);
 }
 
+/* Eine Uhrzeit für alle gewählten Tage. freeGaps berücksichtigt auch
+   Ruhezeiten, Anfahrt, Sperren, weitere Pläne und den laufenden Tag.
+   Eine Nacht darf nur wieder über Mitternacht geplant werden. */
+function freieEingabezeit(tage, start, ende, bereich, auslassen) {
+  const nacht = ende > 1440;
+  const laenge = ende - start;
+  const luecken = (tag, id) => freeGaps(tag, {}, bereich, { excludeId: id });
+  let gemeinsam = [{ start: 0, end: nacht ? 2880 : 1440 }];
+  for (const tag of tage) {
+    let frei = luecken(tag, auslassen.erst);
+    if (nacht) {
+      const folge = { i: (tag.i + 1) % 7, key: tagDanach(tag.key) };
+      const morgen = luecken(folge, auslassen.zweit).find(g => g.start === 0);
+      if (!morgen) return null;
+      frei = frei.filter(g => g.end === 1440).map(g => ({ start: g.start, end: 1440 + morgen.end }));
+    }
+    gemeinsam = gemeinsam.flatMap(a => frei.map(b => ({
+      start: Math.max(a.start, b.start), end: Math.min(a.end, b.end)
+    })).filter(g => g.end - g.start >= laenge));
+    if (!gemeinsam.length) return null;
+  }
+  let beste = null;
+  for (const g of gemeinsam) {
+    const frueh = Math.ceil(Math.max(g.start, nacht ? 1445 - laenge : 0) / 5) * 5;
+    const spaet = Math.floor(Math.min(g.end - laenge, 1435) / 5) * 5;
+    if (frueh > spaet) continue;
+    const von = clamp(Math.round(start / 5) * 5, frueh, spaet);
+    const abstand = Math.abs(von - start);
+    if (!beste || abstand < beste.abstand || (abstand === beste.abstand && von > beste.von)) {
+      beste = { von, bis: (von + laenge) % 1440, abstand };
+    }
+  }
+  return beste;
+}
+
 function blockSheet(draft, dayKey, opts = {}) {
   const isNew = !draft.id;
   let hakenTag = dayKey || draft.date;
@@ -13093,6 +13320,7 @@ function blockSheet(draft, dayKey, opts = {}) {
   if (paar) {
     if (paar.zweit.id === draft.id && hakenTag) hakenTag = iso(addDays(new Date(hakenTag + "T12:00:00"), -1));
     draft = { ...paar.erst, end: paar.zweit.end };
+    if (hakenTag) mon = mondayOf(new Date(hakenTag + "T12:00:00"));
   }
   // draft.tage: mehrere Tage aus der Schnelleingabe („Mo Do"); nur im Entwurf,
   // gespeichert wird wie immer aus `days`.
@@ -13136,7 +13364,10 @@ function blockSheet(draft, dayKey, opts = {}) {
         "<div><label class='label' for='bTo'>Bis</label><input class='field' id='bTo' type='time' step='300'></div>" +
       "</div>" +
       "<p class='field-error' id='bZeitError' role='status' hidden></p>" +
-      "<p class='hint' id='bKonflikt' role='status' hidden></p>" +
+      "<div class='hint' id='bKonflikt' hidden>" +
+        "<div id='bKollision' role='status'></div>" +
+        "<button type='button' class='btn' id='bAlternative' hidden></button>" +
+      "</div>" +
       "<p id='bNachtHint' role='status' style='margin:-6px 0 12px;font-size:var(--t-sm);color:var(--text-faint);line-height:1.45' hidden></p>" +
       "<div class='sheet__row' id='bGrobRow' hidden>" +
         "<span class='label'>Wann ungefähr?</span><div class='chipset' id='bTeil'></div>" +
@@ -13356,34 +13587,86 @@ function blockSheet(draft, dayKey, opts = {}) {
     let dauer = draft.dauer || Math.max(30, draft.end - draft.start);
     const zeitFehler = s.querySelector("#bZeitError");
     const nachtHint = s.querySelector("#bNachtHint");
-    from.setAttribute("aria-describedby", "bZeitError");
-    to.setAttribute("aria-describedby", "bZeitError");
+    from.setAttribute("aria-describedby", "bZeitError bKollision");
+    to.setAttribute("aria-describedby", "bZeitError bKollision");
     // Bis vor Von heißt: über Mitternacht, endet am nächsten Tag. Nur
     // gleiche Zeiten sind ein Fehler.
     const ueberNacht = () => !grob && !ganztag && !!from.value && !!to.value &&
       parseTime(to.value) > 0 && parseTime(to.value) < parseTime(from.value);
     const konflikt = s.querySelector("#bKonflikt");
+    const meldung = s.querySelector("#bKollision");
+    const alternative = s.querySelector("#bAlternative");
     function zeigeKonflikt() {
-      konflikt.hidden = true;
-      if (grob || ganztag || !from.value || !to.value) return;
-      const von = parseTime(from.value), bis = parseTime(to.value);
-      if (von === bis) return;
-      // Eine Serie wird am gewählten Datum geprüft, Nachtpaare in beiden Hälften.
-      const suche = (i, start, ende) => {
-        const datum = iso(addDays(mon, i));
-        return state.blocks.find(b => b.id !== draft.id && (!paar || b.id !== paar.zweit.id)
-          && !b.sug && !b.grob && !b.ganztag && start < b.end && b.start < ende && onDay(b, datum, i % 7));
+      const leer = () => {
+        konflikt.hidden = true;
+        meldung.textContent = "";
+        alternative.hidden = true;
+        alternative.textContent = "";
+        alternative.onclick = null;
       };
-      for (const i of days) {
-        const amTag = suche(i, von, bis < von ? 1440 : bis);
-        const b = amTag || (ueberNacht() && suche(i + 1, 0, bis));
-        if (!b) continue;
-        const was = imPlan(b) ? "„" + (b.title || areaById(b.areaId).name) + "“" : "einem anderen Plan";
-        konflikt.textContent = "Überschneidung am " + DAY_LONG[(i + (amTag ? 0 : 1)) % 7] + " mit "
-          + was + " (" + fmtTime(b.start) + " – " + fmtTime(b.end) + ").";
-        konflikt.hidden = false;
-        break;
+      if (grob || ganztag || !from.value || !to.value) return leer();
+      const von = parseTime(from.value), bis = parseTime(to.value);
+      if (von === bis) return leer();
+      const ende = bis < von ? bis + 1440 : bis;
+      const tage = [...days].sort().map(i => ({ i, key: iso(addDays(mon, i)) }));
+      const auslassen = { erst: draft.id, zweit: paar && paar.zweit.id };
+      const konflikte = [];
+      for (const tag of tage) {
+        // Beide Hälften desselben Nachttermins ergeben einen gemeinsamen Hinweis.
+        const hier = new Map();
+        for (const versatz of (ende > 1440 ? [0, 1440] : [0])) {
+          const key = versatz ? tagDanach(tag.key) : tag.key;
+          const i = versatz ? (tag.i + 1) % 7 : tag.i;
+          for (const b of state.blocks) {
+            if (b.id === auslassen.erst || b.id === auslassen.zweit || b.sug || b.grob || b.ganztag) continue;
+            const minuten = Math.min(ende, b.end + versatz) - Math.max(von, b.start + versatz);
+            if (minuten <= 0 || !onDay(b, key, i)) continue;
+            const id = b.nacht && b.start === 0 ? b.nacht : b.id;
+            const treffer = hier.get(id);
+            if (treffer) treffer.minuten += minuten;
+            else hier.set(id, { b, i, minuten });
+          }
+        }
+        konflikte.push(...hier.values());
       }
+      if (!konflikte.length) return leer();
+      const beschreiben = ({ b, i, minuten }) => {
+        const was = imPlan(b) ? "„" + (b.title || areaById(b.areaId).name) + "“" : "einem anderen Plan";
+        const nacht = b.nacht && nachtPaar(b);
+        const zeit = nacht ? fmtTime(nacht.erst.start) + "–" + fmtTime(nacht.zweit.end) : fmtTime(b.start) + "–" + fmtTime(b.end);
+        return DAY_LONG[i] + " · " + minuten + " Min. Überschneidung mit " + was + " (" + zeit + ").";
+      };
+      const mehr = konflikte.length > 2 ? " " + (konflikte.length - 2) + " weitere." : "";
+      const hinweis = konflikte.slice(0, 2).map(beschreiben).join(" ") + mehr + " Du kannst trotzdem speichern.";
+      konflikt.hidden = false;
+      if (meldung.textContent !== hinweis) meldung.textContent = hinweis;
+      const bereich = areaById(draft.areaId);
+      const ort = ortInp ? gemerkt() : null;
+      const ziel = ort ? { ...bereich, plan: { ...bereich.plan, ortId: ort.id } } : bereich;
+      const zeit = freieEingabezeit(tage, von, ende, ziel, auslassen);
+      alternative.hidden = !zeit;
+      if (!zeit) { alternative.textContent = ""; alternative.onclick = null; return; }
+      const wann = tage.length > 1 ? "An allen gewählten Tagen" : "Am " + DAY_LONG[tage[0].i];
+      alternative.textContent = fmtTime(zeit.von) + "–" + fmtTime(zeit.bis) + " übernehmen";
+      alternative.setAttribute("aria-label", wann + " frei, " + alternative.textContent);
+      alternative.onclick = () => {
+        const aktuell = freieEingabezeit(tage, von, ende, ziel, auslassen);
+        if (!aktuell || aktuell.von !== zeit.von) { zeigeKonflikt(); return; }
+        from.value = fmtTime(zeit.von);
+        to.value = fmtTime(zeit.bis);
+        pruefeZeit();
+        // Den Fokus behalten, ohne am Telefon das Zeitrad zu öffnen.
+        zeitRow.tabIndex = -1;
+        zeitRow.setAttribute("role", "group");
+        zeitRow.setAttribute("aria-label", from.value + " bis " + to.value + " übernommen");
+        zeitRow.onblur = () => {
+          zeitRow.removeAttribute("aria-label");
+          zeitRow.removeAttribute("role");
+          zeitRow.removeAttribute("tabindex");
+        };
+        zeitRow.focus({ preventScroll: true });
+        zeitRow.scrollIntoView({ block: "nearest" });
+      };
     }
     const pruefeZeit = (fokus = false) => {
       const exakt = !grob && !ganztag;
@@ -13495,7 +13778,7 @@ function blockSheet(draft, dayKey, opts = {}) {
         c.innerHTML = "<span class='chip__dot'></span>";
         const n = document.createElement("span"); n.className = "chip__name"; n.textContent = a.name;
         c.append(n); c.title = a.name;
-        c.onclick = () => { draft.areaId = a.id; paintAreas(); paintOrtHint(); };
+        c.onclick = () => { draft.areaId = a.id; paintAreas(); paintOrtHint(); zeigeKonflikt(); };
         areaWrap.appendChild(c);
       });
     };
@@ -13525,7 +13808,7 @@ function blockSheet(draft, dayKey, opts = {}) {
         c.type = "button"; c.className = "chip";
         c.setAttribute("aria-pressed", String(!!g && g.id === o.id));
         c.textContent = o.name;
-        c.onclick = () => { ortInp.value = (g && g.id === o.id) ? "" : o.name; paintOrte(); paintOrtHint(); paintMehrInfo(); };
+        c.onclick = () => { ortInp.value = (g && g.id === o.id) ? "" : o.name; paintOrte(); paintOrtHint(); paintMehrInfo(); zeigeKonflikt(); };
         ortWrap.appendChild(c);
       });
     };
@@ -13558,7 +13841,7 @@ function blockSheet(draft, dayKey, opts = {}) {
         .map(o => o.name + " " + (weg(gewaehlt, o.id) || 0) + " min");
       ortHint.textContent = "Fahrzeit von hier: " + andere.join(" · ");
     };
-    ortInp.addEventListener("input", () => { paintOrte(); paintOrtHint(); paintMehrInfo(); });
+    ortInp.addEventListener("input", () => { paintOrte(); paintOrtHint(); paintMehrInfo(); zeigeKonflikt(); });
     paintOrte(); paintOrtHint(); paintMehrInfo();
 
     // Tage
@@ -13660,9 +13943,7 @@ function blockSheet(draft, dayKey, opts = {}) {
       del.className = "btn btn--danger btn--leise"; del.type = "button"; del.textContent = "Löschen";
       del.onclick = () => {
         const weg = () => {
-          unlinkTask(draft);
-          if (paar) unlinkTask(paar.zweit);
-          state.blocks = state.blocks.filter(x => x.id !== draft.id && !(paar && x.id === paar.zweit.id));
+          terminEntfernen(draft, paar);
           save(); close(); renderAll(); toastUndo("Eintrag gelöscht");
         };
         // Eine Serie zu löschen trifft jede (bzw. jede zweite) Woche oder jeden
@@ -13672,16 +13953,9 @@ function blockSheet(draft, dayKey, opts = {}) {
           const d = hakenTag ? new Date(hakenTag + "T12:00:00") : null;
           const tagText = d ? DAY_LONG[(d.getDay() + 6) % 7] + ", " + d.getDate() + "." + (d.getMonth() + 1) + "." : "diesen Termin";
           const nur = () => {
-            if (!draft.ausnahmen) draft.ausnahmen = [];
-            if (!draft.ausnahmen.includes(hakenTag)) draft.ausnahmen.push(hakenTag);
             const b = state.blocks.find(x => x.id === draft.id);
-            if (b) b.ausnahmen = draft.ausnahmen;
-            // Über Mitternacht: der zweite Teil fällt am Folgetag mit aus.
-            if (paar) {
-              const folge = tagDanach(hakenTag);
-              paar.zweit.ausnahmen = [...(paar.zweit.ausnahmen || []).filter(x => x !== folge), folge];
-            }
-            save(); close(); renderAll(); toast("Termin am " + tagText + " übersprungen");
+            if (b) auslassen(b, hakenTag);
+            save(); close(); renderAll(); toastUndo("Termin am " + tagText + " übersprungen");
           };
           const titel = draft.repeat === "monatlich" ? "Monatlicher Eintrag"
             : draft.repeat === "2wochen" ? "Zweiwöchentlicher Eintrag" : "Wöchentlicher Eintrag";
@@ -13691,7 +13965,7 @@ function blockSheet(draft, dayKey, opts = {}) {
           confirmSheet(titel,
             "„" + (draft.title || "Ohne Titel") + "“ steht " + rhythmus + ". Nur diesen Termin (" + tagText + ") " +
             "überspringen, oder ihn aus allen " + zeitraum + " löschen — auch aus den kommenden?",
-            "Aus allen " + zeitraum + " löschen", weg, { push: true, extra: hakenTag ? { label: "Nur diesen Termin", onClick: nur } : null });
+            "Aus allen " + zeitraum + " löschen", weg, { push: true, einzel: true, extra: hakenTag ? { label: "Nur diesen Termin", onClick: nur } : null });
         } else weg();
       };
       foot.appendChild(del);
@@ -14253,7 +14527,8 @@ function taskSheet(t, neuAnlegen = false, zurueck = null) {
     s.innerHTML =
       "<h2 class='sheet__title'>Aufgabe</h2>" +
       "<div class='sheet__row'><label class='label' for='tkTitle'>Was ist zu tun?</label>" +
-      "<input class='field' id='tkTitle' autocomplete='off'></div>" +
+      "<input class='field' id='tkTitle' autocomplete='off'>" +
+      "<button type='button' class='btn fristvorschlag' id='tkFristVorschlag' hidden></button></div>" +
       "<div class='sheet__row'><label class='label' for='tkSchritt'>Erster kleiner Schritt <span style='font-weight:400'>(optional)</span></label>" +
       "<input class='field' id='tkSchritt' maxlength='240' placeholder='z. B. Dokument öffnen und drei Stichpunkte notieren' autocomplete='off' aria-describedby='tkSchrittHint'>" +
       "<div class='task__step' id='tkSchrittHint'>Was kannst du als Erstes in wenigen Minuten tun?</div></div>" +
@@ -14284,10 +14559,14 @@ function taskSheet(t, neuAnlegen = false, zurueck = null) {
     const fristWeg = s.querySelector("#tkFristWeg");
     fristFeld.value = t.frist || "";
     const fristWegSync = () => { fristWeg.hidden = !fristFeld.value; };
-    fristWeg.onclick = () => { fristFeld.value = ""; fristWegSync(); };
+    fristWeg.onclick = () => {
+      fristFeld.value = "";
+      fristFeld.dispatchEvent(new Event("input", { bubbles: true }));
+    };
     fristFeld.addEventListener("input", fristWegSync);
     fristFeld.addEventListener("change", fristWegSync);
     fristWegSync();
+    fristHilfe(titel, s.querySelector("#tkFristVorschlag"), fristFeld);
     schritt.value = t.schritt || "";
     const notiz = s.querySelector("#tkNotiz");
     notiz.value = t.notiz || "";
@@ -14434,6 +14713,72 @@ function taskSheet(t, neuAnlegen = false, zurueck = null) {
   });
 }
 
+/* Relative Fristen werden nur angeboten. Enter, Speichern und die
+   Termin-Schnelleingabe bekommen unverändert den eingegebenen Text. */
+function fristAusTitel(text) {
+  const treffer = [...text.matchAll(/(?:^|\s)(?:bis\s+)?(heute|morgen|übermorgen)(?=\s|$)/gi)];
+  if (treffer.length !== 1) return null;
+  const m = treffer[0];
+  const title = [text.slice(0, m.index).trimEnd(), text.slice(m.index + m[0].length).trimStart()].join(" ").trim();
+  if (!title || !aufgabeAusEingabe(text).title.replace(/(?:^|\s)(?:bis\s+)?(?:heute|morgen|übermorgen)(?=\s|$)/i, "").trim()) return null;
+  const wort = m[1].toLowerCase();
+  const tag = addDays(new Date(), { heute: 0, morgen: 1, übermorgen: 2 }[wort]);
+  return { title, wort, datum: iso(tag), kurz: pad2(tag.getDate()) + "." + pad2(tag.getMonth() + 1) + "." };
+}
+
+/* Im schnellen Aufgabenfeld lebt das bestätigte Datum nur bis zum
+   Abschicken. Im Blatt hat das manuell bearbeitbare Datumsfeld Vorrang. */
+function fristHilfe(input, knopf, feld = null) {
+  let bestaetigt = null;
+  function zeigen() {
+    if (!feld && !input.value.trim()) bestaetigt = null;
+    const angebot = !bestaetigt && !(feld && feld.value) && fristAusTitel(input.value);
+    knopf.hidden = !angebot && !bestaetigt;
+    if (knopf.hidden) return;
+    if (bestaetigt) {
+      knopf.textContent = "Frist " + bestaetigt.kurz + "  ×";
+      knopf.setAttribute("aria-label", "Frist " + bestaetigt.kurz + " entfernen");
+    } else {
+      knopf.removeAttribute("aria-label");
+      knopf.textContent = "Frist bis " + angebot.wort + " (" + angebot.kurz + ") setzen";
+    }
+  }
+  knopf.onclick = () => {
+    if (bestaetigt) {
+      if (input.value === bestaetigt.title) input.value = bestaetigt.original;
+      bestaetigt = null;
+      if (feld) {
+        feld.value = "";
+        feld.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+    } else {
+      const v = fristAusTitel(input.value);
+      if (!v || (feld && feld.value) || !knopf.textContent.includes(v.kurz)) { zeigen(); return; }
+      bestaetigt = { ...v, original: input.value };
+      input.value = v.title;
+      if (feld) {
+        feld.value = v.datum;
+        feld.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+    }
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    input.focus({ preventScroll: true });
+  };
+  input.addEventListener("input", zeigen);
+  if (feld) {
+    const manuell = () => {
+      if (bestaetigt && feld.value !== bestaetigt.datum) bestaetigt = null;
+      zeigen();
+    };
+    feld.addEventListener("input", manuell);
+    feld.addEventListener("change", manuell);
+  }
+  zeigen();
+  return { datum: () => bestaetigt && bestaetigt.datum, reset: () => { bestaetigt = null; zeigen(); } };
+}
+
+const schnellFrist = fristHilfe($("#taskInput"), $("#taskFristVorschlag"));
+
 $("#taskForm").addEventListener("submit", e => {
   e.preventDefault();
   const inp = $("#taskInput");
@@ -14449,8 +14794,13 @@ $("#taskForm").addEventListener("submit", e => {
   const ein = aufgabeAusEingabe(v);
   const neu = { id: uid(), title: ein.title, areaId: ein.areaId || planBereiche()[0].id, done: false, frog: false };
   if (ein.dauer) neu.dauer = ein.dauer;
+  if (schnellFrist.datum()) {
+    neu.frist = schnellFrist.datum();
+    ein.erkannt.push("bis " + neu.frist.split("-").reverse().join("."));
+  }
   state.tasks.unshift(neu);
   inp.value = "";
+  schnellFrist.reset();
   save(); renderTasks();
   inp.focus();
   if (ein.erkannt.length) toast("Aufgabe hinzugefügt: " + ein.erkannt.join(" · "));
@@ -14735,6 +15085,13 @@ function renderAgenda() {
     return e.grob ? abschnittVon(e.block.teil).bis > jetzt : e.block.start > jetzt;
   });
 
+  // Nie einen bereits verstrichenen offenen Termin verlieren. Vor dem
+  // Tagesabschluss (und nach dem Ausblenden) bleibt er aufklappbar.
+  const rest = offenHeute.filter(e => e !== laufend && !danach.includes(e));
+  const offenAuf = box.querySelector("#frueherOffen[open]")?.dataset.tag === dayKey;
+  const freieFenster = danach.some(e => e.grob && !e.block.ganztag)
+    ? freeGaps({ key: dayKey, i: dayIdx, d: addDays(mondayOf(anchor), dayIdx) }, {}, null, {}) : [];
+
   // Stufe B1: die Vorschläge DIESES Tages, separat von tagesAgenda() (deren
   // Stufe-4-Ausschluss von b.sug bleibt unangetastet — daran hängen
   // freieZeitDanach() und die Danach-Logik oben). Dasselbe Misch-Muster wie
@@ -14850,6 +15207,12 @@ function renderAgenda() {
           const nOk = b.schritte.filter(x => schrittOk(b, x, dayKey)).length;
           sub = (sub ? sub + " · " : "") + "✓ " + nOk + "/" + b.schritte.length;
         }
+        if (!fertig && e.grob && !b.ganztag && dayKey >= iso(new Date())) {
+          const teil = abschnittVon(b.teil);
+          if (!freieFenster.some(f => Math.min(f.end, teil.bis) - Math.max(f.start, teil.von) >= b.dauer)) {
+            sub = "<strong class='zeitpruefen'>Zeit prüfen</strong>" + (sub ? " · " + sub : "");
+          }
+        }
         const titelPlain = b.title || a.name;
         html += "<div class='agenda__row" + (e.grob ? " agenda__row--grob" : "") + (fertig ? " is-on" : "")
           + "' style='--h:" + a.hue + "'>"
@@ -14870,59 +15233,47 @@ function renderAgenda() {
 
     const frei = freieZeitDanach(dayKey, dayIdx);
     if (frei && frei.total >= 15) {
-      html += "<div class='agenda__foot'>Danach frei · längster Block " + fmtDur(frei.longest) + "</div>";
+      html += "<div class='agenda__foot'>Danach frei · längster Block " + fmtDauerGenau(frei.longest) + "</div>";
     }
-
-    // Stufe 15: "Tag durcheinander?" — nur am heutigen Tag (sonst betrifft
-    // ein Antippen einen fremden Tag, den man gerade nur zum Nachsehen
-    // aufgeklappt hat), nur solange es dort ueberhaupt noch etwas gibt
-    // (sonst waere der Knopf blosses Rauschen), und nur VOR der
-    // Feierabendzeit — danach uebernimmt der Tagesabschluss direkt darunter
-    // dieselbe Rolle fuer den Tagesrest, zwei Angebote uebereinander waeren
-    // unruhig. "Durcheinander" setzt zudem voraus, dass fuer heute ueberhaupt
-    // schon etwas stand — bei einem komplett leeren Tag (Zweig oben) sagt das
-    // "Vorschlagen" dort bereits alles Noetige. Feierabend wie unten aus
-    // dayEnd und der Nachtruhe abgeleitet, hier bewusst noch einmal
-    // ausgeschrieben statt geteilt — dieselbe Dopplung wie schon zweimal
-    // in dieser Datei (s. Kommentar unten).
-    const feierabendJetzt = restSpans().filter(r => r.end >= 1440).map(r => r.start);
-    const feierabendGrenze = Math.min(state.settings.dayEnd * 60, ...(feierabendJetzt.length ? feierabendJetzt : [1440]));
-    if (heute && jetzt < feierabendGrenze && restDesTagesMoeglich()) {
+    // Nach Feierabend übernimmt der Tagesabschluss.
+    if (heute && jetzt < feierabend && restDesTagesMoeglich()) {
       html += "<button type='button' class='btn btn--sm btn--ghost' id='restTagBtn' style='width:100%'>" +
         "Tag durcheinander? Rest neu vorschlagen</button>";
     }
   }
 
-  // Tagesabschluss (Stufe 13 Teil E): ab Feierabend jede heute offene Sache
-  // einmal verorten — abhaken, schieben oder zurück in die Aufgaben. Kein
-  // automatisches Verschieben auf morgen: das wäre der Punkt, an dem andere
-  // Planer bevormundend werden (s. Auftrag) — jede der drei Aktionen ist ein
-  // eigener Klick. Feierabend wie in grundAbzug (3159 ff.) aus dayEnd und der
-  // Nachtruhe abgeleitet, hier absichtlich noch einmal ausgeschrieben statt
-  // geteilt — dieselbe kleine Dopplung trägt der Code schon zweimal (dort
-  // und in slotScore). dayMeta().abschlussWeg blendet für den Rest des Tages
-  // aus, genau wie .frei/.energy/.erststartSpaeter kein eigener Speicher.
-  if (abschlussAktiv) {
-    html += "<div class='agenda__label abschlussTitel'>Tagesabschluss</div>"
-      + "<div class='abschlussliste'>"
-      + offenHeute.map(e => {
-          const b = e.block, a = areaById(b.areaId);
-          const titel = escapeHtml(b.title || a.name);
-          const zeit = b.ganztag ? "Ganztags" : e.grob ? abschnittVon(b.teil).kurz : fmtTime(b.start);
-          const detail = b.ort && b.ort !== (b.title || a.name) ? b.ort
-            : b.ganztag ? "" : e.grob ? fmtDur(dauerVon(b)) : "bis " + fmtTime(b.end);
-          return "<div class='abschlussrow' style='--h:" + a.hue + "'>"
-            + "<button type='button' class='abschlussrow__title' aria-expanded='false'>"
-            + "<span class='abschlussrow__zeit num'>" + (zeit || "Flexibel") + "</span>"
-            + "<span>" + titel + "<small>" + escapeHtml(detail) + "</small></span></button>"
-            + "<button type='button' class='abschlussHaken' data-abschluss='ab' data-id='" + b.id + "' aria-label='Abhaken: " + titel + "'></button>"
-            + "<div class='abschlussrow__acts'>"
-            + "<button type='button' class='btn btn--sm' data-abschluss='schieben' data-id='" + b.id + "'>Schieben</button>"
-            + "<button type='button' class='btn btn--sm' data-abschluss='aufgabe' data-id='" + b.id + "'>Zu Aufgaben</button>"
-            + "</div></div>";
-        }).join("")
+  if (rest.length || abschlussAktiv) {
+    // Auch nach dem Tagesende kann noch ein Termin laufen oder bevorstehen.
+    // Dieselben Aktionen anbieten, ohne die sichtbare Agenda zu verdoppeln.
+    const spaeter = abschlussAktiv ? offenHeute.filter(e => !rest.includes(e)) : [];
+    const spaeterAuf = box.querySelector("#abschlussSpaeter[open]")?.dataset.tag === dayKey;
+    const zeilen = liste => liste.map(e => {
+      const b = e.block, a = areaById(b.areaId);
+      const titel = escapeHtml(b.title || a.name);
+      const zeit = b.ganztag ? "Ganztags" : e.grob ? abschnittVon(b.teil).kurz : fmtTime(b.start);
+      const detail = b.ort && b.ort !== (b.title || a.name) ? b.ort
+        : b.ganztag ? "" : e.grob ? fmtDur(dauerVon(b)) : "bis " + fmtTime(b.end);
+      return "<div class='abschlussrow' style='--h:" + a.hue + "'>"
+        + "<button type='button' class='abschlussrow__title' aria-expanded='false'>"
+        + "<span class='abschlussrow__zeit num'>" + (zeit || "Flexibel") + "</span>"
+        + "<span>" + titel + "<small>" + escapeHtml(detail) + "</small></span></button>"
+        + "<button type='button' class='abschlussHaken' data-abschluss='ab' data-id='" + b.id + "' aria-label='Abhaken: " + titel + "'></button>"
+        + "<div class='abschlussrow__acts'>"
+        + "<button type='button' class='btn btn--sm' data-abschluss='schieben' data-id='" + b.id + "'>Schieben</button>"
+        + "<button type='button' class='btn btn--sm' data-abschluss='aufgabe' data-id='" + b.id + "'>Zu Aufgaben</button>"
+        + "</div></div>";
+    }).join("");
+    html += (abschlussAktiv ? "<div class='agenda__label abschlussTitel'>Tagesabschluss</div>"
+      : "<details id='frueherOffen' data-tag='" + dayKey + "'" + (offenAuf ? " open" : "") + ">"
+        + "<summary>Von vorhin · " + rest.length + " noch offen</summary>")
+      + "<div class='" + (abschlussAktiv ? "abschlussliste" : "frueherListe") + "'>"
+      + zeilen(rest)
+      + (spaeter.length ? "<details id='abschlussSpaeter' data-tag='" + dayKey + "'" + (spaeterAuf ? " open" : "") + ">"
+        + "<summary>Jetzt und später · " + spaeter.length + " offen</summary>" + zeilen(spaeter) + "</details>" : "")
       + "</div>"
-      + "<button type='button' class='btn btn--sm btn--ghost' id='abschlussWeg' style='width:100%'>Für heute ausblenden</button>";
+      + (abschlussAktiv
+        ? "<button type='button' class='btn btn--sm btn--ghost' id='abschlussWeg' style='width:100%'>Für heute ausblenden</button>"
+        : "</details>");
   }
   if (heute && licht === "nacht") {
     html += "<button type='button' class='btn btn--ghost' id='morgenZeigen'>Morgen ansehen &nbsp; ›</button>";
@@ -15020,11 +15371,7 @@ function renderAgenda() {
       const b = state.blocks.find(x => x.id === cb.dataset.id);
       if (!b) return;
       abhaken(b, dayKey, cb.checked, cb);
-      const paar = nachtPaar(b);
-      if (paar) {
-        const istErst = paar.erst.id === b.id;
-        setzeErledigt(istErst ? paar.zweit : paar.erst, istErst ? tagDanach(dayKey) : tagDavor(dayKey), cb.checked);
-      }
+      nachtAbhaken(b, dayKey, cb.checked);
       const lab = cb.closest(".agenda__row");
       if (lab) lab.classList.toggle("is-on", cb.checked);
       save();
@@ -15042,21 +15389,14 @@ function renderAgenda() {
       const art = btn.dataset.abschluss;
       if (art === "ab") {
         abhaken(b, dayKey, true, btn);
+        nachtAbhaken(b, dayKey, true);
         save(); renderAll();
       } else if (art === "schieben") {
         moveSheet(b.id, dayKey);
       } else if (art === "aufgabe") {
-        // Wie unlinkTask() beim Löschen einer Aufgabe (5389 ff.), nur
-        // umgekehrt: der Block geht, die Aufgabe bleibt — und entsteht neu,
-        // wenn es noch keine gab.
-        unlinkTask(b);
-        if (!b.taskId) {
-          state.tasks.unshift({ id: uid(), title: b.title || areaById(b.areaId).name,
-            areaId: b.areaId, done: false, frog: !!b.frog, dauer: dauerVon(b) });
-        }
-        state.blocks = state.blocks.filter(x => x.id !== b.id);
+        zurAufgabe(b, dayKey);
         save(); renderAll();
-        toastUndo("Zurück in die Aufgaben");
+        toastUndo(istSerie(b) ? "Diesen Termin zu Aufgaben verschoben" : "Zurück in die Aufgaben");
       }
     };
   });
@@ -15299,20 +15639,14 @@ function relieveSheet() {
           if (istSerie(blk)) {
             const erst = paar ? paar.erst : blk;
             const ausTag = paar && paar.zweit.id === blk.id ? tagDavor(tagKey) : tagKey;
-            erst.ausnahmen = [...(erst.ausnahmen || []).filter(x => x !== ausTag), ausTag];
-            if (paar) {
-              const folge = tagDanach(ausTag);
-              paar.zweit.ausnahmen = [...(paar.zweit.ausnahmen || []).filter(x => x !== folge), folge];
-            }
-            save(); renderAll(); paint();
-            toastUndo("Für heute gestrichen");
+            auslassen(erst, ausTag);
           } else {
-            unlinkTask(blk);
-            if (paar) unlinkTask(paar.zweit);
-            state.blocks = state.blocks.filter(x => x.id !== blk.id && !(paar && x.id === paar.zweit.id));
-            save(); renderAll(); paint();
-            toastUndo("Gestrichen");
+            terminEntfernen(blk, paar);
           }
+          save(); renderAll(); paint();
+          toastUndo(istSerie(blk) && heute ? "Für heute gestrichen" : "Gestrichen", () => {
+            if (list.isConnected) paint();
+          });
         };
 
         row.append(move, del);
@@ -15332,6 +15666,73 @@ function relieveSheet() {
   }, { wide: true });
 }
 
+// Ein Nachttermin kann von beiden Kalendertagen aus entfernt werden.
+function terminEntfernen(b, paar) {
+  const erst = paar ? paar.erst : b;
+  unlinkTask(erst);
+  if (paar) unlinkTask(paar.zweit);
+  state.blocks = state.blocks.filter(x => x.id !== erst.id && (!paar || x.id !== paar.zweit.id));
+}
+/* Eine Ausnahme gilt nur für das gewählte Datum. Bei einem Nachtpaar
+   liegt der zweite Teil am Folgetag, auch am Wochenwechsel. */
+function auslassen(erst, datum) {
+  function ausnahme(b, key) {
+    b.ausnahmen = [...new Set([...(b.ausnahmen || []), key])];
+  }
+  ausnahme(erst, datum);
+  const paar = nachtPaar(erst);
+  if (paar) ausnahme(paar.zweit, tagDanach(datum));
+}
+function nachtAbhaken(b, key, an) {
+  const paar = nachtPaar(b);
+  if (!paar) return;
+  const anfang = paar.erst.id === b.id;
+  setzeErledigt(anfang ? paar.zweit : paar.erst, anfang ? tagDanach(key) : tagDavor(key), an);
+}
+function einzelVerschieben(erst, datum, ziel, start) {
+  const paar = nachtPaar(erst);
+  // Die Serie behält ihre Verknüpfungen. Schritte und Haken dieser
+  // einen Ausführung reisen mit dem neuen Einzeltermin.
+  function kopie(b, alt, neu, i) {
+    const k = { ...b, id: uid(), date: neu, day: i, repeat: "none", fix: true };
+    for (const feld of ["since", "bis", "ausnahmen", "at", "nacht", "taskId"]) delete k[feld];
+    if (b.schritte) k.schritte = b.schritte.map(s => ({ t: s.t, ok: schrittOk(b, s, alt) }));
+    if (istErledigt(b, alt)) setzeErledigt(k, neu, true);
+    state.blocks.push(k);
+    return k;
+  }
+  const einzel = kopie(erst, datum, ziel.key, ziel.i);
+  if (paar) {
+    const zweite = kopie(paar.zweit, tagDanach(datum), tagDanach(ziel.key), (ziel.i + 1) % 7);
+    einzel.nacht = zweite.id;
+    zweite.nacht = einzel.id;
+  } else if (!erst.grob && !erst.ganztag) {
+    einzel.start = start;
+    einzel.end = start + erst.end - erst.start;
+  }
+  auslassen(erst, datum);
+}
+function zurAufgabe(b, key) {
+  const paar = nachtPaar(b), erst = paar ? paar.erst : b;
+  const datum = erst === b ? key : tagDavor(key);
+  const aufgabe = state.tasks.find(t => t.id === erst.taskId && t.geplant === erst.id);
+  if (istSerie(erst)) {
+    auslassen(erst, datum);
+  } else {
+    terminEntfernen(erst, paar);
+  }
+  // Keine fremde Woche von ihrer Aufgabe lösen. Für eine ausgelassene
+  // Serienausführung entsteht eine eigene, ungebundene Aufgabe.
+  if (!aufgabe || istSerie(erst)) {
+    const t = { id: uid(), title: erst.title || areaById(erst.areaId).name, areaId: erst.areaId,
+      done: false, frog: !aufgabe && !!erst.frog };
+    const min = dauerVon(erst) + (paar ? dauerVon(paar.zweit) : 0);
+    if (min) t.dauer = min;
+    if (erst.notiz) t.notiz = erst.notiz;
+    state.tasks.unshift(t);
+  }
+}
+
 /* Einen Block auf einen anderen Tag schieben — sucht dort die nächste
    freie Stelle, statt ihn blind auf dieselbe Uhrzeit zu setzen. */
 function moveSheet(id, tagKey) {
@@ -15340,127 +15741,124 @@ function moveSheet(id, tagKey) {
   // Über Mitternacht: immer den ersten Teil verschieben, der zweite folgt.
   const paar = nachtPaar(blk);
   if (paar) blk = paar.erst;
-  const ursprTag = tagKey || (weekDays().find(d => onDay(blk, d.key, d.i)) || {}).key || blk.date;
+  const ursprTag = tagKey ? (paar && id === paar.zweit.id ? tagDavor(tagKey) : tagKey)
+    : (weekDays().find(d => onDay(blk, d.key, d.i)) || {}).key || blk.date;
   const tageDiff = (x, y) => Math.round((new Date(x + "T12:00:00") - new Date(y + "T12:00:00")) / 864e5);
   const mehrTage = blk.ganztag && !istSerie(blk) && blk.bis && blk.bis > blk.date ? tageDiff(blk.bis, blk.date) : 0;
   const dauerInfo = blk.ganztag
     ? (mehrTage > 0 ? "Ganztägig · " + (mehrTage + 1) + " Tage" : "Ganztägig")
     : blk.grob
-    ? "Ungefähr " + fmtDur(blk.dauer) + " (" + abschnittVon(blk.teil).name + ")"
-    : "Dauer " + fmtDur(blk.end - blk.start + (paar ? paar.zweit.end : 0));
+    ? "Ungefähr " + fmtDauerGenau(blk.dauer) + " (" + abschnittVon(blk.teil).name + ")"
+    : fmtTime(blk.start) + "–" + fmtTime(paar ? paar.zweit.end : blk.end)
+      + " · Dauer " + fmtDauerGenau(blk.end - blk.start + (paar ? paar.zweit.end : 0));
 
   modal((s, close) => {
-    s.innerHTML =
-      "<h2 class='sheet__title'>Verschieben</h2>" +
-      "<p style='margin:0 0 6px;font-size:var(--t-body)'><b>" + escapeHtml(blk.title) + "</b></p>" +
-      "<p style='margin:0 0 18px;color:var(--text-muted);font-size:var(--t-body)'>" +
-      dauerInfo + " · auf welchen Tag?</p>" +
+    s.classList.add("schieben");
+    s.innerHTML = "<h2 class='sheet__title'>Verschieben</h2>" +
+      "<p class='schieben__was'><b>" + escapeHtml(blk.title || areaById(blk.areaId).name) + "</b>" +
+      "<span>" + dauerInfo + (istSerie(blk) ? " · Serie" : "") + "</span></p>" +
+      "<div class='schieben__woche'><button type='button' class='btn btn--ghost' aria-label='Vorige Woche'>‹</button>" +
+      "<b aria-live='polite'></b><button type='button' class='btn btn--ghost' aria-label='Nächste Woche'>›</button></div>" +
       "<div class='chipset chipset--tage' id='mvDays'></div>" +
-      "<div id='mvHint' style='font-size:var(--t-sm);color:var(--text-faint);margin-top:14px;min-height:18px'></div>";
+      "<div id='mvHint' role='status'></div>";
 
     const wrap = s.querySelector("#mvDays");
     const hint = s.querySelector("#mvHint");
     const laenge = blk.end - blk.start;
     const heuteKey = iso(new Date());
 
-    weekDays().forEach(day => {
-      const c = document.createElement("button");
-      c.type = "button"; c.className = "chip";
-      c.textContent = DAY_SHORT[day.i];
-      const vergangen = day.key < heuteKey;
-      const selbst = onDay(blk, day.key, day.i);
-      c.disabled = vergangen || selbst;
-      if (c.disabled) c.style.opacity = ".4";
-      c.onclick = () => {
-        if (paar) {
-          // Uhrzeiten bleiben, nur der Tag wechselt — für beide Teile. Eine
-          // Serie wird dabei wie unten zum Einzeltermin, deshalb hier nur
-          // für Einzeltermine; Serien ändert man im Editor.
-          if (istSerie(blk)) { hint.textContent = "Wiederkehrende Termine über Mitternacht änderst du im Eintrag selbst."; return; }
-          blk.day = day.i; blk.date = day.key; blk.fix = true;
-          paar.zweit.day = (day.i + 1) % 7; paar.zweit.date = tagDanach(day.key); paar.zweit.fix = true;
-          save(); close(); renderAll();
-          toast("Auf " + DAY_LONG[day.i] + ", " + fmtTime(blk.start) + " geschoben");
-          return;
-        }
-        let ziel = null;
-        if (!blk.grob) {
-          const passende = freeGaps(day, { from: null, to: null, days: [day.i] }, areaById(blk.areaId))
-            .filter(g => g.end - g.start >= laenge);
-          if (!passende.length) { hint.textContent = "Am " + DAY_LONG[day.i] + " ist kein Platz von " + fmtDur(laenge) + " frei."; return; }
-
-          // Die Stelle nehmen, die der bisherigen Uhrzeit am nächsten liegt.
-          // Vorher war es immer die früheste — der Serienabend landete dadurch
-          // um sieben Uhr morgens.
-          passende.forEach(g => {
-            const st = clamp(blk.start, g.start, g.end - laenge);
-            const d = Math.abs(st - blk.start);
-            if (!ziel || d < ziel.d) ziel = { st, d };
-          });
-        }
-
-        const schieben = () => {
-          blk.repeat = "none";
-          delete blk.since;
-          delete blk.ausnahmen;
-          if (!blk.ganztag) delete blk.bis;
-          blk.day = day.i;
-          blk.date = day.key;
-          if (mehrTage > 0) blk.bis = iso(addDays(new Date(day.key + "T12:00:00"), mehrTage));
-          if (!blk.grob) {
-            blk.start = ziel.st;
-            blk.end = ziel.st + laenge;
+    const [zurueck, weiter] = s.querySelectorAll(".schieben__woche button");
+    let mo = mondayOf(new Date((ursprTag || currentDayIso()) + "T12:00:00"));
+    const wahl = () => {
+      wrap.replaceChildren();
+      hint.textContent = "";
+      const so = addDays(mo, 6);
+      s.querySelector(".schieben__woche b").textContent = mo.getDate() + "." + (mo.getMonth() + 1)
+        + ". – " + so.getDate() + "." + (so.getMonth() + 1) + "." + so.getFullYear();
+      zurueck.disabled = iso(mo) <= heuteKey;
+      for (let i = 0; i < 7; i++) {
+        const d = addDays(mo, i), day = { d, i, key: iso(d) };
+        const c = document.createElement("button");
+        c.type = "button"; c.className = "chip";
+        c.textContent = DAY_SHORT[day.i];
+        c.dataset.datum = String(d.getDate());
+        c.setAttribute("aria-label", DAY_LONG[i] + ", " + d.getDate() + ". " + MONTHS[d.getMonth()]);
+        const vergangen = day.key < heuteKey;
+        const selbst = onDay(blk, day.key, day.i);
+        c.disabled = vergangen || selbst;
+        if (c.disabled) c.style.opacity = ".4";
+        c.onclick = () => {
+          if (paar && !istSerie(blk)) {
+            blk.day = day.i; blk.date = day.key; blk.fix = true;
+            paar.zweit.day = (day.i + 1) % 7; paar.zweit.date = tagDanach(day.key); paar.zweit.fix = true;
+            save(); close(); renderAll();
+            toastUndo("Auf " + DAY_LONG[day.i] + ", " + fmtTime(blk.start) + " geschoben");
+            return;
           }
-          // fix (Stufe 11): von Hand verschoben — der Verteiler rührt den
-          // Block beim nächsten Durchlauf nicht mehr an.
-          blk.fix = true;
-          save(); close(); renderAll();
-          toast(blk.grob ? "Auf " + DAY_LONG[day.i] + " geschoben" : "Auf " + DAY_LONG[day.i] + ", " + fmtTime(blk.start) + " geschoben");
-        };
+          let ziel = null;
+          if (!blk.grob && !paar && !blk.ganztag) {
+            const passende = freeGaps(day, { from: null, to: null, days: [day.i] }, areaById(blk.areaId))
+              .filter(g => g.end - g.start >= laenge);
+            if (!passende.length) { hint.textContent = "Am " + DAY_LONG[day.i] + " fehlt ein freies Zeitfenster von " + fmtDauerGenau(laenge) + "."; return; }
 
-        const nurDiesen = () => {
-          blk.ausnahmen = [...(blk.ausnahmen || []).filter(x => x !== ursprTag), ursprTag];
-          const einzel = {
-            id: uid(), title: blk.title, areaId: blk.areaId,
-            day: day.i, date: day.key, repeat: "none",
-            grob: !!blk.grob, frog: false, fix: true
+            // Die Stelle nehmen, die der bisherigen Uhrzeit am nächsten liegt.
+            // Vorher war es immer die früheste — der Serienabend landete dadurch
+            // um sieben Uhr morgens.
+            passende.forEach(g => {
+              const st = clamp(blk.start, g.start, g.end - laenge);
+              const d = Math.abs(st - blk.start);
+              if (!ziel || d < ziel.d) ziel = { st, d };
+            });
+          }
+
+          const schieben = () => {
+            blk.repeat = "none";
+            delete blk.since;
+            delete blk.ausnahmen;
+            if (!blk.ganztag || mehrTage === 0) delete blk.bis;
+            blk.day = day.i;
+            blk.date = day.key;
+            if (mehrTage > 0) blk.bis = iso(addDays(new Date(day.key + "T12:00:00"), mehrTage));
+            if (ziel) {
+              blk.start = ziel.st;
+              blk.end = ziel.st + laenge;
+            }
+            // fix (Stufe 11): von Hand verschoben — der Verteiler rührt den
+            // Block beim nächsten Durchlauf nicht mehr an.
+            blk.fix = true;
+            save(); close(); renderAll();
+            toastUndo(blk.grob ? "Auf " + DAY_LONG[day.i] + " geschoben" : "Auf " + DAY_LONG[day.i] + ", " + fmtTime(blk.start) + " geschoben");
           };
-          if (blk.ganztag) {
-            einzel.ganztag = true; einzel.teil = "mo"; einzel.dauer = 0; einzel.start = 0; einzel.end = 0;
-            if (blk.sperrt) einzel.sperrt = true;
-          } else if (blk.grob) {
-            einzel.teil = blk.teil; einzel.dauer = blk.dauer;
-            einzel.start = blk.start; einzel.end = blk.end;
-          } else {
-            einzel.start = ziel.st; einzel.end = ziel.st + laenge;
-          }
-          if (blk.ortId) einzel.ortId = blk.ortId;
-          if (blk.ort) einzel.ort = blk.ort;
-          if (blk.notiz) einzel.notiz = blk.notiz;
-          if (blk.schritte && blk.schritte.length) einzel.schritte = blk.schritte.map(x => ({ t: x.t }));
-          state.blocks.push(einzel);
-          save(); close(); renderAll();
-          toast("Nur diesen Termin auf " + DAY_LONG[day.i] + (blk.grob ? "" : ", " + fmtTime(einzel.start)) + " geschoben");
-        };
 
-        // Eine Serie zu verschieben hat sie bisher stillschweigend in einen
-        // einzelnen Termin verwandelt — „Nur diesen Termin" lässt die Serie
-        // für alle künftigen Wochen/Monate bestehen.
-        if (istSerie(blk)) {
-          const rhythmus = blk.repeat === "monatlich" ? "bisher jeden Monat" : blk.repeat === "2wochen" ? "bisher alle 2 Wochen" : "bisher in jeder Woche";
-          const titel = blk.repeat === "monatlich" ? "Monatlicher Eintrag"
-            : blk.repeat === "2wochen" ? "Zweiwöchentlicher Eintrag" : "Wöchentlicher Eintrag";
-          const wohin = blk.repeat === "monatlich" ? "aus den anderen Monaten" : "aus den anderen Wochen";
-          // push: true — bei „Abbrechen" bleibt die Tagesauswahl dahinter
-          // erhalten statt zu verschwinden.
-          confirmSheet(titel,
-            "„" + (blk.title || "Ohne Titel") + "“ steht " + rhythmus + ". Verschieben " +
-            "macht daraus einen einzelnen Termin — " + wohin + " verschwindet er.",
-            "Trotzdem verschieben", schieben, { push: true, extra: ursprTag ? { label: "Nur diesen Termin", onClick: nurDiesen } : null });
-        } else schieben();
-      };
-      wrap.appendChild(c);
-    });
+          const nurDiesen = () => {
+            einzelVerschieben(blk, ursprTag, day, ziel?.st ?? blk.start);
+            save(); close(); renderAll();
+            toastUndo("Nur diesen Termin auf " + DAY_LONG[i] + ", " + d.getDate() + "." + (d.getMonth() + 1) + ". verschoben");
+          };
+          if (istSerie(blk)) {
+            const rhythmus = blk.repeat === "monatlich" ? "bisher jeden Monat" : blk.repeat === "2wochen" ? "bisher alle 2 Wochen" : "bisher in jeder Woche";
+            const titel = blk.repeat === "monatlich" ? "Monatlicher Eintrag"
+              : blk.repeat === "2wochen" ? "Zweiwöchentlicher Eintrag" : "Wöchentlicher Eintrag";
+            const wohin = DAY_LONG[i] + ", " + d.getDate() + "." + (d.getMonth() + 1) + "."
+              + (blk.grob || blk.ganztag ? "" : " um " + fmtTime(ziel?.st ?? blk.start));
+            const hinweis = "„" + (blk.title || "Ohne Titel") + "“ steht " + rhythmus
+              + ". Nur diesen Termin auf " + wohin + " verschieben? Die übrigen Termine bleiben erhalten.";
+            if (paar) {
+              // Der Einzeltermin behält beide Nachthälften. Die ganze Serie
+              // lässt sich mit dem normalen Editor verschieben.
+              confirmSheet(titel, hinweis, "Nur diesen Termin", nurDiesen, { push: true, positiv: true });
+            } else {
+              confirmSheet(titel, hinweis + " Mit „Trotzdem verschieben“ löst du die Serie auf. Nur dieser eine Termin bleibt.",
+                "Trotzdem verschieben", schieben, { push: true, einzel: true, extra: { label: "Nur diesen Termin", onClick: nurDiesen } });
+            }
+          } else schieben();
+        };
+        wrap.appendChild(c);
+      }
+    };
+    zurueck.onclick = () => { mo = addDays(mo, -7); wahl(); };
+    weiter.onclick = () => { mo = addDays(mo, 7); wahl(); };
+    wahl();
 
     const foot = document.createElement("div");
     foot.className = "sheet__foot";
@@ -16026,6 +16424,11 @@ function settingsSheet(startSeite) {
       "<button class='btn btn--sm btn--danger' id='sReset' type='button'>Alles löschen</button>" +
       "</div><div id='sStore' style='font-size:var(--t-sm);color:var(--text-faint);margin-top:8px'></div>" +
       "<div id='sVorV9' style='margin-top:10px'></div></div>" +
+      "<div class='sheet__row' data-page='daten' style='border-top:1px solid var(--border);padding-top:var(--s-4)'><span class='label'>Aus deinem Kalender</span>" +
+      "<p class='ics-hinweis'>Prüfe Einzeltermine aus einer .ics-Datei direkt auf deinem Gerät. Ganztägige Termine und lokale Uhrzeiten sind möglich. Serien und Zeiten mit Zeitzone oder UTC werden übersprungen.</p>" +
+      "<button class='btn btn--sm' id='sKalenderImport' type='button'>Kalenderdatei öffnen</button>" +
+      "<input type='file' hidden id='sKalenderDatei' accept='.ics,text/calendar'><p class='field-error' role='status' hidden id='sKalenderFehler'></p>" +
+      "<div style='font-size:var(--t-sm);color:var(--text-muted);margin-top:8px;line-height:1.5'>Erst nach deiner Bestätigung werden ausgewählte Termine dem Plan hinzugefügt und bei aktivem Abgleich synchronisiert.</div></div>" +
       "<div class='sheet__row' data-page='daten' style='border-top:1px solid var(--border);padding-top:var(--s-4)'><span class='label'>In deinen Kalender</span>" +
       "<p style='margin:0 0 12px;font-size:var(--t-body);color:var(--text-muted);line-height:1.6'>" +
       "Speichert alle Termine mit fester Uhrzeit als Kalenderdatei (.ics). Google, Apple und " +
@@ -16257,6 +16660,7 @@ function settingsSheet(startSeite) {
       save(); paint(); renderAll();
     };
     s.querySelector("#sExport").onclick = exportData;
+    kalenderAuswahl(s);
     s.querySelector("#sKalender").onclick = () => kalenderExport();
     const kuerzelKnopf = s.querySelector("#sKuerzel");
     if (kuerzelKnopf) kuerzelKnopf.onclick = () => { close(); kuerzelSheet(); };
@@ -16288,6 +16692,7 @@ function settingsSheet(startSeite) {
             migrate(state);
             lastSnap = snapshot(state);
             lastSavedJson = JSON.stringify(state);
+            $("#toasts [data-undo]")?.remove();
             save(); renderAll();
             toast("Alter Stand wiederhergestellt");
           });
@@ -16375,8 +16780,8 @@ const SETTINGS_SEITEN = [
   { id: "konto",    name: "Konto",               kurz: () => (Sync.active() ? "angemeldet" : "nur dieses Gerät"),
     wennVerfuegbar: () => Sync.configured() },
   { id: "daten",    name: "Daten und Sicherung", kurz: () => (
-      state.backupAt ? "Kalender-Export · zuletzt gesichert am " + new Date(state.backupAt).toLocaleDateString("de-DE")
-                     : "Kalender-Export · noch nie gesichert") },
+      state.backupAt ? "Kalenderdateien · zuletzt gesichert am " + new Date(state.backupAt).toLocaleDateString("de-DE")
+                     : "Kalenderdateien · noch nie gesichert") },
   // Nur zeigen, solange die App im Browser läuft — wer sie schon auf dem
   // Startbildschirm hat, braucht die Anleitung nicht mehr.
   { id: "app",      name: "Auf den Startbildschirm", kurz: () => "wie eine App öffnen",
@@ -16687,6 +17092,198 @@ function icsFalten(zeile) {
   teile.push(akt);
   return teile.join("\r\n ");
 }
+/* Kalenderdatei lesen. Nur lokale Einzeltermine lassen sich ohne Umrechnung
+   im Plan abbilden. Die Datei selbst und fremde Kennungen bleiben draußen. */
+function kalenderLesen(text) {
+  const fehler = () => { throw new Error("Keine lesbare Kalenderdatei (.ics)."); };
+  const termine = [], pfad = [], kennungen = new Map();
+  let beendet = false, termin, methode = "", skala = "";
+  const zeilen = text.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n").replace(/\n[ \t]/g, "").split("\n");
+  for (const zeile of zeilen) {
+    if (!zeile) continue;
+    const pos = zeile.indexOf(":");
+    if (beendet || pos < 1) fehler();
+    const [feld, ...params] = zeile.slice(0, pos).toUpperCase().split(";");
+    const wert = zeile.slice(pos + 1);
+    if (feld === "BEGIN") {
+      const art = wert.toUpperCase();
+      if (params.length || !art || pfad.length > 10 || (!pfad.length) !== (art === "VCALENDAR")) fehler();
+      if (art === "VEVENT") {
+        if (pfad.length !== 1) fehler();
+        if (termine.length >= 500) throw new Error("Bitte eine Datei mit höchstens 500 Terminen wählen.");
+        termin = new Map();
+      }
+      pfad.push(art);
+    } else if (feld === "END") {
+      if (params.length || pfad.pop() !== wert.toUpperCase()) fehler();
+      if (pfad.length === 1 && termin) {
+        const id = termin.get("UID")?.wert;
+        if (id) kennungen.set(id, (kennungen.get(id) || 0) + 1);
+        termine.push(termin);
+        termin = null;
+      }
+      beendet = !pfad.length;
+    } else if (!pfad.length) fehler();
+    else if (pfad.length === 1) {
+      if (feld === "METHOD" && wert.toUpperCase() !== "PUBLISH") methode = "Einladungen und Änderungen";
+      if (feld === "CALSCALE" && wert.toUpperCase() !== "GREGORIAN") skala = "Anderes Kalendersystem";
+    } else if (pfad.length === 2 && termin) {
+      if (termin.has(feld) && /^(DTSTART|DTEND|UID|SUMMARY|STATUS|LOCATION|DESCRIPTION)$/.test(feld)) {
+        termin.mehrfach = true;
+      }
+      termin.set(feld, { params, wert });
+    }
+  }
+  if (!beendet) fehler();
+  if (!termine.length) throw new Error("In dieser Datei sind keine Termine enthalten.");
+
+  function zeit(f) {
+    if (!f) throw new Error("Uhrzeit fehlt");
+    const { params, wert } = f;
+    if (params.some(p => p.startsWith("TZID=")) || /Z$/i.test(wert)) throw new Error("Zeitzone oder UTC");
+    const tag = params.includes("VALUE=DATE");
+    if (params.length > 1 || (params.length && !tag && params[0] !== "VALUE=DATE-TIME")) throw new Error("Unbekanntes Zeitformat");
+    const m = /^([1-9]\d{3})(\d\d)(\d\d)(?:T([01]\d|2[0-3])([0-5]\d)00)?$/i.exec(wert);
+    if (!m || tag !== !m[4]) throw new Error("Ungültiges Datum oder keine volle Minute");
+    const key = m[1] + "-" + m[2] + "-" + m[3];
+    const d = new Date(key + "T" + (tag ? "12:00" : m[4] + ":" + m[5]) + ":00");
+    if (iso(d) !== key || (!tag && (d.getHours() !== +m[4] || d.getMinutes() !== +m[5]))) throw new Error("Ungültiges Datum oder Uhrzeit");
+    return { key, d, tag, min: tag ? 0 : +m[4] * 60 + +m[5] };
+  }
+  const inDatei = new Set();
+  const normal = t => t.trim().normalize().toLowerCase();
+  const vorhanden = state.blocks.filter(b => !b.sug && imPlan(b));
+  return termine.map(t => {
+    const lesen = feld => (t.get(feld)?.wert || "").replace(/\\([\\,;nN])/g, (_, c) => /n/i.test(c) ? "\n" : c).trim();
+    const title = lesen("SUMMARY").replace(/\s+/g, " ");
+    const id = t.get("UID")?.wert;
+    const nein = grund => ({ title: (title || "Ohne Titel").slice(0, 180), grund });
+    if (methode || skala) return nein(methode || skala);
+    if (["RRULE", "EXRULE", "RDATE", "EXDATE", "RECURRENCE-ID"].some(k => t.has(k))) return nein("Serie oder Ausnahme");
+    if (lesen("STATUS").toUpperCase() === "CANCELLED") return nein("Abgesagt");
+    if (t.mehrfach || (id && kennungen.get(id) > 1)) return nein("Doppelte Kennung oder mehrdeutige Felder");
+    if (t.has("DURATION")) return nein("Dauer statt Endzeit");
+    if (!title) return nein("Titel fehlt");
+    if (["SUMMARY", "DESCRIPTION", "LOCATION"].some(k => t.get(k)?.params.some(p => !/^(LANGUAGE=.+|VALUE=TEXT)$/.test(p)))) return nein("Unbekanntes Textformat");
+    const ort = lesen("LOCATION").replace(/\s+/g, " "), notiz = lesen("DESCRIPTION");
+    if (title.length > 240 || ort.length > 120 || notiz.length > 2000) return nein("Titel, Ort oder Notiz zu lang");
+    let von, bis;
+    try {
+      von = zeit(t.get("DTSTART"));
+      if (t.has("DTEND")) bis = zeit(t.get("DTEND"));
+    } catch (e) { return nein(e.message); }
+    if (bis && (von.tag !== bis.tag || bis.d <= von.d)) return nein("Enddatum passt nicht zum Start");
+    const b = { title, date: von.key, day: (von.d.getDay() + 6) % 7, repeat: "none", frog: false,
+      grob: von.tag, start: von.min, end: 0 };
+    if (von.tag) {
+      Object.assign(b, { ganztag: true, teil: "mo", dauer: 0 });
+      // DTEND ist exklusiv. Der Plan speichert den letzten belegten Tag.
+      if (bis) {
+        const ende = iso(addDays(bis.d, -1));
+        if (ende > b.date) b.bis = ende;
+      }
+    } else {
+      if (!bis) return nein("Endzeit fehlt");
+      if (bis.key === b.date) b.end = bis.min;
+      else if (!bis.min && bis.key === iso(addDays(von.d, 1))) b.end = 1440;
+      else return nein("Über Nacht");
+    }
+    if (ort) b.ort = ort;
+    if (notiz) b.notiz = notiz;
+    const name = normal(title);
+    const schluessel = JSON.stringify([b.date, b.bis, b.start, b.end, name]);
+    if (inDatei.has(schluessel)) return nein("Doppelt in der Datei");
+    inDatei.add(schluessel);
+    if (vorhanden.some(x => id === x.id + "@wochenplaner" ||
+      ((b.ganztag ? x.ganztag && (istSerie(x) ? !b.bis : b.date === x.date && b.bis === x.bis)
+                  : !x.grob && x.start === b.start && x.end === b.end) &&
+       normal(x.title || areaById(x.areaId)?.name || "Eintrag") === name && onDay(x, b.date, b.day)))) return nein("Schon im Plan");
+    return { title, block: b };
+  });
+}
+
+
+function kalenderAuswahl(s) {
+  const feld = s.querySelector("#sKalenderDatei"), info = s.querySelector("#sKalenderFehler");
+  const knopf = s.querySelector("#sKalenderImport");
+  knopf.onclick = () => { feld.value = ""; info.hidden = true; feld.click(); };
+  feld.onchange = async () => {
+    const datei = feld.files[0];
+    if (!datei) return;
+    const plan = aktiverPlan, konto = Store.scope;
+    const aktuell = () => aktiverPlan === plan && Store.scope === konto;
+    const fehler = msg => { info.textContent = msg; info.hidden = false; };
+    if (datei.size > 1048576) return fehler("Bitte eine Kalenderdatei bis 1 MB wählen.");
+    let text, liste;
+    knopf.disabled = true;
+    try {
+      text = new TextDecoder("utf-8", { fatal: true }).decode(await datei.arrayBuffer());
+    } catch (e) { return fehler("Die Datei lässt sich nicht als UTF-8 lesen."); }
+    finally { knopf.disabled = false; feld.value = ""; }
+    if (!s.isConnected || !aktuell()) return;
+    try { liste = kalenderLesen(text); }
+    catch (e) { return fehler(e.message); }
+    const bereiche = state.areas.filter(a => planVon(a) === plan);
+    const stand = lastSavedJson;
+    modalPush((blatt, zurueck) => {
+      blatt.classList.add("ics-vorschau");
+      blatt.innerHTML = "<h2 class='sheet__title' tabindex='-1'>Termine prüfen</h2>" +
+        "<p class='ics-hinweis' id='icsBilanz'></p>" +
+        "<div class='sheet__row'><label class='label' for='icsBereich'></label><select class='field' id='icsBereich'></select></div>" +
+        "<div id='icsListe'></div><p class='field-error' role='status' hidden></p>" +
+        "<div class='sheet__foot'><button type='button' class='btn btn--leise' id='icsAbbruch'>Abbrechen</button>" +
+        "<span class='spacer'></span><button type='button' class='btn btn--primary' id='icsUebernehmen'></button></div>";
+      const ziel = blatt.querySelector("#icsBereich"), ok = blatt.querySelector("#icsUebernehmen");
+      const auswahl = new Set(), box = blatt.querySelector("#icsListe");
+      blatt.querySelector("label").textContent = "Bereich in „" + planInfo(plan).name + "“";
+      bereiche.forEach(a => ziel.add(new Option(a.name, a.id)));
+      const zaehlen = () => {
+        ok.disabled = !auswahl.size || !ziel.value;
+        ok.textContent = auswahl.size + " hinzufügen";
+      };
+      const datum = d => d.split("-").reverse().join(".");
+      liste.forEach(({ title, block, grund }) => {
+        const zeile = document.createElement(block ? "label" : "div");
+        zeile.className = "ics-eintrag";
+        const inhalt = document.createElement("span"), detail = document.createElement("small");
+        inhalt.textContent = title;
+        if (block) {
+          const check = document.createElement("input");
+          check.type = "checkbox"; check.checked = true; auswahl.add(block);
+          check.onchange = () => { if (check.checked) auswahl.add(block); else auswahl.delete(block); zaehlen(); };
+          zeile.appendChild(check);
+          detail.textContent = datum(block.date) + (block.bis ? " – " + datum(block.bis) : "") + " · " +
+            (block.ganztag ? "Ganztägig" : fmtTime(block.start) + "–" + fmtTime(block.end)) +
+            (block.ort ? " · " + block.ort : "") + (block.notiz ? "\n" + block.notiz : "");
+        } else detail.textContent = "Übersprungen · " + grund;
+        inhalt.appendChild(detail);
+        zeile.appendChild(inhalt);
+        box.appendChild(zeile);
+      });
+      blatt.querySelector("#icsBilanz").textContent = auswahl.size + " verfügbar · " + (liste.length - auswahl.size) +
+        " übersprungen. Nur Datum, Uhrzeit, Titel, Ort und Notiz werden übernommen. Bestehende Einträge bleiben erhalten.";
+      ziel.parentElement.hidden = !auswahl.size;
+      blatt.querySelector("#icsAbbruch").onclick = () => { zurueck(); knopf.focus(); };
+      zaehlen();
+      ok.onclick = () => {
+        if (!blatt.isConnected || !auswahl.size) return;
+        if (!aktuell() || stand !== lastSavedJson || !state.areas.some(a => a.id === ziel.value && planVon(a) === plan)) {
+          const hinweis = blatt.querySelector(".field-error");
+          hinweis.textContent = "Der Plan hat sich geändert. Bitte öffne die Datei erneut.";
+          hinweis.hidden = false; ok.disabled = true;
+          return;
+        }
+        auswahl.forEach(b => state.blocks.push({ ...b, id: uid(), areaId: ziel.value }));
+        save();
+        closeModal(); renderAll();
+        toastUndo(auswahl.size + (auswahl.size === 1 ? " Termin" : " Termine") + " hinzugefügt");
+      };
+      requestAnimationFrame(() => { if (blatt.isConnected) blatt.querySelector("h2").focus(); });
+    });
+  };
+}
+
+
 function kalenderIcs(nurPlanId) {
   const jetzt = new Date();
   const stempel = jetzt.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
@@ -17089,6 +17686,7 @@ const Sync = (() => {
         state = merged;
         lastSnap = snapshot(state);      // nicht alles als „gerade geändert" stempeln
         lastSavedJson = JSON.stringify(state);
+        $("#toasts [data-undo]")?.remove();
         Store.save(state);
         renderAll();
       }
@@ -17127,6 +17725,7 @@ const Sync = (() => {
     migrate(state);
     lastSnap = snapshot(state);
     lastSavedJson = JSON.stringify(state);
+    $("#toasts [data-undo]")?.remove();
     undoStapel.length = 0;
     prevSavedJson = null;
     setStatus("signedout");
@@ -17161,6 +17760,7 @@ const Sync = (() => {
     migrate(state);
     lastSnap = snapshot(state);
     lastSavedJson = JSON.stringify(state);
+    $("#toasts [data-undo]")?.remove();
     undoStapel.length = 0;
     prevSavedJson = null;
     Store.save(state);
@@ -17253,10 +17853,14 @@ function kurzkopfZeichnen() {
     const monat = MONTHS[datum.getMonth()];
     return monat.length <= 4 ? monat : monat.slice(0, 3) + ".";
   };
-  const eng = currentDayIso() !== iso(new Date()) && window.innerWidth <= 380;
+  const eng = currentDayIso() !== iso(new Date()) && window.innerWidth <= 410;
   const zeitraum = mo.getDate() + "." + (wechsel ? " " + kurz(mo) : "")
     + " – " + so.getDate() + ". " + (wechsel || eng ? kurz(so) : MONTHS[so.getMonth()]);
-  $("#zeitraumText").textContent = woche ? zeitraum : "";
+  // Neben „Heute“ passen bei einem Monatswechsel beide Namen nicht immer
+  // in eine Zeile. Für die Sprachausgabe bleibt die Angabe ausgeschrieben.
+  const zahlen = tag => tag.getDate() + "." + (tag.getMonth() + 1) + ".";
+  $("#zeitraumText").textContent = !woche ? "" : eng && wechsel
+    ? zahlen(mo) + " – " + zahlen(so) : zeitraum;
   $("#anzeige").setAttribute("aria-label", titel + (woche ? " · " + zeitraum : "")
     + (aktiverPlan ? " · " + planInfo(aktiverPlan).name : "") + " · Kalender und Pläne");
   $("#todayBtn").hidden = currentDayIso() === iso(new Date());
@@ -17274,13 +17878,13 @@ function kopfEinrichten() {
   listeMerken = false;
   const liste = $("#wochenListe");
   if (kompakt.matches) {
-    $("#kurzkopf").append($("#todayBtn"), kopfPfote, $("#settingsBtn"));
+    $("#kurzkopf").append($("#todayBtn"), $("#sucheAuf"), kopfPfote, $("#settingsBtn"));
     $(".zeitraum").append($("#tagModus"), $("#wuerfelBtn"));
     liste.removeAttribute("aria-haspopup");
     liste.setAttribute("aria-controls", "wochenTage");
     kurzkopfZeichnen();
   } else {
-    $("#langkopf").append($("#todayBtn"), $("#settingsBtn"));
+    $("#langkopf").append($("#todayBtn"), $("#sucheAuf"), $("#settingsBtn"));
     $(".planhead__actions").prepend($("#tagModus"), $("#wuerfelBtn"));
     liste.setAttribute("aria-haspopup", "dialog");
     liste.removeAttribute("aria-controls");
@@ -17293,7 +17897,7 @@ kopfPfote.onclick = () => { geheimTippN = 0; geheimSheet(); };
 $("#formZeigen").onclick = e => {
   const b = e.currentTarget;
   b.setAttribute("aria-expanded", String(b.getAttribute("aria-expanded") !== "true"));
-  if (b.getAttribute("aria-expanded") === "true") $("#formWahl").scrollIntoView({ block: "nearest" });
+  if (b.getAttribute("aria-expanded") === "true") $("#tagFreiWahl").scrollIntoView({ block: "nearest" });
 };
 
 /* Die sieben Tage nutzen dieselben Zusagen und dieselbe Zeitbilanz wie
@@ -17308,6 +17912,8 @@ function renderWochenListe() {
   const mon = mondayOf(anchor), w = wochenWaage(mon);
   $("#wochenBilanz").innerHTML = "<span><b>" + fmtDur(w.verplant) + " verplant</b><span>"
     + fmtDur(w.frei) + " frei</span></span>" + waageTeile(w).bar;
+  const offen = planBereiche().filter(a => a.plan.goal * 60 - areaMinutes(a.id, false) >= 15);
+  $("#wochenZiele").textContent = offen.length ? offen.length + (offen.length === 1 ? " Ziel offen" : " Ziele offen") : "Wochenziele";
   const box = $("#wochenZeilen");
   for (let i = 0; i < 7; i++) {
     const d = addDays(mon, i), key = iso(d);
@@ -17319,8 +17925,14 @@ function renderWochenListe() {
       : erster.grob ? ungefaehrText(erster, " · ") : fmtTime(erster.start) + " – " + fmtTime(erster.end);
     const detail = [zeit, echt.length > 1 ? "+" + (echt.length - 1) + (echt.length === 2 ? " weiterer" : " weitere") : "",
       sug.length ? sug.length + (sug.length === 1 ? " Vorschlag" : " Vorschläge") : ""].filter(Boolean).join(" · ");
-    const frei = Math.max(0, w.wach / 7 - echt.reduce((sum, e) => sum + dauerVon(e.block), 0));
-    const freiText = fmtDur(frei) + " frei";
+    // Ein konkretes Zeitfenster statt aller kleinen Lücken addiert.
+    // Nur bereits zugesagte Termine belegen hier Zeit, auch in anderen Plänen.
+    const vorbei = key < iso(new Date());
+    const gesperrt = istFrei(key) || feiertagFrei(key) || !!ganztagSperrtBlock(key);
+    const luecke = !vorbei && !gesperrt && freieZeitDanach(key, i);
+    const freiText = vorbei ? "Vorbei" : gesperrt ? "Gesperrt"
+      : luecke?.longest ? fmtDauerGenau(luecke.longest) + " frei" : "Belegt";
+    const zeitraum = luecke?.longest ? fmtTime(luecke.ab) + "–" + fmtTime(luecke.ab + luecke.longest) : "";
     const b = box.children[i] || box.appendChild(document.createElement("button"));
     b.type = "button";
     b.setAttribute("aria-pressed", String(i === selectedDayIdx));
@@ -17329,7 +17941,8 @@ function renderWochenListe() {
     b.innerHTML = "<span>" + DAY_SHORT[i] + "<b>" + d.getDate() + "</b></span>"
       + "<span>" + (titel ? "<b>" + escapeHtml(titel) + "</b>" : "<span class='wochenfrei'>" + freiText + "</span>")
       + (detail ? "<small>" + escapeHtml(detail) + "</small>" : "") + "</span>"
-      + "<small>" + (titel ? freiText : "") + "</small><span aria-hidden='true'>›</span>";
+      + "<small class='wochenZeit'>" + (!titel || istFrei(key) || vorbei ? "" : freiText)
+      + (zeitraum ? "<span>" + zeitraum + "</span>" : "") + "</small><span aria-hidden='true'>›</span>";
     b.onclick = () => {
       selectedDayIdx = i;
       listeSchliessen();
@@ -17341,6 +17954,7 @@ function renderWochenListe() {
 }
 function belegteZeiten() { freizeitGesicht = "belegt"; freizeitSheet(); }
 $("#wochenBilanz").onclick = belegteZeiten;
+$("#wochenZiele").onclick = () => ansichtWechseln("ziele");
 $("#wochenZusage").onclick = () => zusageSheet();
 function listeOeffnen() {
   if (listeOffen) return;
@@ -17362,6 +17976,139 @@ $("#todayBtn").onclick = () => {
 };
 /* Hell/Dunkel wird in den Einstellungen umgeschaltet — siehe Abschnitt
    „Darstellung". In der Kopfzeile war dafür am Telefon kein Platz. */
+
+/* Die Suche bleibt im gewählten Plan. Eine Serie erscheint einmal,
+   am nächsten gültigen Termin ab dem gewählten Tag oder am letzten davor. */
+function suchDatum(b, bezug) {
+  if (!istSerie(b)) return b.date;
+  const ab = b.since || (b.repeat === "monatlich" ? b.date : null);
+  const periode = b.repeat === "monatlich" ? 31 : b.repeat === "2wochen" ? 14 : 7;
+  const grenze = periode * (1 + (b.ausnahmen?.length || 0));
+  for (const richtung of [1, -1]) {
+    const start = richtung === 1 && ab && ab > bezug ? ab :
+      richtung === -1 && b.bis && b.bis < bezug ? b.bis : bezug;
+    const d = new Date(start + "T12:00:00");
+    for (let i = 0; i <= grenze; i++, d.setDate(d.getDate() + richtung)) {
+      const key = iso(d);
+      if ((ab && key < ab) || (b.bis && key > b.bis)) break;
+      if (onDay(b, key, (d.getDay() + 6) % 7)) return key;
+    }
+  }
+  return null;
+}
+function sucheSheet() {
+  const bezug = currentDayIso();
+  const norm = str => str.toLocaleLowerCase("de").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ß/g, "ss");
+  const datum = key => {
+    const d = new Date(key + "T12:00:00");
+    return DAY_SHORT[(d.getDay() + 6) % 7] + " " + d.getDate() + "." + (d.getMonth() + 1) + "."
+      + (d.getFullYear() === new Date().getFullYear() ? "" : d.getFullYear());
+  };
+  const sheet = modal((s, close) => {
+    s.classList.add("suche");
+    s.innerHTML = "<div class='suchkopf'><h2 class='sheet__title'>Suchen</h2>" +
+      "<button type='button' class='btn btn--ghost' id='sucheZu'>Schließen</button></div>" +
+      "<label class='suchfeld'><input id='suchfeld' type='search' class='field' autocomplete='off' " +
+      "enterkeyhint='search' placeholder='Titel, Ort oder Notiz' aria-label='Termine und Aufgaben durchsuchen'></label>" +
+      "<div id='suchArt' role='group' aria-label='Treffer filtern'>" +
+      ["Alle", "Termine", "Aufgaben"].map((t, i) => "<button type='button' data-art='" + i +
+        "' aria-pressed='" + (i === 0) + "'>" + t + "</button>").join("") + "</div>" +
+      "<div class='suchzahl' role='status'></div><div id='suchListe'></div>";
+    s.querySelector("#sucheZu").onclick = close;
+    const feld = s.querySelector("#suchfeld"), liste = s.querySelector("#suchListe");
+    const sorten = s.querySelectorAll("#suchArt button");
+    let art = "0", limit = 30;
+    function malen() {
+      const worte = norm(feld.value.trim()).split(/\s+/);
+      const passt = (...werte) => {
+        const text = norm(werte.filter(Boolean).join(" "));
+        return worte.every(w => text.includes(w));
+      };
+      const treffer = [];
+      if (art !== "2") for (const b of state.blocks) {
+        if (!imPlan(b) || (b.nacht && nachtPaar(b)?.zweit === b)) continue;
+        const a = areaById(b.areaId), ort = b.ortId ? ortName(b.ortId) : b.ort;
+        if (!passt(b.title, a.name, ort, b.notiz)) continue;
+        const key = suchDatum(b, bezug);
+        if (!key) continue;
+        const zeit = b.ganztag ? "Ganztägig" : b.grob ? ungefaehrText(b, " · ") : fmtTime(b.start);
+        treffer.push({ key, block: b, a, titel: b.title || a.name,
+          text: [datum(key), zeit, b.sug ? "Vorschlag" : istSerie(b) ? "Serie" : "",
+            ort === (b.title || a.name) ? "" : ort].filter(Boolean).join(" · ") });
+      }
+      if (art !== "1") for (const t of state.tasks) {
+        if (!bereichImPlan(t.areaId)) continue;
+        const a = areaById(t.areaId);
+        if (!passt(t.title, a.name, t.notiz, t.schritt)) continue;
+        // Eine bereits verknüpfte Aufgabe nur einmal zeigen. Der Filter
+        // „Aufgaben“ führt immer direkt zum Aufgabeneditor.
+        if (art === "0" && t.geplant && treffer.some(x => x.block?.id === t.geplant)) continue;
+        treffer.push({ key: t.frist || "", task: t, a, titel: t.title, text: "Aufgabe · " +
+          (t.done ? "Erledigt" : t.frist ? "bis " + datum(t.frist) : t.dauer ? fmtDur(t.dauer) : "Offen") });
+      }
+      const rang = x => x.task?.done ? 3 : !x.key ? 1 : x.key < bezug ? 2 : 0;
+      const uhr = x => x.task ? 1440 : x.block.ganztag ? -1
+        : x.block.grob ? abschnittVon(x.block.teil).von : x.block.start;
+      treffer.sort((a, b) => rang(a) - rang(b) || (rang(a) === 2 ? -1 : 1) * a.key.localeCompare(b.key)
+        || uhr(a) - uhr(b) || Number(!!a.block?.grob) - Number(!!b.block?.grob)
+        || a.titel.localeCompare(b.titel, "de"));
+      s.querySelector(".suchzahl").textContent = treffer.length + " Treffer · " + planInfo(aktiverPlan).name;
+      liste.replaceChildren();
+      if (!treffer.length) {
+        const p = document.createElement("p");
+        p.className = "empty";
+        p.textContent = feld.value.trim() ? "Nichts gefunden. Versuche ein kürzeres Suchwort oder wähle „Alle“." : "Hier ist noch nichts eingetragen.";
+        liste.append(p);
+      }
+      for (const t of treffer.slice(0, limit)) {
+        const zeile = document.createElement("button");
+        zeile.type = "button";
+        zeile.className = "suchzeile";
+        zeile.style.setProperty("--h", t.a.hue);
+        zeile.innerHTML = "<span><b>" + escapeHtml(t.titel) + "</b><small>" + escapeHtml(t.text) +
+          "</small></span><span aria-hidden='true'>›</span>";
+        zeile.onclick = () => {
+          close({ sofort: true });
+          if (t.task) {
+            const task = state.tasks.find(x => x.id === t.task.id && bereichImPlan(x.areaId));
+            if (task) taskSheet(task);
+          } else {
+            const b = state.blocks.find(x => x.id === t.block.id && imPlan(x));
+            if (!b) return;
+            anchor = new Date(t.key + "T12:00:00");
+            selectedDayIdx = (anchor.getDay() + 6) % 7;
+            renderAll();
+            editBlock(b.id, t.key);
+          }
+        };
+        liste.append(zeile);
+      }
+      if (limit < treffer.length) {
+        const mehr = document.createElement("button");
+        mehr.type = "button"; mehr.className = "btn btn--ghost"; mehr.textContent = "Mehr anzeigen";
+        mehr.onclick = () => {
+          const index = limit;
+          limit += 30; malen();
+          liste.children[index]?.focus();
+        };
+        liste.append(mehr);
+      }
+    }
+    const filtern = () => { limit = 30; malen(); liste.scrollTop = 0; };
+    feld.oninput = filtern;
+    feld.onkeydown = e => {
+      if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); liste.querySelector("button")?.focus(); }
+    };
+    sorten.forEach(b => b.onclick = () => {
+      art = b.dataset.art;
+      sorten.forEach(btn => btn.setAttribute("aria-pressed", String(b === btn)));
+      filtern();
+    });
+    malen();
+  }, { fokus: "#suchfeld" });
+  sheet.querySelector("#suchfeld").focus({ preventScroll: true });
+}
+$("#sucheAuf").onclick = sucheSheet;
 
 document.addEventListener("keydown", e => {
   if (openModal) return;
@@ -17389,6 +18136,7 @@ document.addEventListener("keydown", e => {
   else if (e.key.toLowerCase() === "m") { e.preventDefault(); monatSheet(); }
   else if (e.key.toLowerCase() === "w") { e.preventDefault(); freizeitSheet(); }
   else if (e.key.toLowerCase() === "z") { e.preventDefault(); zusageSheet(); }
+  else if (e.key.toLowerCase() === "s") { e.preventDefault(); sucheSheet(); }
 });
 
 /* Tastenkürzel gab es seit Langem (←/→, T, N) — nur wusste niemand davon.
@@ -17398,6 +18146,7 @@ const TASTENKUERZEL = [
   ["← →", "Vorheriger / nächster Tag, in der Wochenansicht die Woche"],
   ["T", "Zurück zu heute"],
   ["N", "Neuer Eintrag am gewählten Tag"],
+  ["S", "Termine und Aufgaben suchen"],
   ["W", "Wochenübersicht: freie und belegte Zeit"],
   ["M", "Monatsübersicht"],
   ["Z", "Passt das noch? Eine neue Zusage durchspielen"],
@@ -18183,6 +18932,8 @@ function maybeWelcome() {
   if (state.blocks.length || state.tasks.length || state.profile.name || erststartHeuteAbgelehnt()) return;
 
   let schritt = 0;
+  let folgewoche = false, selbstGewaehlt = false;
+  const heute = addDays(new Date(), 0), montag = mondayOf(heute), danach = addDays(montag, 7);
   const ein = {
     name: "",
     auf: "07:00", bett: "22:30",
@@ -18192,38 +18943,36 @@ function maybeWelcome() {
   };
 
   modal((s, close) => {
+    s.classList.add("erststart", "eingabe");
     const body = document.createElement("div");
     const foot = document.createElement("div");
     foot.className = "sheet__foot";
     s.append(body, foot);
 
     const TITEL = ["Deine Woche, dein Rhythmus", "Wann schläfst du?",
-                   "Was ist fest?", "Was willst du dir nehmen?"];
+                   "Was steht schon fest?", "Deine Wochenziele"];
 
     const malen = () => {
       body.innerHTML =
         (schritt > 0 ? "<div class='steps'>" + [1, 2, 3].map(i =>
           "<span class='steps__dot" + (i === schritt ? " is-on" : "") + "'></span>").join("") +
           "<span class='steps__lab'>Schritt " + schritt + " von 3</span></div>" : "") +
-        "<h2 class='sheet__title'>" + TITEL[schritt] + "</h2>";
+        (schritt === 0 ? "<div class='erststart__wald' aria-hidden='true'>" + kaffeeKatze(true) + "</div>" : "") +
+        "<h2 class='sheet__title' id='erststartTitel' tabindex='-1'>" + TITEL[schritt] + "</h2>";
       const box = document.createElement("div");
       body.appendChild(box);
       [wHallo, wSchlaf, wFest, wZiele][schritt](box);
       malenFoot();
+      s.scrollTop = 0;
+      if (s.isConnected) body.querySelector("h2").focus({ preventScroll: true });
     };
 
     /* --- 0: was das hier ist ------------------------------------------ */
     function wHallo(box) {
+      waldZeichnen(body.querySelector(".erststart__wald"), tageslicht());
       box.innerHTML =
-        "<p class='ritual__lead'>Nichts ist vorgegeben — du trägst ein, was zu dir passt. " +
-        "Drei kurze Fragen, dann steht eine erste Woche, die du nur noch anpassen musst.</p>" +
-        "<ul style='margin:0 0 20px;padding-left:20px;color:var(--text-muted);font-size:var(--t-body);line-height:1.75'>" +
-        "<li><b style='color:var(--text)'>Feste Termine</b> trägst du mit Uhrzeit ein.</li>" +
-        "<li><b style='color:var(--text)'>Alles andere</b> als Wochenziel in Stunden — z.B. 10 h Lernen. " +
-        "Wann genau, schlägt der Planer vor.</li>" +
-        "<li><b style='color:var(--text)'>Pausen zählen mit.</b> Serienabend und Nichtstun dürfen " +
-        "genauso im Plan stehen wie Arbeit.</li>" +
-        "</ul>" +
+        "<p class='ritual__lead'>Drei kurze Fragen zu deinem Schlaf, deinen festen Terminen und dem, " +
+        "was du gern öfter machen würdest. Ich suche dir passende Zeiten. Auch für Pausen.</p>" +
         "<div class='sheet__row' style='margin:0'><label class='label' for='wName'>Wie heißt du?</label>" +
         "<input class='field' id='wName' placeholder='Optional' autocomplete='off'></div>";
       const f = box.querySelector("#wName");
@@ -18235,8 +18984,7 @@ function maybeWelcome() {
     /* --- 1: Schlaf ---------------------------------------------------- */
     function wSchlaf(box) {
       box.innerHTML =
-        "<p class='ritual__lead'>Der Schlaf ist der einzige Block, der jeden Tag gleich bleibt. " +
-        "Er wird nicht verplant — und eine halbe Stunde davor und danach auch nicht.</p>" +
+        "<p class='ritual__lead'>Vor und nach dem Schlafen lasse ich dir jeweils eine halbe Stunde frei.</p>" +
         "<div class='sheet__cols'>" +
           "<div><label class='label' for='wAuf'>Aufstehen</label>" +
           "<input class='field' id='wAuf' type='time' step='900'></div>" +
@@ -18251,8 +18999,7 @@ function maybeWelcome() {
         ein.auf = auf.value || "07:00"; ein.bett = bett.value || "22:30";
         const a = parseTime(ein.auf), b = parseTime(ein.bett);
         const schlaf = ((a - b) + 1440) % 1440;
-        hint.innerHTML = "Dein Tag läuft von <b>" + ein.auf + "</b> bis <b>" + ein.bett +
-          "</b> — das sind " + fmtDur(1440 - schlaf) + " wach und " + fmtDur(schlaf) + " Schlaf.";
+        hint.textContent = fmtDur(schlaf) + " Schlaf · " + fmtDur(1440 - schlaf) + " wach";
       };
       auf.oninput = zeig; bett.oninput = zeig; zeig();
     }
@@ -18260,12 +19007,11 @@ function maybeWelcome() {
     /* --- 2: der feste Block ------------------------------------------- */
     function wFest(box) {
       box.innerHTML =
-        "<p class='ritual__lead'>Das eine, was fast jede Woche gleich ist — Arbeit, Uni, Schule. " +
-        "Weiteres trägst du später mit zwei Fingertipps nach.</p>" +
-        "<label class='switch'><input type='checkbox' id='wFestAn'> Ich habe so etwas</label>" +
+        "<p class='ritual__lead'>Starte mit einem festen Termin. Weitere kannst du später ergänzen.</p>" +
+        "<label class='switch'><input type='checkbox' id='wFestAn'> Wöchentlichen Termin eintragen</label>" +
         "<div id='wFestBody' style='margin-top:14px'>" +
           "<div class='sheet__row' style='margin:0 0 14px'>" +
-            "<label class='label' for='wFestName'>Wie heißt es?</label>" +
+            "<label class='label' for='wFestName'>Termin</label>" +
             "<input class='field' id='wFestName' autocomplete='off'></div>" +
           "<div class='sheet__cols' style='margin-bottom:14px'>" +
             "<div><label class='label' for='wFestVon'>Von</label>" +
@@ -18296,6 +19042,7 @@ function maybeWelcome() {
           c.onclick = () => {
             if (ein.festTage.has(i)) ein.festTage.delete(i); else ein.festTage.add(i);
             malTage();
+            tage.children[i].focus({ preventScroll: true });
           };
           tage.appendChild(c);
         }
@@ -18311,8 +19058,34 @@ function maybeWelcome() {
     /* --- 3: Wochenziele ----------------------------------------------- */
     function wZiele(box) {
       box.innerHTML =
-        "<p class='ritual__lead'>Stunden pro Woche, ohne feste Uhrzeit — den Platz sucht der " +
-        "Planer. Null heißt: diese Woche nicht.</p>";
+        "<fieldset class='startwoche'><legend>Wann möchtest du starten?</legend>" +
+          "<label><input id='wJetzt' name='startwoche' type='radio'><span><b></b><small></small></span></label>" +
+          "<label><input id='wDanach' name='startwoche' type='radio'><span><b>Nächste Woche</b><small></small></span></label>" +
+        "</fieldset><p class='erststart__hinweis' role='status'></p>";
+      const jetzt = box.querySelector("#wJetzt"), weiter = box.querySelector("#wDanach");
+      const hinweis = box.querySelector(".erststart__hinweis");
+      const datum = d => d.getDate() + "." + (d.getMonth() + 1) + ".";
+      const zeitraum = (von, bis) => iso(von) === iso(bis) ? "Heute, " + datum(von) : datum(von) + " – " + datum(bis);
+      jetzt.parentElement.querySelector("small").textContent = zeitraum(heute, addDays(montag, 6));
+      weiter.parentElement.querySelector("small").textContent = zeitraum(danach, addDays(danach, 6));
+      function zeigeWoche() {
+        const eng = !passtNoch();
+        if (!selbstGewaehlt) folgewoche = eng;
+        jetzt.checked = !folgewoche;
+        weiter.checked = folgewoche;
+        jetzt.parentElement.querySelector("b").textContent = eng ? "Nur den Rest planen" : "Diese Woche";
+        const knapp = heute.getDay() === 0 ? "Heute wird es knapp." : "Bis Sonntag wird es knapp.";
+        hinweis.textContent = eng
+          ? (folgewoche ? knapp + " Ab Montag hast du eine volle Woche für deine Ziele."
+            : "Ich prüfe, was diese Woche noch passt. Deine Wochenziele bleiben erhalten.")
+          : "Wie viele Stunden möchtest du dir pro Woche nehmen? Ich suche passende Zeiten.";
+      }
+      jetzt.onchange = weiter.onchange = () => {
+        selbstGewaehlt = true;
+        folgewoche = weiter.checked;
+        zeigeWoche();
+      };
+
       const liste = document.createElement("div");
       liste.className = "zieleliste";
       box.appendChild(liste);
@@ -18321,6 +19094,8 @@ function maybeWelcome() {
       box.appendChild(summe);
 
       const zeichnen = () => {
+        zeigeWoche();
+        const aktiv = liste.contains(document.activeElement) ? document.activeElement.getAttribute("aria-label") : null;
         liste.innerHTML = "";
         planBereiche().forEach(a => {
           const wert = ein.ziele[a.id] || 0;
@@ -18346,11 +19121,12 @@ function maybeWelcome() {
           stepper.append(minus, v, plus);
           row.append(name, stepper);
           liste.appendChild(row);
+          if (aktiv) [minus, plus].find(b => b.getAttribute("aria-label") === aktiv)?.focus({ preventScroll: true });
         });
         const ges = Object.values(ein.ziele).reduce((n, x) => n + (x || 0), 0);
         const fest = ein.festAn
           ? ein.festTage.size * Math.max(0, parseTime(ein.festBis) - parseTime(ein.festVon)) / 60 : 0;
-        summe.innerHTML = "<b>" + fmtDur(ges * 60) + "</b> Wochenziele" +
+        summe.innerHTML = "<b>" + fmtDur(ges * 60) + "</b> Ziele pro Woche" +
           (fest ? " · dazu " + fmtDur(Math.round(fest * 60)) + " " + escapeHtml(ein.festName || "Fest") : "");
       };
       zeichnen();
@@ -18394,33 +19170,53 @@ function maybeWelcome() {
     }
 
     /* --- Aus den Antworten eine Woche bauen ---------------------------- */
-    function anlegen() {
-      state.profile.name = ein.name.trim();
-
+    function entwurf(mon) {
       const auf = parseTime(ein.auf), bett = parseTime(ein.bett);
-      state.settings.sleep = { on: true, from: bett, to: auf, wind: 30 };
-      // Das Raster soll den wachen Tag zeigen, mit einer Stunde Luft.
-      state.settings.dayStart = clamp(Math.floor(auf / 60) - 1, 0, 22);
-      // Bis eine halbe Stunde nach dem Zubettgehen — mehr wäre leere Fläche.
-      state.settings.dayEnd = clamp(Math.ceil((bett + 30) / 60), state.settings.dayStart + 1, 24);
-
-      const mon = mondayOf(anchor);
+      const dayStart = clamp(Math.floor(auf / 60) - 1, 0, 22);
+      const settings = { ...state.settings, dayStart,
+        dayEnd: clamp(Math.ceil((bett + 30) / 60), dayStart + 1, 24),
+        sleep: { on: true, from: bett, to: auf, wind: 30 }
+      };
+      const blocks = [...state.blocks];
       if (ein.festAn && ein.festTage.size) {
         let von = parseTime(ein.festVon), bis = parseTime(ein.festBis);
         if (bis <= von) bis = von + 60;
         const area = areaById(ein.festArea) || state.areas[0];
         [...ein.festTage].sort((x, y) => x - y).forEach(d => {
-          state.blocks.push({
+          // Eine neue Serie beginnt frühestens heute, auch beim Start am Wochenende.
+          const tag = addDays(mon, d);
+          const date = iso(tag < heute ? addDays(tag, 7) : tag);
+          blocks.push({
             id: uid(), title: ein.festName.trim() || area.name, areaId: area.id,
-            day: d, date: iso(addDays(mon, d)), repeat: "weekly",
-            since: iso(addDays(mon, d)), ortId: null,
+            day: d, date, repeat: "weekly", since: date, ortId: null,
             grob: false, start: von, end: bis, frog: false
           });
         });
       }
 
-      state.areas.forEach(a => { a.plan.goal = ein.ziele[a.id] || 0; });
+      const areas = state.areas.map(a => ({ ...a, plan: { ...a.plan, goal: ein.ziele[a.id] || 0 } }));
+      return { ...state, settings, blocks, areas };
+    }
 
+    // Dieselbe Kapazitätsprüfung wie beim Anlegen auf einem flüchtigen Entwurf.
+    // Synchron und ohne Speichern, auch bei Abbruch bleiben die Daten unberührt.
+    function passtNoch() {
+      const vorher = state, position = anchor;
+      try {
+        state = entwurf(montag);
+        anchor = montag;
+        return wochenKapazitaet().ok;
+      } finally {
+        state = vorher;
+        anchor = position;
+      }
+    }
+
+    function anlegen() {
+      anchor = folgewoche ? danach : heute;
+      selectedDayIdx = folgewoche ? 0 : (heute.getDay() + 6) % 7;
+      state = entwurf(mondayOf(anchor));
+      state.profile.name = ein.name.trim();
       save();
       renderAll();
 
@@ -18475,7 +19271,7 @@ window.addEventListener("wp-speicher-voll", () => {
   $("#banner").innerHTML =
     "<div class='banner' role='alert'><span><b>Der Browser-Speicher ist voll.</b> Änderungen werden gerade nicht gespeichert. " +
     "Sichere deinen Plan über Einstellungen → Sicherung, bevor du weiterarbeitest.</span></div>";
-  toast("Speicher voll — bitte sichern", { label: "Sichern", run: exportData });
+  toast("Speicher voll — bitte sichern", { sichern: true, label: "Sichern", run: exportData });
 });
 
 $("#syncBadge").onclick = () => {

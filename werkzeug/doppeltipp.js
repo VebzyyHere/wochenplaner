@@ -61,6 +61,7 @@ async function bisWocheAnlegen(p, prefix) {
     await p.click('.sheet__foot .btn--primary');
     await p.waitForTimeout(200);
   }
+  if (prefix !== 'c') await p.check('#wJetzt'); // Samstag im Gate testen, Montag bleibt unverändert.
   const knopf = p.locator('.sheet__foot .btn--primary');
   const txt = await knopf.textContent();
   ok(txt === 'Woche anlegen', prefix + ') Assistent steht am letzten Schritt (Knopf: ' + JSON.stringify(txt) + ')');
@@ -170,20 +171,15 @@ const blatt = p => p.evaluate(() => {
     await p.goto(F);
     await p.waitForTimeout(500);
 
-    // Assistent per Tastatur durchklicken: modal() fokussiert nur EINMAL,
-    // beim allerersten Rendern, automatisch -- jeder malen()-Neuaufbau bei
-    // Schrittwechsel setzt keinen neuen Fokus (nur Schritt 0 hat mit
-    // "#wName" ein eigenes Enter-Handling, Schritt 1/2 nicht). Blindes
-    // Enter ohne Fokus lief darum ins Leere. Deshalb hier vor jedem Enter
-    // explizit auf den Primaerknopf fokussieren -- entspricht derselben
-    // Autofokus-plus-Enter-Mechanik wie am Gate unten, ohne sich auf eine
-    // Tab-Reihenfolge durch die Eingabefelder zu verlassen.
+    // In jedem Schritt den Primärknopf fokussieren und mit Enter bestätigen.
     for (let i = 0; i < 3; i++) {
       await p.waitForTimeout(80);
       await p.locator('.sheet__foot .btn--primary').focus();
       await p.keyboard.press('Enter');
     }
     await p.waitForTimeout(80);
+    await p.locator('#wDanach').focus();
+    await p.keyboard.press('ArrowLeft'); // Restwoche für die Gate-Prüfung wählen.
     const knopf = p.locator('.sheet__foot .btn--primary');
     ok(await knopf.textContent() === 'Woche anlegen', 'd) Assistent steht am letzten Schritt vor "Woche anlegen"');
 

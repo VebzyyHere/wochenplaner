@@ -90,6 +90,10 @@ Ohne die Variable nimmt Playwright seinen eigenen.
 | Skript | prüft |
 |---|---|
 | `node check.js` | JavaScript-Syntax beider Script-Blöcke. Zwei Sekunden, fängt Tippfehler ab, bevor der Browser startet |
+| `node nachlese.js` | Suche und Plantrennung, Tagesabschluss, beide Nachthälften, Serienausnahme mit Schritten, Abgleich und ICS, Rückgängig, freie Zeit als Entwurf und alle Tage beim Jahreswechsel. Auch mit `WP_ENGINE=webkit`. |
+| `node eingabezeiten.js` | Konfliktdauer, freie Alternativen, bewusstes Speichern und bestätigte Aufgabenfristen. Auch mit `WP_ENGINE=webkit`. |
+| `node startwoche.js` | Erststart am Montag und Sonntag, Wahl der Zielwoche, Beginn der Arbeitstermine, Wochenziele und Kapazitätsprüfung. |
+| `node kalenderlesen.js` | Lokale ICS-Datei, Vorschau, übersprungene Formate, Duplikate, zwischenzeitliche Änderungen, Abbruch, Übernahme und Rückgängig. |
 | `node audit.js` | **Der wichtigste.** Geht auf einem iPhone SE (320 × 568) durch alle vier Ansichten und siebzehn Dialoge. Meldet: Trefferflächen unter 44 px, waagerechtes Scrollen, abgeschnittenen Text, Dialogfüße außerhalb des Bildes. Legt zu jedem Schritt ein Bild `au-*.png` ab |
 | `node dev.js` | Gerätematrix (iPhone SE/13/14 Pro Max, iPad, iPad Pro): zu kleine Ziele, Rasterhöhe |
 | `node kontrast.js` | Design-Tokens im `<style>`-Block: fehlende Fallbacks (`var(--x, ...)`), Hex-Werte außerhalb `:root`, WCAG-Kontrast der Text-auf-Hintergrund-Paare in Hell und Dunkel. Exit-Code 1 bei Fehlern |

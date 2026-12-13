@@ -5,6 +5,19 @@ jeweils auf den damaligen Stand. Die aktuellen Projekthinweise stehen in [CLAUDE
 
 ---
 
+### v1.69 · Freie Zeiten, Suche und einzelne Serientermine
+
+Der Cache heißt `wp-v1.69`. Die vorhandenen Pläne, Sicherungen und persönlichen Inhalte verwenden weiterhin dasselbe Datenformat.
+
+- Die Lupe und die Taste S öffnen die Suche im gewählten Plan. Titel, Ort und Notiz sind durchsuchbar. Ein Treffer führt zum Termin oder zur Aufgabe. Bei Serien berücksichtigt die Suche Ausnahmen.
+- Die Wochenliste zeigt den längsten freien Zeitraum pro Tag mit Anfang und Ende. Oben führen zwei Tasten zu den Wochenzielen und zu „Passt das noch?“. Dort öffnet jede vorgeschlagene Zeit einen eigenen Entwurf.
+- „Von vorhin“ hält frühere offene Termine erreichbar, auch nach dem Ausblenden des Tagesabschlusses. Laufende und spätere Termine lassen sich im Tagesabschluss aufklappen. „Tag anpassen“ bündelt am Handy die Tagesform und das Freihalten.
+- Beim Verschieben und Löschen einer Serie steht „Nur diesen Termin“ zuerst. Der Wochenwechsel ist auch beim Verschieben möglich. Einzelausnahmen übernehmen die Schritte des gewählten Tages. „Zu Aufgaben“ erhält die anderen Wiederholungen und berücksichtigt bei Nachtterminen beide Tage. Dasselbe gilt für „Streichen“ bei wenig Energie.
+- Bei einer Überschneidung zeigt die Eingabe die betroffenen Minuten und nach Möglichkeit eine freie Alternative mit gleicher Dauer. Speichern bleibt eine eigene Entscheidung. Bei Aufgaben lassen sich „heute“, „morgen“ und „übermorgen“ als Frist bestätigen.
+- Beim ersten Einrichten ist vor dem Anlegen die Zielwoche sichtbar. Bei knapper Restwoche wird die kommende Woche vorausgewählt. Die Wochenziele bleiben erhalten.
+- Meldungen stehen einzeln. „Rückgängig“ gilt für den an die Meldung gebundenen Speicherstand. Auf kleinen Displays bleibt beim Monatswechsel Platz für „Heute“.
+- Unter „Einstellungen → Daten und Sicherung → Kalenderdatei öffnen“ lassen sich einzelne Termine aus einer lokalen ICS-Datei auswählen und hinzufügen. Unterstützt sind lokale Uhrzeiten mit Ende am selben Tag oder um Mitternacht und ganztägige Termine über einen oder mehrere Tage. Die Vorschau erklärt übersprungene Einträge, etwa Duplikate, Serien, UTC- und Zeitzonenangaben oder Nachtschichten. Die Grenzen liegen bei 1 MiB und 500 Einträgen. Der Import ist einmalig.
+
 ### v1.68 · Wochenansichten und Ideenwürfel
 
 Der Cache heißt `wp-v1.68`. Speicherformat, Synchronisation und persönliche Inhalte bleiben unverändert.
