@@ -45,7 +45,7 @@ const ok = (bed, txt) => { console.log((bed ? '   OK    ' : '   FEHLER ') + txt)
   // erledigter Eintrag ----
   const gliederung1 = await p.evaluate(() => ({
     labels: [...document.querySelectorAll('#taskList .agenda__label')].map(e => e.textContent.trim()),
-    frog: document.querySelector('.agenda__frog') ? document.querySelector('.agenda__frog').textContent : null,
+    frog: document.querySelector('#agendaFrog .agenda__frogtext')?.textContent,
     ohnePlatz: (() => {
       const kopf = [...document.querySelectorAll('#taskList .agenda__label')].find(e => e.textContent === 'Ohne Platz');
       const titel = [];
@@ -64,12 +64,17 @@ const ok = (bed, txt) => { console.log((bed ? '   OK    ' : '   FEHLER ') + txt)
   // vergleichen statt den genauen Pfeil mitzuführen.
   ok(JSON.stringify(gliederung1.labels.map(l => l.replace(/[⌄⌃]$/, ''))) === JSON.stringify(['Heute zählt','Ohne Platz','Erledigt (1)']),
      'Reihenfolge ohne Eingeplant: ' + gliederung1.labels.join(' / '));
+  const schwerpunkt = p.locator('#taskList .task').filter({ hasText: "Zeugnis abholen" });
+  ok(await schwerpunkt.count() === 1 && await schwerpunkt.locator(".task__go").isVisible()
+     && await schwerpunkt.locator(".task__check").isVisible()
+     && await p.locator("#taskList .agenda__label:first-child + .task .task__title").textContent() === "Zeugnis abholen",
+     'Schwerpunkt einmal, direkt unter „Heute zählt“, mit Planen und Abhaken');
   ok(gliederung1.frog === 'Zeugnis abholen', 'Tagesschwerpunkt oben: ' + gliederung1.frog);
-  ok(JSON.stringify(gliederung1.ohnePlatz) === JSON.stringify(['Einkaufen','Hausarbeit','Zeugnis abholen']),
+  ok(JSON.stringify(gliederung1.ohnePlatz) === JSON.stringify(['Einkaufen','Hausarbeit']),
      'Sortierung Ohne Platz (Dauer vor ohne Dauer, dann alphabetisch): ' + gliederung1.ohnePlatz.join(', '));
   ok(gliederung1.erledigtAufgeklappt === 'false' && gliederung1.erledigtSichtbar === 0 && !gliederung1.wegKnopf,
      'Erledigt startet zusammengeklappt, ohne "Erledigte weg"');
-  ok(gliederung1.foot === '0 von 3 Aufgaben haben einen Platz diese Woche.', 'Fusszeile "X von Y": ' + gliederung1.foot);
+  ok(gliederung1.foot === '0 von 3 diese Woche eingeplant.', 'Fusszeile "X von Y": ' + gliederung1.foot);
 
   // ---- Erledigt aufklappen und wieder zuklappen ----
   await p.click('.tasks__toggle'); await p.waitForTimeout(250);
@@ -119,8 +124,8 @@ const ok = (bed, txt) => { console.log((bed ? '   OK    ' : '   FEHLER ') + txt)
      'Eingeplant erscheint nur, wenn etwas drin steht: ' + gliederung2.labels.join(' / '));
   ok(gliederung2.geplant, 't2.geplant ist gesetzt');
   ok(gliederung2.eingeplant.length === 1 && gliederung2.eingeplant[0] === 'Einkaufen', 'Eingeplant enthält Einkaufen');
-  ok(JSON.stringify(gliederung2.ohnePlatz) === JSON.stringify(['Hausarbeit','Zeugnis abholen']), 'Ohne Platz ohne Einkaufen: ' + gliederung2.ohnePlatz.join(', '));
-  ok(gliederung2.foot === '1 von 3 Aufgaben haben einen Platz diese Woche.', 'Fusszeile aktualisiert: ' + gliederung2.foot);
+  ok(JSON.stringify(gliederung2.ohnePlatz) === JSON.stringify(['Hausarbeit']), 'Ohne Platz ohne Einkaufen: ' + gliederung2.ohnePlatz.join(', '));
+  ok(gliederung2.foot === '1 von 3 diese Woche eingeplant.', 'Fusszeile aktualisiert: ' + gliederung2.foot);
 
   // ---- Ohne Stern: die ruhige Einladung statt des Frog-Kopfs ----
   const einladung = await p.evaluate(() => {

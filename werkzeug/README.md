@@ -1,12 +1,7 @@
 # Werkzeug
 
-Prüfskripte für den Wochenplaner. Sie starten einen echten Browser, laden
-`../index.html` und messen nach — deshalb steht in den Projektnotizen „gemessen",
-nicht „geschätzt".
-
-Vier von fünf Layoutfehlern in v1.12 hat `audit.js` gefunden, nicht das Auge.
-Wer an der Oberfläche etwas ändert, lässt danach `check.js`, `audit.js` und
-`dev.js` laufen — das dauert eine Minute.
+Die Skripte laden `../index.html` im Browser mit lokalen Testdaten. Für die vollständige
+Prüfkette und die Besonderheiten beim PWA-Test siehe [Prüfanleitung](../.claude/skills/verify/SKILL.md).
 
 ## Einrichten
 
@@ -95,11 +90,21 @@ Ohne die Variable nimmt Playwright seinen eigenen.
 | Skript | prüft |
 |---|---|
 | `node check.js` | JavaScript-Syntax beider Script-Blöcke. Zwei Sekunden, fängt Tippfehler ab, bevor der Browser startet |
+| `node seriengrenzen.js` | Anfang und Ende in der Tagesliste, letzter Serientermin, Checklisten, Suche und Export mit Ausnahmen, Nachtschicht mit Aufgabe, Rückgängig beim Zusammenführen sowie Verschieben und Daueränderung im Raster |
+| `node nachlese.js` | Suche und Plantrennung, Tagesabschluss, beide Nachthälften, Serienausnahme mit Schritten, Abgleich und ICS, Rückgängig, freie Zeit als Entwurf und alle Tage beim Jahreswechsel. Auch mit `WP_ENGINE=webkit`. |
+| `node eingabezeiten.js` | Konfliktdauer, freie Alternativen, bewusstes Speichern und bestätigte Aufgabenfristen. Auch mit `WP_ENGINE=webkit`. |
+| `node startwoche.js` | Erststart am Montag und Sonntag, Wahl der Zielwoche, Beginn der Arbeitstermine, Wochenziele und Kapazitätsprüfung. |
+| `node kalenderlesen.js` | Lokale ICS-Datei, Vorschau, übersprungene Formate, Duplikate, zwischenzeitliche Änderungen, Abbruch, Übernahme und Rückgängig. |
 | `node audit.js` | **Der wichtigste.** Geht auf einem iPhone SE (320 × 568) durch alle vier Ansichten und siebzehn Dialoge. Meldet: Trefferflächen unter 44 px, waagerechtes Scrollen, abgeschnittenen Text, Dialogfüße außerhalb des Bildes. Legt zu jedem Schritt ein Bild `au-*.png` ab |
 | `node dev.js` | Gerätematrix (iPhone SE/13/14 Pro Max, iPad, iPad Pro): zu kleine Ziele, Rasterhöhe |
 | `node kontrast.js` | Design-Tokens im `<style>`-Block: fehlende Fallbacks (`var(--x, ...)`), Hex-Werte außerhalb `:root`, WCAG-Kontrast der Text-auf-Hintergrund-Paare in Hell und Dunkel. Exit-Code 1 bei Fehlern |
 | `node kontrastlauf.js` | Kontraste an der **laufenden** App (v1.42): Handy 390 × 844 und Desktop 1440 × 900, je hell und dunkel; Ansichten Heute/Woche/Ziele/Aufgaben (auch „Erledigt" aufgeklappt), Blätter Eintrag, Ziele bearbeiten, Passt das noch?, Monat, Woche, Einstellungen (Menü und jede Seite), Toast und Vorschlagsleiste. Jeder sichtbare Text gegen den wirklich dahinterliegenden Grund (Vorfahren samt flächiger `::before`/`::after` und Deckkraft gemischt, Farben per Canvas nach sRGB): ≥ 4.5:1, große Schrift ≥ 3:1. Bedienelemente ≥ 3:1: Rand/Ring ungefüllter Knöpfe und Felder, Haken-Mulden und abgehakte Haken, Schalter, Symbole in Knöpfen, Steine (massiv, Ring, gestrichelt), tippbare Mulden im Ziele-Blatt, Heute-Ring. Ausnahmen einzeln benannt im Skriptkopf (deaktiviert, vergangene Monatstage/-wochen, blasser Vorschlag-Stein). Druckt das Minimum je Thema. Exit-Code 1 bei jedem Fall unter Soll |
 | `node hover.js` | Der Primärknopf unter echtem Zeiger: die Kaskade muss im `:hover`-Zustand wirklich die Primär-Regel liefern, nicht die gleich spezifische generische `.btn:hover`-Fläche — WCAG-Kontrast von Schrift auf Hintergrund an einer Sonde `.btn.btn--primary`, Hell und Dunkel. Exit-Code 1 bei Fehlern |
+| `node ansichten.js` | Prüft die direkten Wechsel zwischen Tag, drei Tagen und Liste, die Rückkehr über die Reiter, alle neun Tasten oben und unten, alternative Ideenzeiten, unveränderte Daten im Entwurf und lange Namen bei 150 % Schrift. Läuft auch mit `WP_ENGINE=webkit`. |
+| `node abend.js` | Prüft den kompakten Kalenderkopf, die Tagesform, die Wochenliste und die Rückkehr aus dem Querformat. Kontrolliert die Akzentfarbe in Hell, Dunkel und „Mit Tageszeit“ an den Wechselzeiten sowie den Tagesabschluss am Sonntag und den Blick auf Montag. Mit `WP_ENGINE=webkit` auch in einem installierten Playwright-WebKit ausführbar. |
+| `node eingabe.js` | Prüft bei 320 Pixeln Breite die Datumszeile und den Bereich, den Wechsel zwischen Termin- und Aufgabenentwurf sowie das Speichern der wichtigsten Aufgabe. |
+| `node waldlicht.js` | Prüft am Beispiel-Mittwoch die Begrüßung, Aufgabenentwürfe, Zeitkonflikte, alle sieben Trefferflächen im Wochenband, Nachtkarte und Musikwechsel. Die Spotify-Antwort ist simuliert. Mit `WP_ENGINE=webkit` ist alternativ ein installierter Playwright-WebKit nutzbar. |
+| `node kurzrave.js` | Prüft offline in stummgeschaltetem Chromium die 16 Takte bei 200 BPM im Audiopuffer, den Vergleich mit der Hörprobe, Abbruch, Neustart, Ende beim Schließen, WAV-Wiedergabe und die Datei bei abgelehnter Wiedergabe. |
 | `node ausrichtung.js` | Vertikale und horizontale Ausrichtung von KW-Pille, Kopfzeile, einzeiligen Knöpfen/Chips/SVGs und Dialogreihen über Desktop (Hell/Dunkel), Tablet, Handy hoch/quer sowie alle Dialoge. Exit-Code 1 bei Abweichungen |
 
 Falsch-positive Meldungen in `audit.js`: Häkchen und Farbfelder sind bewusst

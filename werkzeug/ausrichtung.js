@@ -120,7 +120,11 @@ const pruefeSeite = () => {
       if (versteckt(svg)) return;
       const sq = R(svg);
       if (sq.width < 2 || sq.height < 2) return;
-      const dy = +(((sq.top + sq.bottom) / 2) - midY).toFixed(1);
+      // Der Pfeil des zweizeiligen Wochenkopfs gehört zur Kalenderwoche.
+      // Für ihn ist deren Textzeile die vertikale Bezugsmitte.
+      const kw = el.matches('body[data-mview=plan] #anzeige') && el.querySelector('span:first-child');
+      const bezug = kw ? (R(kw).top + R(kw).bottom) / 2 : midY;
+      const dy = +(((sq.top + sq.bottom) / 2) - bezug).toFixed(1);
       if (Math.abs(dy) > 2.2) {
         fehler.push({ typ: 'ctrl-svg-v', dy, boxH: +q.height.toFixed(1), svgH: +sq.height.toFixed(1), el: label(el) });
       }

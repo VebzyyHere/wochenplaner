@@ -37,7 +37,7 @@
       Verteil-Einstieg neben Ziele und Heute-Leerzustand (d). Frischer
       Zustand, echte Klicks durch alle vier Schritte mit den
       Assistenten-Standardwerten (Arbeit Mo-Fr 09-17, Wochenziele
-      START_ZIELE = 16h), Samstagabend: "Woche anlegen" oeffnet "Das wird
+      START_ZIELE = 16h), Samstagabend mit expliziter Restwoche: "Woche anlegen" oeffnet "Das wird
       eng" statt still zu verteilen; die eingegebenen Daten (Ziele,
       Arbeit-Bloecke) stehen trotzdem schon, nur noch keine sug-Bloecke;
       "Naechste Woche planen" blaettert weiter und verteilt dort.
@@ -377,15 +377,16 @@ const ok = (bed, txt) => { console.log((bed ? '   OK    ' : '   FEHLER ') + txt)
   }
 
   // Alle vier Schritte mit "Weiter"/"Los geht's"/"Woche anlegen" durchklicken,
-  // ohne ein einziges Feld anzufassen (Muster ob.js) — .btn--primary ist an
+  // mit den Standardzielen (Muster ob.js) — .btn--primary ist an
   // jedem Schritt der einzige Treffer im Fuss.
-  async function assistentDurchklicken() {
+  async function assistentDurchklicken(rest = false) {
     await p.evaluate(() => maybeWelcome());
     await p.waitForTimeout(250);
     for (let i = 0; i < 3; i++) {
       await p.click('.sheet__foot .btn--primary');
       await p.waitForTimeout(200);
     }
+    if (rest) await p.check('#wJetzt'); // Restwoche bewusst wählen, damit das Gate greift.
     await p.click('.sheet__foot .btn--primary');   // schritt 3: "Woche anlegen"
     await p.waitForTimeout(400);
   }
@@ -394,7 +395,7 @@ const ok = (bed, txt) => { console.log((bed ? '   OK    ' : '   FEHLER ') + txt)
   //     Erststart-Weg statt basisSetup(). ---------------------------------
   await p.clock.setFixedTime(new Date('2026-08-08T20:00:00+02:00'));
   const g0 = await frischerZustand();
-  await assistentDurchklicken();
+  await assistentDurchklicken(true);
 
   const g1 = await p.evaluate(() => {
     const t = document.querySelector('.sheet .sheet__title');

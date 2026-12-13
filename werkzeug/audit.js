@@ -1,3 +1,4 @@
+const { kalender } = require('./bedienung.cjs');
 /* Feste Uhr (Montagmorgen, 2026-08-03T08:00:00+02:00): seit Stufe D kann der
    Erststart-Assistent ("Woche anlegen") ein Kapazitaets-Gate oeffnen — ein
    ungenagelter Lauf waere kalendertagabhaengig gruen oder rot. */
@@ -121,6 +122,7 @@ const mess = () => {
   }
   await p.evaluate(() => closeModal());
 
+  await kalender(p);
   await p.click('#syncBadge'); await p.waitForTimeout(400);
   await zeig('Anmelden', 'd-login'); await p.evaluate(() => closeModal());
 

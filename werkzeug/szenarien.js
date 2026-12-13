@@ -1,3 +1,4 @@
+const { kalender, tagesform } = require('./bedienung.cjs');
 /* ============================================================
    Multi-Persona-Pruefskript (iPhone 13 & iPhone SE, Hell & Dunkel):
    1) Alltagswoche: Header-Datum (KW 48 „23.–29.11.") ungekuerzt, ruhige
@@ -66,6 +67,7 @@ async function boot(br, devName) {
     await p.waitForTimeout(200);
 
     // Header-Datum KW 48 (23.–29.11.) darf nicht abgeschnitten werden (wenn akt. Woche)
+    await kalender(p);
     const hdr = await p.evaluate(() => {
       anchor = new Date('2026-11-23T12:00:00');
       renderHeader();
@@ -76,8 +78,9 @@ async function boot(br, devName) {
       anchor = new Date(); renderHeader();
       return { txt, sw, cw };
     });
+    await kalender(p, false);
     ok(hdr.txt.includes('23.–29.11.'), 'P1a) KW 48 zeigt kompaktes Datum „23.–29.11." (' + hdr.txt + ')');
-    ok(hdr.sw <= hdr.cw + 1, 'P1b) Header-Datum wird nicht abgeschnitten (' + hdr.sw + ' <= ' + hdr.cw + ')');
+    ok(hdr.cw > 0 && hdr.sw <= hdr.cw + 1, 'P1b) Header-Datum wird nicht abgeschnitten (' + hdr.sw + ' <= ' + hdr.cw + ')');
 
     // Ruhige „Heute"-Ansicht ohne Zweig/Welle, Toast oben, „+" buendig
     await p.evaluate(() => {
@@ -88,7 +91,7 @@ async function boot(br, devName) {
     const heuteCheck = await p.evaluate(() => {
       const ft = document.querySelector('.agenda__frogtext');
       const frogAfter = getComputedStyle(document.querySelector('.agenda__frog'), '::after').content;
-      const ds = document.getElementById('daySwitch').getBoundingClientRect();
+      const ds = document.getElementById('kopf').getBoundingClientRect();
       const tst = document.querySelector('.toasts .toast').getBoundingClientRect();
       const tab = document.getElementById('tabbar').getBoundingClientRect();
       const plus = document.getElementById('tabAdd').getBoundingClientRect();
@@ -321,6 +324,7 @@ async function boot(br, devName) {
     await p.waitForTimeout(150);
 
     await p.evaluate(() => setView('heute'));
+    await tagesform(p);
     await p.click('.energy__opt[data-lvl="low"]');
     await p.click('.switch.freischalter');
     await p.waitForTimeout(150);
@@ -480,6 +484,7 @@ async function boot(br, devName) {
 
     // Bereich-Loesch-Bug-Probe im zweiten Plan
     const hauptBefore = await p.evaluate(() => state.areas.filter(a => !a.kalender).map(a => a.id).join());
+    await kalender(p);
     await p.click('#planBtn');
     await p.waitForSelector('.planzeile__wahl >> nth=1');
     await p.click('.planzeile__wahl >> nth=1');
@@ -592,7 +597,7 @@ async function boot(br, devName) {
     const raveAn = await p.evaluate(() => {
       const btn = document.getElementById('geheimRave');
       return document.querySelector('.sheet.geheim').classList.contains('is-rave')
-        && btn && btn.textContent.includes('Stoppen')
+        && btn && btn.textContent.includes('200 BPM · Stoppen')
         && geheimRaveTimer !== null;
     });
     await p.evaluate(() => { const t = document.querySelector('#toasts'); if (t) t.innerHTML = ''; });
@@ -625,7 +630,7 @@ async function boot(br, devName) {
       && !/autoplay/i.test(playerOffen.src) && !/autoplay/i.test(playerOffen.allow)
       && playerOffen.href.includes('https://open.spotify.com/playlist/77s5XxTYzzIx4piW1nVIbb')
       && playerOffen.raveGestoppt && playerZu && stateUnberuehrt,
-      'P7c) Geheimpunkt (graue Katze + Name + 150 BPM Rave-Beat + On-Demand Spotify) via 3x-Tipp, speichert nichts in state'
+      'P7c) Geheimpunkt (graue Katze + Name + 200 BPM Rave-Beat + On-Demand Spotify) via 3x-Tipp, speichert nichts in state'
     );
 
     // #bFokus im Eintrags-Blatt + Offline-Klang im Fokus-Blatt
@@ -692,6 +697,7 @@ async function boot(br, devName) {
     ok(undoRes.n2 === undoRes.n0 + 2 && nach1 === undoRes.n0 + 1 && nach2 === undoRes.n0, 'P7g) Mehrstufiges Strg+Z macht 2 Aenderungen der Reihe nach rueckgaengig');
 
     // Schwere-Tage-Begleitsatz bei Tagesform „Wenig"
+    await tagesform(p);
     await p.click('.energy__opt[data-lvl="low"]');
     const lowRes = await p.evaluate(() => {
       const hint = document.getElementById('energyHint');

@@ -1,3 +1,4 @@
+const { kalender } = require('./bedienung.cjs');
 /* ============================================================
    Pruefskript Blattzu — der Ghost-Click-Doppeltipp aufs Kalender-Icon
    bzw. das KW-Label, waehrend das Monats-/Wochen-Blatt offen ist.
@@ -70,6 +71,7 @@ async function fixtureAufbauen(p) {
 }
 
 async function mitte(p, sel) {
+  await kalender(p);
   const box = await p.locator(sel).boundingBox();
   return [box.x + box.width / 2, box.y + box.height / 2];
 }

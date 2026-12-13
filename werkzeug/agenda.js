@@ -1,3 +1,4 @@
+const { kalender } = require('./bedienung.cjs');
 /* ============================================================
    Prüfskript Agenda (Stufe 4) — iPhone SE (320x568)
 
@@ -55,7 +56,9 @@ const ok = (bed, txt) => { console.log((bed ? '   OK   ' : '   FEHLER ') + txt);
   /* ---- f) Kein days-Wachstum beim Vorblättern ------------------------- */
   console.log('\n## f) days-Wachstum beim Vorblättern');
   const vorAnzahl = await p.evaluate(() => Object.keys(state.days).length);
+  await kalender(p);
   for (let i = 0; i < 3; i++) { await p.click('#nextWeek'); await p.waitForTimeout(150); }
+  await kalender(p, false);
   const nachAnzahl = await p.evaluate(() => Object.keys(state.days).length);
   console.log(`   state.days vorher: ${vorAnzahl}, nachher (3x Woche vor): ${nachAnzahl}`);
   ok(vorAnzahl === nachAnzahl, 'Anzahl state.days unverändert beim Vorblättern');
@@ -234,12 +237,10 @@ const ok = (bed, txt) => { console.log((bed ? '   OK   ' : '   FEHLER ') + txt);
   const maskCheck = await p.evaluate((titel) => {
     state.tasks = [{ id: uid(), title: titel, areaId: 'a1', done: false, frog: true }];
     save(); renderAgenda();
-    const el = document.querySelector('#agendaFrog');
-    // Seit v1.33 trägt der Schwerpunkt ein eigenes <span> (die Welle darunter)
-    // — gezählt werden deshalb alle Elemente AUSSER diesem einen Rahmen:
-    // aus dem Titel selbst darf keines entstehen.
-    const eigene = el ? el.querySelectorAll('.agenda__frogtext').length : 0;
-    return el ? { text: el.textContent, html: el.innerHTML, kinder: el.querySelectorAll('*').length - eigene } : null;
+    // Das Etikett und der Pfeil neben dem Titel gehören zur Taste.
+    // Aus dem Titel selbst darf weiterhin kein Element entstehen.
+    const el = document.querySelector('#agendaFrog .agenda__frogtext');
+    return el ? { text: el.textContent, html: el.innerHTML, kinder: el.querySelectorAll('*').length } : null;
   }, boese);
   console.log('   ' + JSON.stringify(maskCheck));
   ok(!!maskCheck && maskCheck.text === boese, 'Titel erscheint unverändert als Text');

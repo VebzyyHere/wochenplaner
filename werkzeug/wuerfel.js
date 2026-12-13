@@ -115,7 +115,7 @@ const ok = (bed, txt) => { console.log((bed ? '   OK    ' : '   FEHLER ') + txt)
   await p.waitForTimeout(100);
   const c2 = await p.evaluate(() => document.querySelector('.idee__titel').textContent);
   ok(c2 !== c1.idee, 'c) „Nochmal wuerfeln" zeigt eine andere Idee („' + c2 + '")');
-  await p.click('.sheet__foot .btn:has-text("Schließen")');
+  await p.click('#ideeZu');
   await p.waitForTimeout(200);
   ok(await p.evaluate(v => JSON.stringify(state) === v && !document.querySelector('.idee'), vorher), 'c) nach Schliessen ist nichts gespeichert');
 

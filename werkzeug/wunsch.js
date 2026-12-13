@@ -19,7 +19,11 @@ const vorherPath = path.join(TMP, 'vorher.html');
 const nachherPath = path.join(TMP, 'nachher.html');
 
 // Frische Kopien ziehen statt alte Stände wiederzuverwenden.
-const vorherInhalt = execFileSync('git', ['show', 'HEAD~1:index.html'], { cwd: path.resolve(__dirname, '..') });
+// Die eingebetteten Schriften und Illustrationen überschreiten inzwischen
+// das 1-MiB-Limit von execFileSync. Genug Platz für den Vergleich lassen.
+const vorherInhalt = execFileSync('git', ['show', 'HEAD~1:index.html'], {
+  cwd: path.resolve(__dirname, '..'), maxBuffer: 8 * 1024 * 1024
+});
 fs.writeFileSync(vorherPath, vorherInhalt);
 fs.copyFileSync(path.resolve(__dirname, '..', 'index.html'), nachherPath);
 

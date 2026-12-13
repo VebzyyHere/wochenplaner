@@ -1,3 +1,4 @@
+const { kalender } = require('./bedienung.cjs');
 /* ============================================================
    Pruefskript Mehrere Plaene (v1.56)
 
@@ -163,6 +164,7 @@ const ok = (bed, txt) => { console.log((bed ? '   OK    ' : '   FEHLER ') + txt)
   console.log('=== g) Telefon 360 px ===');
   const t = await seite({ viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
   await basis(t);
+  await kalender(t);
   ok(await t.evaluate(() => getComputedStyle(document.querySelector('#planBtn')).display === 'none'), 'g) mit nur einem Plan steht am Telefon kein Plan-Knopf im Kopf');
   await t.evaluate(() => { planAnlegen(PLAN_VORLAGEN[1], 'Reise', '✈️', null); save(); anchor = addDays(new Date(), 7); renderAll(); });
   const g = await t.evaluate(() => {

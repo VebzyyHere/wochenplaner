@@ -1,3 +1,4 @@
+const { kalender } = require('./bedienung.cjs');
 /* ============================================================
    Prüfskript Serie — zweiwöchentliche Termine (dauerhaft, Exit 1).
 
@@ -15,15 +16,10 @@
      g)    Regressionsschutz — jeder Punkt läuft zusätzlich für "weekly",
            unverändert gegenüber vor der istSerie()-Vereinheitlichung.
 
-   Zu f): moveSheet() bricht eine Serie beim Verschieben bisher IMMER
-   vollständig auf (repeat: "none", since gelöscht) — das ist dokumentiertes,
-   von dieser Änderung unangetastetes Verhalten (Kommentar in moveSheet()),
-   nicht neu für "2wochen". Es gibt also keinen Weg, bei dem der Rhythmus
-   automatisch weiterläuft. Was stimmt: aktiviert man ihn danach im Editor
-   erneut, verankert sich "since" korrekt am NEUEN (verschobenen) Datum,
-   nicht am alten — der Rhythmus läuft dann ab dort weiter. Genau das prüft
-   dieser Abschnitt, plus die Gegenprobe, dass das Verschieben selbst auch
-   bei "weekly" unverändert alles aufbricht.
+   Zu f): Nur der ausdrücklich gewählte Gefahrknopf „Serie auflösen“
+   macht aus der Serie einen Einzeltermin (repeat: "none", since gelöscht).
+   Nach erneutem Aktivieren verankert sich "since" am verschobenen Datum.
+   Die Alternative „Nur diesen Termin“ wird in Abschnitt i geprüft.
 
    Stil wie haken.js/dialog.js: eine Chromium-Seite (iPhone SE), deutsche
    Ausgabe, Exit 1 bei Fehlern. timezoneId fest auf Europe/Berlin, sonst
@@ -146,6 +142,7 @@ const ok = (bed, txt) => { console.log((bed ? '   OK    ' : '   FEHLER ') + txt)
 
     // Bei 2wochen liegt dazwischen eine "aus"-Woche — der Termin darf dort
     // in der Agenda gar nicht erst auftauchen.
+    await kalender(p);
     await p.click('#nextWeek'); await p.waitForTimeout(200);
     if (rhythmus === '2wochen') {
       const vorhanden = await p.evaluate(() => !!document.querySelector(".agenda__check[data-id='blk-serie-haken']"));
@@ -270,7 +267,7 @@ const ok = (bed, txt) => { console.log((bed ? '   OK    ' : '   FEHLER ') + txt)
   });
   await p.click("#mvDays button:has-text('" + zielF.kurz + "')");
   await p.waitForTimeout(300);
-  await p.click(".sheet__foot button:has-text('Trotzdem verschieben')");
+  await p.locator(".sheet__foot.serienwahl .btn--danger").filter({ hasText: /^Serie auflösen$/ }).click();
   await p.waitForTimeout(300);
 
   const nachVerschieben = await p.evaluate(() => {
@@ -330,7 +327,7 @@ const ok = (bed, txt) => { console.log((bed ? '   OK    ' : '   FEHLER ') + txt)
   });
   await p.click("#mvDays button:has-text('" + zielFw + "')");
   await p.waitForTimeout(300);
-  await p.click(".sheet__foot button:has-text('Trotzdem verschieben')");
+  await p.locator(".sheet__foot.serienwahl .btn--danger").filter({ hasText: /^Serie auflösen$/ }).click();
   await p.waitForTimeout(300);
   const nachVerschiebenW = await p.evaluate(() => {
     const b = state.blocks.find(x => x.id === 'blk-fw');

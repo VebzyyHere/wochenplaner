@@ -1,3 +1,4 @@
+const { kalender } = require('./bedienung.cjs');
 /* ============================================================
    Pruefskript Tagesband (v1.41: frei ziehbares Band statt Tag-für-Tag-Wisch)
 
@@ -85,7 +86,7 @@ function zustand(p) {
     const band = () => p.evaluate(() => {
       const b = document.querySelector('#daySwitch .dayswitch__band');
       return { links: Math.round(b.scrollLeft), breite: b.clientWidth, tage: b.children.length,
-        heuteKnopf: !document.querySelector('#daySwitch .dayswitch__heute').hidden };
+        heuteKnopf: !document.querySelector('#todayBtn').hidden };
     });
     const ziehen = async dx => {
       const r = await p.evaluate(() => { const rr = document.getElementById('daySwitch').getBoundingClientRect(); return { x: rr.left + rr.width / 2, y: rr.top + rr.height / 2 }; });
@@ -125,7 +126,7 @@ function zustand(p) {
     // Chromium verwirft den ersten Tipp nach einem per CDP erzeugten Schwung
     // (Tap-Unterdrückung nach Fling) — deshalb erst ein Tipp ins Leere.
     await p.waitForTimeout(600);
-    const leer = await p.evaluate(() => { const r = document.querySelector('.planhead h1, .planhead').getBoundingClientRect(); return { x: r.left + 10, y: r.top + r.height / 2 }; });
+    const leer = await p.evaluate(() => { const r = document.querySelector('#kurzkopf').getBoundingClientRect(); return { x: r.left + 4, y: r.top + r.height / 2 }; });
     await p.touchscreen.tap(leer.x, leer.y);   // erster Tipp nach dem Schwung: ins Leere
     await p.waitForTimeout(300);
     await p.touchscreen.tap(tipp.x, tipp.y);
@@ -135,7 +136,7 @@ function zustand(p) {
     ok(Math.abs(b2.links - b1.links) < 3, '(c) das Band springt beim Tipp nicht weg');
     ok(z2.label !== start.label, '(c) die Kopfzeile nennt die neue Woche');
 
-    await p.click('#daySwitch .dayswitch__heute');
+    await p.click('#todayBtn');
     await p.waitForTimeout(700);
     const z3 = await zustand(p), b3 = await band();
     ok(z3.woche === start.woche && z3.idx === start.idx, '(b) Heute-Knopf holt Woche und Tag von heute zurück');
@@ -181,6 +182,7 @@ function zustand(p) {
   {
     const { ctx, p, errs } = await neueSeite(b);
     const vor = await zustand(p);
+    await kalender(p);
     await p.locator('#nextWeek').click();
     await p.waitForTimeout(150);
     const nachNext = await zustand(p);
@@ -235,12 +237,13 @@ function zustand(p) {
     console.log('(g) Geometrie 393px:', JSON.stringify(geo));
     ok(geo.chips.every(w => w >= 44), '(g) Tageschips bei 393px mindestens 44px breit: ' + geo.chips);
     ok(parseFloat(geo.gap) > 2, '(g) Chip-Luecken bei 393px > 2px: ' + geo.gap);
+    await kalender(p);
     const reihenfolge = await p.evaluate(() => {
       const top = sel => document.querySelector(sel).getBoundingClientRect().top;
-      return [top('.topbar'), top('.dayswitch'), top('.planhead'), top('.gridwrap'), top('.tabbar')];
+      return [top('.zeitraum'), top('.topbar'), top('.dayswitch'), top('.gridwrap'), top('.tabbar')];
     });
     ok(reihenfolge.every((y, i) => i === 0 || y > reihenfolge[i - 1]),
-      '(g) Sichtbare Reihenfolge entspricht Tastaturfolge: Kopf, Tage, Plankopf, Raster, Tabbar');
+      '(g) Sichtbare Reihenfolge entspricht Tastaturfolge: Ansicht, Kalender, Tage, Raster, Tabbar');
     if (geo.sug != null) ok(geo.sug >= 40, '(g) Vorschlags-Checkknopf (Agenda) bei 393px sichtbar >=40px: ' + geo.sug);
     if (geo.blockSug != null) ok(geo.blockSug >= 40, '(g) Vorschlags-Checkknopf (Raster) bei 393px sichtbar >=40px: ' + geo.blockSug);
 
@@ -281,7 +284,7 @@ function zustand(p) {
     const { ctx, p, errs } = await neueSeite(b, { reducedMotion: true });
     await p.evaluate(() => { const b = document.querySelector('#daySwitch .dayswitch__band'); b.scrollLeft = b.scrollWidth; });
     await p.waitForTimeout(200);
-    await p.click('#daySwitch .dayswitch__heute');
+    await p.click('#todayBtn');
     await p.waitForTimeout(150);
     ok(await p.evaluate(() => { const b = document.querySelector('#daySwitch .dayswitch__band'), t = b.querySelector('.is-today');
       return t.offsetLeft >= b.scrollLeft && t.offsetLeft + t.offsetWidth <= b.scrollLeft + b.clientWidth + 1; }), '(i) reduced-motion: Heute-Knopf bringt heute sofort ins Bild');

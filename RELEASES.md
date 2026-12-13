@@ -1,11 +1,64 @@
 # Release-Log (aus CLAUDE.md ausgelagert am 2026-10-04)
 
-Wörtlich übernommen aus `CLAUDE.md` (dort Zeilen 14–213, Stand v1.41). Neuere Einträge stehen
-oben und gehen älteren vor — z. B. ist `.kopf` am Telefon seit v1.35 `position: fixed`, nicht mehr
-absolut (v1.32). Zeilen-, Größen- und Skriptzahlen gelten für den damaligen Stand. Die bleibenden
-Regeln daraus stehen in `CLAUDE.md` unter „Kopplungen & Fallen", „Verträge" und „Produktentscheidungen".
+Die älteren Einträge stammen aus `CLAUDE.md`. Versionsnummern und Messwerte beziehen sich
+jeweils auf den damaligen Stand. Die aktuellen Projekthinweise stehen in [CLAUDE.md](CLAUDE.md).
 
 ---
+
+### v1.70 · Serienenden, Nachtschichten und Tagesansicht
+
+Der Cache heißt `wp-v1.70`. Pläne und Sicherungen behalten ihr bisheriges Datenformat.
+
+- Wer im Wochenraster eine Wiederholung verschiebt oder ihre Dauer ändert, wählt zwischen „Nur diesen Termin“ und „Ganze Serie“. Beim Umwandeln in einen Einzeltermin benennt „Serie auflösen“ die Folgen.
+- Das Enddatum bleibt beim Bearbeiten des letzten Serientermins erhalten. Auch Häkchen einer früheren Checkliste bleiben beim Umbenennen bestehen. Suche und Kalenderexport finden die nächste Wiederholung selbst nach mehreren ausgelassenen Wochen oder Monaten.
+- Bei Nachtschichten gelten Ausnahmen und der Erledigt-Status für beide Hälften. Auch verknüpfte Aufgaben berücksichtigen das. Verschobene Einzeltermine behalten ihren Erledigt-Status. „Rückgängig“ stellt die Häkchen auch beim Zusammenführen wieder her.
+- Die Tagesliste zeigt bei festen Zeiten Beginn und Ende. Doppelte Ortsangaben entfallen. Kurze Bestätigungen lassen auf dem Handy Platz für die persönliche Begrüßung.
+
+### v1.69 · Freie Zeiten, Suche und einzelne Serientermine
+
+Der Cache heißt `wp-v1.69`. Die vorhandenen Pläne, Sicherungen und persönlichen Inhalte verwenden weiterhin dasselbe Datenformat.
+
+- Die Lupe und die Taste S öffnen die Suche im gewählten Plan. Titel, Ort und Notiz sind durchsuchbar. Ein Treffer führt zum Termin oder zur Aufgabe. Bei Serien berücksichtigt die Suche Ausnahmen.
+- Die Wochenliste zeigt den längsten freien Zeitraum pro Tag mit Anfang und Ende. Oben führen zwei Tasten zu den Wochenzielen und zu „Passt das noch?“. Dort öffnet jede vorgeschlagene Zeit einen eigenen Entwurf.
+- „Von vorhin“ hält frühere offene Termine erreichbar, auch nach dem Ausblenden des Tagesabschlusses. Laufende und spätere Termine lassen sich im Tagesabschluss aufklappen. „Tag anpassen“ bündelt am Handy die Tagesform und das Freihalten.
+- Beim Verschieben und Löschen einer Serie steht „Nur diesen Termin“ zuerst. Der Wochenwechsel ist auch beim Verschieben möglich. Einzelausnahmen übernehmen die Schritte des gewählten Tages. „Zu Aufgaben“ erhält die anderen Wiederholungen und berücksichtigt bei Nachtterminen beide Tage. Dasselbe gilt für „Streichen“ bei wenig Energie.
+- Bei einer Überschneidung zeigt die Eingabe die betroffenen Minuten und nach Möglichkeit eine freie Alternative mit gleicher Dauer. Speichern bleibt eine eigene Entscheidung. Bei Aufgaben lassen sich „heute“, „morgen“ und „übermorgen“ als Frist bestätigen.
+- Beim ersten Einrichten ist vor dem Anlegen die Zielwoche sichtbar. Bei knapper Restwoche wird die kommende Woche vorausgewählt. Die Wochenziele bleiben erhalten.
+- Meldungen stehen einzeln. „Rückgängig“ gilt für den an die Meldung gebundenen Speicherstand. Auf kleinen Displays bleibt beim Monatswechsel Platz für „Heute“.
+- Unter „Einstellungen → Daten und Sicherung → Kalenderdatei öffnen“ lassen sich einzelne Termine aus einer lokalen ICS-Datei auswählen und hinzufügen. Unterstützt sind lokale Uhrzeiten mit Ende am selben Tag oder um Mitternacht und ganztägige Termine über einen oder mehrere Tage. Die Vorschau erklärt übersprungene Einträge, etwa Duplikate, Serien, UTC- und Zeitzonenangaben oder Nachtschichten. Die Grenzen liegen bei 1 MiB und 500 Einträgen. Der Import ist einmalig.
+
+### v1.68 · Wochenansichten und Ideenwürfel
+
+Der Cache heißt `wp-v1.68`. Speicherformat, Synchronisation und persönliche Inhalte bleiben unverändert.
+
+- Auf dem Handy im Hochformat stehen „Tag“, „3 Tage“ und „Liste“ nebeneinander. Beim Wechsel der Reiter bleibt die zuletzt gewählte Ansicht erhalten. Ein Tipp auf einen Listentag öffnet das Raster für die Auswahl.
+- „Idee“ ist direkt daneben erreichbar. „Andere Zeit“ behält die Idee und zeigt das nächste passende freie Fenster. „Neu würfeln“ wechselt die Idee. „Einplanen“ öffnet den Entwurf zur Bestätigung.
+- Die untere Navigation hat eine Lichtkante und einen eigenen Platz oberhalb des Home-Indikators. Die Markierung folgt dem aktiven Reiter, auf Wunsch ohne Bewegung.
+- Der Schwerpunkt steht einmal mit allen Aktionen in der Aufgabenliste. Termine außerhalb der ausgewählten Woche bleiben unter „Andere Wochen“. Lange Zielnamen brechen um. Auf schmalen Bildschirmen wandern die Aktionen unter den Aufgabentitel.
+- Kalenderkopf, Wochenbilanz und leere Tage zeigen weniger doppelte Angaben. Die Hinweise zur Projektarbeit und zum Prüfen wurden gekürzt.
+
+### v1.67 · Kalenderkopf, Feierabend und Espresso
+
+Der Cache heißt `wp-v1.67`. Speicherformat und Synchronisation bleiben unverändert.
+
+- Auf dem Telefon im Hochformat zeigt der Kopf das Datum oder die Kalenderwoche, die Pfote und die Einstellungen. Ein Tipp auf den Titel öffnet Wochenwechsel, Monat, Pläne und den Abgleich. Bei einem Abgleichproblem erscheint ein Punkt neben dem Titel.
+- „Woche“ beginnt auf dem Telefon mit drei Tagen. Wer über die Kalenderwoche „Tag“ auswählt, behält die Auswahl bis zum Neuladen. „Liste“ zeigt sieben Tage. Die Bilanz führt zum bisherigen Wochenblatt. Vorschläge beanspruchen erst nach Annahme Zeit in der Bilanz.
+- Der Akzent bleibt grün. Im Feierabend-Modus von 18 Uhr bis 21:30 Uhr ist er orange. Die eigene Tagesendzeit entscheidet weiter, wann der Tagesabschluss erscheint.
+- Der Schwerpunkt steht bei „Heute zählt“. Die Tagesform lässt sich aufklappen. Ein Tipp auf einen Eintrag im Tagesabschluss zeigt „Schieben“ und „Zu Aufgaben“. Der Kreis hakt ihn direkt ab. „Morgen ansehen“ wechselt das Datum ohne Einträge zu verschieben.
+- Im neuen Eintrag zeigen die Wochentage auch das Datum. Der Wechsel zwischen Termin und Aufgabe erhält beide Entwürfe im geöffneten Formular.
+- Die Kaffeekatze spielt „Espresso“ lokal mit 200 BPM über 16 Takte (19,2 Sekunden). Web Audio und die WAV-Ausgabe verwenden dieselbe Stereospur. Die persönlichen Begrüßungen und Sprüche bleiben im Wortlaut erhalten.
+
+### v1.66 · Waldlicht
+
+PWA-Cache `wp-v1.66`, gleiches Speicherformat wie v1.65, 79 Prüfskripte.
+
+- Die Waldszene folgt den vier persönlichen Begrüßungen. „Mit Tageszeit“ schaltet von 21:30 Uhr bis 5 Uhr auf die dunkle Darstellung. Die Voreinstellung folgt weiter dem Gerät.
+- Der laufende Termin zeigt Fortschritt, Restzeit und den Einstieg in den Fokus. „Passt das noch?“ ist direkt aus der Tagesansicht erreichbar. Vergangene, noch offene Einträge werden beim Tagesabschluss berücksichtigt.
+- „Heute“ steht in der Kopfzeile und verdeckt keinen Tag im Wochenband. „Liste“ öffnet auf dem Handy die belegten Zeiten.
+- Über das Plus lässt sich auch eine Aufgabe anlegen. Beim Abbrechen bleibt der Terminentwurf erhalten. Der Editor meldet die erste Überschneidung an den ausgewählten Tagen, einschließlich der zweiten Hälfte eines Nachttermins. Er prüft die konkreten Daten, keine vollständigen zukünftigen Serien. Speichern bleibt möglich.
+- Die Pfote führt zur Kaffeekatze. Dreimaliges Tippen auf die Begrüßung funktioniert weiterhin. Nachts hat die Katze einen eigenen Platz.
+- Der Spotify-Player lädt erst auf Wunsch. Direktlink und „Erneut laden“ bleiben auch bei Verbindungsproblemen erreichbar. Beim Wechsel stoppt die andere Tonquelle im Planer.
+- Der Kurz-Rave besteht aus 16 Takten bei 150 BPM. Beide Stereokanäle entstehen lokal. Ohne Web Audio versucht der Browser die Wiedergabe als WAV. Bei Ablehnung der lokalen Datei erscheint ein Downloadlink.
 
 ### Release v1.64 vom 2026-11-25
 

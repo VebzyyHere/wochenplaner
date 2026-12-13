@@ -1,3 +1,4 @@
+const { kalender } = require('./bedienung.cjs');
 /* ============================================================
    Prüfskript Wochenübersicht: Frei/Belegt (Stufe M2) — freizeitSheet()
    (Auslöser #weekLabel) bekommt ein zweites Gesicht. "Frei" beantwortet
@@ -159,6 +160,7 @@ async function fixtureAufbauen(p) {
 
   /* ---- a) Öffnen im Frei-Gesicht (Voreinstellung) ----------------------- */
   console.log('\n=== a) Öffnen: Frei-Gesicht ist Voreinstellung, Umschalter vorhanden ===');
+  await kalender(p);
   await p.click('#weekLabel');
   await p.waitForTimeout(300);
 
@@ -403,6 +405,7 @@ async function fixtureAufbauen(p) {
   const zuNachEscape = await p.evaluate(() => !document.querySelector('.sheet'));
   ok(zuNachEscape, 'f) Escape schließt das Blatt');
 
+  await kalender(p);
   await p.click('#weekLabel');
   await p.waitForTimeout(300);
   if (!belegtVerfuegbar) {
@@ -462,6 +465,7 @@ async function fixtureAufbauen(p) {
   // hier explizit auf die Vorgabe "Frei" zurück (j) unten prüft "Belegt"
   // gezielt und für sich).
   await p.evaluate(() => { freizeitGesicht = 'frei'; });
+  await kalender(p);
   await p.click('#weekLabel');
   await p.waitForTimeout(300);
   const h0 = await p.evaluate(() => {
@@ -533,6 +537,7 @@ async function fixtureAufbauen(p) {
   /* ---- j) Gesicht übersteht den Zoom-Rundweg (Stufe M3) ----------------- */
   console.log('\n=== j) Gesicht (Belegt) übersteht Belegt -> Titel-Tipp -> Monat -> KW-Tipp zurück -> immer noch Belegt ===');
   await fixtureAufbauen(p);
+  await kalender(p);
   await p.click('#weekLabel');
   await p.waitForTimeout(300);
   const belegtChipRund = p.locator('#gesichtUmschalter .chip', { hasText: 'Belegt' });
@@ -570,6 +575,7 @@ async function fixtureAufbauen(p) {
   console.log('\n--- Screenshots ---');
   await fixtureAufbauen(p);
   await p.evaluate(() => { state.settings.theme = 'light'; applyTheme(); });
+  await kalender(p);
   await p.click('#weekLabel');
   await p.waitForTimeout(250);
   // Sicherstellen, dass der Frei-Screenshot auch wirklich Frei zeigt.
@@ -594,6 +600,7 @@ async function fixtureAufbauen(p) {
   await p13.goto(F);
   await p13.waitForTimeout(500);
   await fixtureAufbauen(p13);
+  await kalender(p13);
   await p13.click('#weekLabel');
   await p13.waitForTimeout(250);
   await p13.screenshot({ path: path.join(__dirname, 'wochenzeilen-13-frei-hell.png') });

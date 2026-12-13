@@ -1,3 +1,4 @@
+const { kalender } = require('./bedienung.cjs');
 /* ============================================================
    Prüfskript Monatsübersicht (Stufe M1) — monatSheet() (Auslöser
    #monthBtn in der Topbar) beantwortet "wann ist noch Luft" als Karte
@@ -183,6 +184,7 @@ async function fixtureAufbauen(p) {
   if (monthBtnDa) {
     const label = await p.evaluate(() => document.getElementById('monthBtn').getAttribute('aria-label'));
     ok(!!label, '#monthBtn hat ein aria-label (' + JSON.stringify(label) + ')');
+    await kalender(p);
     await p.click('#monthBtn');
     await p.waitForTimeout(300);
   }
