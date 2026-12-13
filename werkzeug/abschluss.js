@@ -1,3 +1,4 @@
+const { kalender } = require('./bedienung.cjs');
 // Abnahme der Arbeitsbereiche und des Speicherfehlers: echte Wege statt
 // CSS-Sollwerte. Die Uhr bleibt über Wochenwechsel und Sommerzeit stabil.
 const { chromium } = require('playwright');
@@ -27,6 +28,7 @@ const ok = (wert, text) => { assert.ok(wert, text); anzahl++; console.log('OK ' 
     }
     await page.setViewportSize({ width: 820, height: 1180 });
     await page.locator('#tabbar [data-view="heute"]').tap();
+    await kalender(page);
     await page.locator('#daySwitch .dayswitch__btn.is-woche').nth(4).tap();
     ok(await page.evaluate(() => selectedDayIdx === 4), 'Tag im Tablet-Arbeitsbereich per Touch auswählbar');
     await page.locator('#tabbar [data-view="plan"]').tap();

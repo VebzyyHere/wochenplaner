@@ -1,3 +1,4 @@
+const { kalender } = require('./bedienung.cjs');
 /* Waldlicht: isolierte Beispielwoche, keine echten Spotify- oder Kontoanfragen.
    Auch mit WP_ENGINE=webkit für einen zweiten mobilen Browser ausführbar. */
 const assert = require("node:assert/strict");
@@ -55,6 +56,7 @@ const { chromium, webkit, devices } = require("playwright");
     assert.deepEqual(await p.evaluate(() => [state.tasks.length, state.tasks[0].dauer, state.blocks.length, !!openModal]), [1,20,2,false]);
     await p.waitForTimeout(480);
     await p.click('#tabbar [data-view="plan"]');
+    await kalender(p);
     await p.click("#nextWeek");
     await p.waitForTimeout(660);
     const tage = p.locator("#daySwitch .is-woche");
@@ -68,6 +70,8 @@ const { chromium, webkit, devices } = require("playwright");
     await p.click("#todayBtn");
     await p.waitForTimeout(460);
     await p.click("#wochenListe");
+    assert.equal(await p.locator('#wochenZeilen button').count(), 7);
+    await p.click('#wochenBilanz');
     assert.equal(await p.evaluate(() => freizeitGesicht), "belegt");
     await p.evaluate(() => { closeModal(); setView("heute"); });
     await p.waitForTimeout(400);

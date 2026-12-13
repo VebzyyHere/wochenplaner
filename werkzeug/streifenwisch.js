@@ -1,3 +1,4 @@
+const { kalender } = require('./bedienung.cjs');
 /* ============================================================
    Pruefskript Tagesband (v1.41: frei ziehbares Band statt Tag-für-Tag-Wisch)
 
@@ -125,7 +126,7 @@ function zustand(p) {
     // Chromium verwirft den ersten Tipp nach einem per CDP erzeugten Schwung
     // (Tap-Unterdrückung nach Fling) — deshalb erst ein Tipp ins Leere.
     await p.waitForTimeout(600);
-    const leer = await p.evaluate(() => { const r = document.querySelector('.planhead h1, .planhead').getBoundingClientRect(); return { x: r.left + 10, y: r.top + r.height / 2 }; });
+    const leer = await p.evaluate(() => { const r = document.querySelector('#zeitraumText').getBoundingClientRect(); return { x: r.left + 10, y: r.top + r.height / 2 }; });
     await p.touchscreen.tap(leer.x, leer.y);   // erster Tipp nach dem Schwung: ins Leere
     await p.waitForTimeout(300);
     await p.touchscreen.tap(tipp.x, tipp.y);
@@ -181,6 +182,7 @@ function zustand(p) {
   {
     const { ctx, p, errs } = await neueSeite(b);
     const vor = await zustand(p);
+    await kalender(p);
     await p.locator('#nextWeek').click();
     await p.waitForTimeout(150);
     const nachNext = await zustand(p);
@@ -235,6 +237,7 @@ function zustand(p) {
     console.log('(g) Geometrie 393px:', JSON.stringify(geo));
     ok(geo.chips.every(w => w >= 44), '(g) Tageschips bei 393px mindestens 44px breit: ' + geo.chips);
     ok(parseFloat(geo.gap) > 2, '(g) Chip-Luecken bei 393px > 2px: ' + geo.gap);
+    await kalender(p);
     const reihenfolge = await p.evaluate(() => {
       const top = sel => document.querySelector(sel).getBoundingClientRect().top;
       return [top('.topbar'), top('.dayswitch'), top('.planhead'), top('.gridwrap'), top('.tabbar')];

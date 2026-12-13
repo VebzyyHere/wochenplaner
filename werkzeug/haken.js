@@ -1,3 +1,4 @@
+const { kalender } = require('./bedienung.cjs');
 /* ============================================================
    Prüfskript Haken (Stufe 5) — iPhone SE (320x568)
 
@@ -137,6 +138,7 @@ const ok = (bed, txt) => { console.log((bed ? '   OK   ' : '   FEHLER ') + txt);
 
   // Eine Woche vorblättern — derselbe Eintrag erscheint am selben
   // Wochentag, aber mit anderem Datum.
+  await kalender(p);
   await p.click('#nextWeek');
   await p.waitForTimeout(200);
   const woche2 = await p.evaluate(() => iso(addDays(mondayOf(anchor), (new Date().getDay() + 6) % 7)));

@@ -1,3 +1,4 @@
+const { kalender } = require('./bedienung.cjs');
 /* ============================================================
    Prüfskript Serie — zweiwöchentliche Termine (dauerhaft, Exit 1).
 
@@ -146,6 +147,7 @@ const ok = (bed, txt) => { console.log((bed ? '   OK    ' : '   FEHLER ') + txt)
 
     // Bei 2wochen liegt dazwischen eine "aus"-Woche — der Termin darf dort
     // in der Agenda gar nicht erst auftauchen.
+    await kalender(p);
     await p.click('#nextWeek'); await p.waitForTimeout(200);
     if (rhythmus === '2wochen') {
       const vorhanden = await p.evaluate(() => !!document.querySelector(".agenda__check[data-id='blk-serie-haken']"));

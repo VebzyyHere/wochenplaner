@@ -1,3 +1,4 @@
+const { kalender } = require('./bedienung.cjs');
 /* ============================================================
    Pruefskript Nutzerpruefung 2026-11 — kleine Korrekturen und zwei
    neue Handgriffe aus der Pruefung aus sechs Blickwinkeln:
@@ -48,6 +49,7 @@ const ok = (bed, txt) => { console.log((bed ? '   OK    ' : '   FEHLER ') + txt)
   // ============================================================== a)
   console.log('=== a) Tagesband: heute und gewaehlt ===');
   await basis();
+  await kalender(p);
   await p.waitForTimeout(300);
   const a = await p.evaluate(() => {
     const b = document.querySelector('.dayswitch__band .is-today');
@@ -61,8 +63,9 @@ const ok = (bed, txt) => { console.log((bed ? '   OK    ' : '   FEHLER ') + txt)
   ok(a.gedrueckt === 'true', 'a1) heutiger Tag ist gewaehlt');
   ok(a.span - a.top >= 4.5, 'a2) Kuerzel beginnt unter dem 4-px-Ring (Abstand ' + (a.span - a.top).toFixed(1) + ' px)');
   ok(a.bottom - a.bar >= 6, 'a3) Auslastungsstrich endet ueber der 6-px-Lippe (Abstand ' + (a.bottom - a.bar).toFixed(1) + ' px)');
-  ok(Math.abs(a.h - a.nachbarH) < 0.5 && a.h <= 46.5, 'a4) Pille nicht hoeher als die Nachbarn (' + a.h + ' / ' + a.nachbarH + ' px)');
-  await p.screenshot({ path: path.join(__dirname, 'pruefung-band.png'), clip: { x: 0, y: 40, width: 390, height: 80 } });
+  ok(Math.abs(a.h - a.nachbarH) < 0.5 && a.h === 57, 'a4) Pille nicht hoeher als die Nachbarn (' + a.h + ' / ' + a.nachbarH + ' px)');
+  await p.locator('#daySwitch').screenshot({ path: path.join(__dirname, 'pruefung-band.png') });
+  await kalender(p, false);
 
   // ============================================================== b)
   console.log('=== b) Lange Woerter ===');

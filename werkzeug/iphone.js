@@ -1,3 +1,4 @@
+const { kalender } = require('./bedienung.cjs');
 /* ============================================================
    Prüfskript iPhone, Glas und „Passt das noch?" (v1.32)
 
@@ -100,12 +101,16 @@ const beispiel = () => {
     const { ctx, p } = await seite(mitSafeArea({ top: 59, bottom: 34 }), { viewport: { width: 393, height: 852 }, isMobile: true, hasTouch: true });
     await p.evaluate(() => { setView('heute'); renderAll(); });
     await p.waitForTimeout(200);
-    const kopf = await rect(p, '#kopf'), knopf = await rect(p, '#prevWeek'), tab = await rect(p, '#tabbar');
+    const kopf = await rect(p, '#kopf'), knopf = await rect(p, '#anzeige'), tab = await rect(p, '#tabbar');
     const karte = await rect(p, '.card[data-card="heute"]'), panel = await rect(p, '.panel');
     ok(kopf.top === 0 && kopf.bottom > 59, 'Glaskopf beginnt ganz oben und reicht über die Dynamic Island (' + Math.round(kopf.bottom) + ' px)');
     ok(knopf.top >= 59, 'Bedienelemente im Kopf liegen unter der Dynamic Island (' + Math.round(knopf.top) + ' ≥ 59)');
     ok(karte.top >= kopf.bottom - 0.5, 'die Heute-Karte beginnt unter dem Kopf (' + Math.round(karte.top) + ' ≥ ' + Math.round(kopf.bottom) + ')');
     ok(panel.top < kopf.bottom, 'der scrollende Bereich reicht hinter den Kopf (Inhalt läuft unter das Glas)');
+    await kalender(p);
+    const pfeil = await rect(p, '#prevWeek');
+    ok(pfeil.top >= 59 && pfeil.width >= 44, 'Auch der aufgeklappte Wochenpfeil ist unter der Dynamic Island erreichbar');
+    await kalender(p, false);
     const tabKnopf = await rect(p, '#tabbar button');
     ok(tab.bottom === 852 && tabKnopf.bottom <= 852 - 34 + 0.5, 'Tabbar hält den Home-Indikator frei (Knopf endet bei ' + Math.round(tabKnopf.bottom) + ')');
     // v1.42 „Stundensteine": kein Glas mehr — Kopf, Tabbar und Vorschlagsleiste
@@ -205,6 +210,7 @@ const beispiel = () => {
     ok(await p.evaluate(() => !document.getElementById('weekOverviewBtn') && !document.querySelector('.planhead__hint')), '„Freie Zeit" und der Werbesatz sind entfallen');
     ok(await p.evaluate(() => !/Das Wichtigste:/.test(document.getElementById('energyHint').textContent)
       && /Kapitel 3/.test(document.getElementById('agenda').textContent)), 'Tagesform wiederholt den Schwerpunkt nicht, die Agenda nennt ihn');
+    await kalender(p);
     await p.click('#weekLabel');
     ok(await p.evaluate(() => !!openModal), 'die KW-Anzeige öffnet weiterhin die Wochenübersicht');
     await p.keyboard.press('Escape');

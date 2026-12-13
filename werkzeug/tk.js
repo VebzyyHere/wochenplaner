@@ -45,7 +45,7 @@ const ok = (bed, txt) => { console.log((bed ? '   OK    ' : '   FEHLER ') + txt)
   // erledigter Eintrag ----
   const gliederung1 = await p.evaluate(() => ({
     labels: [...document.querySelectorAll('#taskList .agenda__label')].map(e => e.textContent.trim()),
-    frog: document.querySelector('.agenda__frog') ? document.querySelector('.agenda__frog').textContent : null,
+    frog: document.querySelector('#agendaFrog .agenda__frogtext')?.textContent,
     ohnePlatz: (() => {
       const kopf = [...document.querySelectorAll('#taskList .agenda__label')].find(e => e.textContent === 'Ohne Platz');
       const titel = [];

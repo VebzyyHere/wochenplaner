@@ -7,6 +7,17 @@ Regeln daraus stehen in `CLAUDE.md` unter „Kopplungen & Fallen", „Verträge"
 
 ---
 
+### v1.67 · Kalenderkopf, Feierabend und Espresso
+
+Der Cache heißt `wp-v1.67`. Speicherformat und Synchronisation bleiben unverändert.
+
+- Auf dem Telefon im Hochformat zeigt der Kopf das Datum oder die Kalenderwoche, die Pfote und die Einstellungen. Ein Tipp auf den Titel öffnet Wochenwechsel, Monat, Pläne und den Abgleich. Bei einem Abgleichproblem erscheint ein Punkt neben dem Titel.
+- „Woche“ beginnt auf dem Telefon mit drei Tagen. Wer über die Kalenderwoche „Tag“ auswählt, behält die Auswahl bis zum Neuladen. „Liste“ zeigt sieben Tage. Die Bilanz führt zum bisherigen Wochenblatt. Vorschläge beanspruchen erst nach Annahme Zeit in der Bilanz.
+- Der Akzent bleibt grün. Im Feierabend-Modus von 18 Uhr bis 21:30 Uhr ist er orange. Die eigene Tagesendzeit entscheidet weiter, wann der Tagesabschluss erscheint.
+- Der Schwerpunkt steht bei „Heute zählt“. Die Tagesform lässt sich aufklappen. Ein Tipp auf einen Eintrag im Tagesabschluss zeigt „Schieben“ und „Zu Aufgaben“. Der Kreis hakt ihn direkt ab. „Morgen ansehen“ wechselt das Datum ohne Einträge zu verschieben.
+- Im neuen Eintrag zeigen die Wochentage auch das Datum. Der Wechsel zwischen Termin und Aufgabe erhält beide Entwürfe im geöffneten Formular.
+- Die Kaffeekatze spielt „Espresso“ lokal mit 200 BPM über 16 Takte (19,2 Sekunden). Web Audio und die WAV-Ausgabe verwenden dieselbe Stereospur. Die persönlichen Begrüßungen und Sprüche bleiben im Wortlaut erhalten.
+
 ### v1.66 · Waldlicht
 
 PWA-Cache `wp-v1.66`, gleiches Speicherformat wie v1.65, 79 Prüfskripte.

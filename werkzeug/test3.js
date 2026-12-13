@@ -1,3 +1,4 @@
+const { kalender } = require('./bedienung.cjs');
 const { chromium } = require('playwright');
 
 const U = 'http://localhost:8899/';
@@ -35,6 +36,7 @@ const U = 'http://localhost:8899/';
 
   const badgeVorher = await h.evaluate(() => document.getElementById('syncBadge').textContent);
 
+  await kalender(h);
   await h.click('#syncBadge');
   await h.waitForTimeout(400);
   await h.click('#inSwap');                       // auf "Konto anlegen"
@@ -56,6 +58,7 @@ const U = 'http://localhost:8899/';
 
   // ---------- PC: dasselbe Konto, Plan muss ankommen ----------
   await p.goto(U); await p.waitForTimeout(500); await dismiss(p);
+  await kalender(p);
   await p.click('#syncBadge');
   await p.waitForTimeout(300);
   await p.fill('#inEmail', 'sunny@test.de');
@@ -125,6 +128,7 @@ const U = 'http://localhost:8899/';
   console.log('6) Nach dem Abmelden:', nachAbmelden);
 
   // ---------- Wieder anmelden: Serverstand ist da ----------
+  await kalender(p);
   await p.click('#syncBadge');
   await p.waitForTimeout(300);
   await p.fill('#inEmail', 'sunny@test.de');
@@ -139,6 +143,7 @@ const U = 'http://localhost:8899/';
   // ---------- Falsches Passwort ----------
   await p.evaluate(() => Sync.signOut());
   await p.waitForTimeout(600);
+  await kalender(p);
   await p.click('#syncBadge');
   await p.waitForTimeout(300);
   await p.fill('#inEmail', 'sunny@test.de');
@@ -155,6 +160,7 @@ const U = 'http://localhost:8899/';
   // ---------- Zweiter Nutzer bekommt nichts vom ersten ----------
   await p.click('.sheet__foot button:has-text("Abbrechen")');
   await p.waitForTimeout(200);
+  await kalender(p);
   await p.click('#syncBadge'); await p.waitForTimeout(300);
   await p.click('#inSwap'); await p.waitForTimeout(200);
   await p.fill('#inEmail', 'freundin@test.de');

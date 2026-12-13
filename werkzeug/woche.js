@@ -1,3 +1,4 @@
+const { kalender } = require('./bedienung.cjs');
 const { chromium, devices } = require('playwright');
 const path = require('path');
 (async () => {
@@ -28,6 +29,7 @@ const path = require('path');
   });
   await p.waitForTimeout(350);
 
+  await kalender(p);
   const balken = await p.evaluate(() => {
     return [...document.querySelectorAll('.dayswitch__btn.is-woche')].map((b, i) => ({
       tag: DAY_SHORT[i],

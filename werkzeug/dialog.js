@@ -1,3 +1,4 @@
+const { kalender } = require('./bedienung.cjs');
 /* ============================================================
    Prüfskript Dialog-Barrierefreiheit (Stufe 7) — iPhone SE (320x568)
    Dauerhaft, Exit 1 bei Fehlern.
@@ -123,6 +124,7 @@ async function appIsInert(p) {
   };
 
   await pruefeEinEbene('Einstellungen (#settingsBtn)', '#settingsBtn');
+  await kalender(p);
   await pruefeEinEbene('Anmelden (#syncBadge)', '#syncBadge');
 
   // #fabAdd ist nur in der Ansicht "plan" sichtbar (body[data-mview="plan"]).

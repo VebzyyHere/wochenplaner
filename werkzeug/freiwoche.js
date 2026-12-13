@@ -1,3 +1,4 @@
+const { kalender } = require('./bedienung.cjs');
 /* ============================================================
    Pruefskript "Frei diese Woche" (Auftrag A) — #weekLabel oeffnet ein
    Blatt, das freeGaps() (3024) endlich zeigt: sieben Zeilen in Worten
@@ -83,6 +84,7 @@ async function basiswocheAufbauen(p) {
   await p.waitForTimeout(200);
 
   /* ---- a) Antippen oeffnet, ohne Antippen erscheint nichts ------------ */
+  await kalender(p);
   console.log('\n--- a) #weekLabel oeffnet "Frei diese Woche" ---');
   const vorAntippen = await p.evaluate(() => !!document.querySelector('.sheet'));
   ok(!vorAntippen, 'vor dem Antippen ist kein Blatt offen');
@@ -372,6 +374,7 @@ async function basiswocheAufbauen(p) {
   await p13.evaluate(() => { if (typeof closeModal === 'function') closeModal(); });
   await p13.waitForTimeout(150);
   await basiswocheAufbauen(p13);
+  await kalender(p13);
   await p13.click('#weekLabel');
   await p13.waitForTimeout(300);
   await p13.screenshot({ path: path.join(__dirname, 'freiwoche-13-hell.png') });
@@ -399,6 +402,7 @@ async function basiswocheAufbauen(p) {
     });
     selectedDayIdx = 0; save(); renderAll();
   });
+  await kalender(pVoll);
   await pVoll.click('#weekLabel');
   await pVoll.waitForTimeout(300);
   await pVoll.screenshot({ path: path.join(__dirname, 'freiwoche-se-voll.png') });
@@ -420,6 +424,7 @@ async function basiswocheAufbauen(p) {
   });
   console.log('\n--- Samstagabend-Fall (heute = Samstag 21:30) ---');
   console.log('   tagesAuslastung().quote=' + samsInfo.auslastung + '  Zeile=' + samsInfo.zeile);
+  await kalender(pSams);
   await pSams.click('#weekLabel');
   await pSams.waitForTimeout(300);
   await pSams.screenshot({ path: path.join(__dirname, 'freiwoche-se-samstagabend.png') });

@@ -19,20 +19,26 @@
      eintragen. Das passiert noch beim Lesen des Kopfes, also fruehzeitig
      genug, dass der Browser die App als installierbar erkennt. -->
 <script>
+function tageslicht(d = new Date()) {
+  const min = d.getHours() * 60 + d.getMinutes();
+  return min < 300 || min >= 1290 ? "nacht" : min < 660 ? "morgen" : min < 1080 ? "mittag" : "abend";
+}
 (function () {
   try {
     var key = location.search.indexOf("beispiel") !== -1 ? "wochenplaner.beispiel" : "wochenplaner.local";
     var raw = localStorage.getItem(key);
     var saved = raw ? JSON.parse(raw) : null;
     var mode = (saved && saved.settings && saved.settings.theme) || "auto";
+    var licht = tageslicht();
+    document.documentElement.dataset.licht = licht;
     var dark = mode === "auto"
       ? (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches)
-      : mode === "dark";
+      : mode === "wald" ? licht === "nacht" : mode === "dark";
     document.documentElement.dataset.theme = dark ? "dark" : "light";
     var app = (window.matchMedia && (window.matchMedia("(display-mode: standalone)").matches || window.matchMedia("(display-mode: minimal-ui)").matches)) || navigator.standalone === true;
     document.documentElement.dataset.app = app ? "1" : "0";
     var mc = document.getElementById("themeColor");
-    if (mc) mc.setAttribute("content", dark ? "#121c15" : "#f0f6ee");
+    if (mc) mc.content = dark ? "#161e35" : "#faf9f2";
   } catch (e) {}
   if (location.protocol.indexOf("http") !== 0) return;
   var v = [["manifest", "manifest.json"], ["apple-touch-icon", "apple-touch-icon.png"], ["icon", "icon-192.png"]];
@@ -1781,6 +1787,8 @@ html[data-theme="dark"] .sheet__foot { box-shadow: 0 -10px 14px -10px oklch(0 0 
      bleibt "Vorschlagen" unangetastet die Primäraktion. .btn behält die
      44px-Trefferfläche unter (pointer: coarse) unverändert — das ändert
      nur Farbe/Gewicht, nicht die Größe. */
+  /* Die primäre Aktion wechselt unmittelbar mit der Vorschlagsleiste. */
+  #agendaVorschlag { transition-property: transform, box-shadow; }
   body[data-sugbar="1"] #agendaVorschlag {
     background: var(--surface); border-color: var(--border-strong);
     color: var(--text); font-weight: 500;
@@ -4237,7 +4245,7 @@ body:has(#modalRoot > .scrim) .toasts:not(.is-ueber-modal) { z-index: 55; }
   50% { transform: translateY(-3px) rotate(-2.5deg); }
 }
 .katze-svg.is-schnurr { animation: katzeSchnurr .45s var(--feder); }
-.geheim.is-rave .katze-svg { animation: katzeRave .4s ease-in-out infinite; }
+.geheim.is-rave .katze-svg { animation: katzeRave .3s ease-in-out infinite; }
 .geheim.is-rave .geheim__karte { border-color: var(--ink); box-shadow: 0 0 0 2px color-mix(in oklab, var(--ink) 20%, transparent); }
 .geheim__spruch { margin: 0 0 6px; font-size: var(--t-body); font-weight: 650; line-height: 1.45; color: var(--text); }
 .geheim__hinweis { margin: 0; font-size: var(--t-xs); color: var(--text-faint); }
@@ -4247,7 +4255,7 @@ body:has(#modalRoot > .scrim) .toasts:not(.is-ueber-modal) { z-index: 55; }
   0%, 100% { transform: scaleY(.24); opacity: .65; }
   50% { transform: scaleY(1); opacity: 1; }
 }
-.geheim.is-rave .geheim__eq i { animation: raveTakt .4s ease-in-out infinite; animation-delay: calc(var(--bi, 0) * 55ms); }
+.geheim.is-rave .geheim__eq i { animation: raveTakt .3s ease-in-out infinite; animation-delay: calc(var(--bi, 0) * 42ms); }
 .geheim.is-rave .geheim__eq i:nth-child(even) { background: var(--honig); }
 .geheim__aktionen { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s-2); margin-top: var(--s-2); }
 #geheimRave[aria-pressed="true"], #geheimPlayerBtn[aria-expanded="true"] { background: var(--ink); border-color: var(--ink); color: var(--on-ink); }
@@ -4517,10 +4525,10 @@ input.field[type="time"]::-webkit-calendar-picker-indicator { margin-left: auto;
 }
 :root[data-theme="dark"] {
   --bg: #141d30; --surface: #1d283e; --surface-2: #263248; --surface-3: #303e55;
-  --text: #fff6ea; --ink: #ffda92; --text-muted: #ccd3e1; --text-faint: #b7c1d5;
-  --border: #38455e; --border-strong: #68758d; --focus: #ffda92; --on-ink: #182237;
-  --ink-hover: #ffe4ab; --ink-active: #f7c471; --kopf-flach: #161e35;
-  --selected: #38394a; --selected-text: #ffe2aa;
+  --text: #fff6ea; --ink: #9de2b9; --text-muted: #ccd3e1; --text-faint: #b7c1d5;
+  --border: #38455e; --border-strong: #68758d; --focus: #96e9bd; --on-ink: #102e25;
+  --ink-hover: #c1efd3; --ink-active: #84cda0; --kopf-flach: #161e35;
+  --selected: #253f3b; --selected-text: #c1f3d9;
 }
 #agenda { --see: 114px; --wald-rand: 16px; }
 #agenda .wald {
@@ -4566,17 +4574,17 @@ input.field[type="time"]::-webkit-calendar-picker-indicator { margin-left: auto;
 #agendaHero .agenda__hero-sub { margin: 0; align-items: center; min-height: 26px; }
 #agendaHero .agenda__hero-sub > span:first-child::first-letter { text-transform: uppercase; }
 #agendaHero .agenda__hero-tuer { color: #143f31; background: #e3f6c4; padding: 5px 13px; border-radius: 24px; line-height: 16px; }
-[data-theme="dark"] #agendaHero .agenda__hero-tuer { background: #ffda92; color: #152034; }
+[data-theme="dark"] #agendaHero .agenda__hero-tuer { background: var(--ink); color: var(--on-ink); }
 .zeitspur { height: 4px; background: #ffffff40; border-radius: 5px; margin: 0 0 8px; }
 .zeitspur i { display: block; height: 100%; border-radius: inherit; background: #e3f6c4; }
-[data-theme="dark"] .zeitspur i { background: #ffda92; }
+[data-theme="dark"] .zeitspur i { background: var(--ink); }
 .nachtkarte {
   display: flex; align-items: center; gap: 12px; padding: 6px 14px; margin: 9px 0;
   border: 1px solid #ffffff30; border-radius: 20px; background: #30344b; color: #f7f5ff;
   text-align: left; font: 500 14px/1.3 var(--font); overflow-wrap: anywhere;
 }
 .wald + .nachtkarte { position: relative; margin: -26px 10px 8px; }
-.nachtkarte b { font: 600 21px/1.3 "Fraunces", Georgia, serif; color: #ffda92; display: block; }
+.nachtkarte b { font: 600 21px/1.3 "Fraunces", Georgia, serif; color: #b4edcb; display: block; }
 .nachtkarte > span:last-child { margin-left: auto; font-size: 24px; }
 #agendaFrog { display: flex; text-align: left; align-items: center; gap: 10px; min-height: 48px; }
 #agendaFrog::before { content: "☆"; color: #955d0f; background: #f7ebd1; font: 700 22px/34px system-ui; min-width: 34px; border-radius: 50%; text-align: center; }
@@ -4715,7 +4723,7 @@ input.field[type="time"]::-webkit-calendar-picker-indicator { margin-left: auto;
   .kaffeekatze .katze-schwanz { transform-origin: 132px 128px; animation: katzeWedelt 4s ease-in-out infinite alternate; }
   .kaffeekatze.is-schnurr .katze-grinsen { animation: katzeLaechelt .8s step-end forwards; }
   .kaffeekatze.is-schnurr .katze-augen { display: inline; animation: katzeErwacht .8s step-end forwards, katzeBlinzelt 5s infinite; }
-  .geheim.is-rave .kaffeekatze .katze-kopf { animation: katzeNickt .4s ease-in-out infinite alternate; transform-origin: 90px 83px; }
+  .geheim.is-rave .kaffeekatze .katze-kopf { animation: katzeNickt .3s ease-in-out infinite alternate; transform-origin: 90px 83px; }
 }
 @keyframes katzeBlinzelt {
   0%, 62%, 66%, 100% { transform: scaleY(1); }
@@ -4730,6 +4738,313 @@ input.field[type="time"]::-webkit-calendar-picker-indicator { margin-left: auto;
 @keyframes katzeLaechelt { to { opacity: 0; } }
 @keyframes katzeErwacht { from { opacity: 0; } to { opacity: 1; } }
 @keyframes katzeNickt { to { transform: rotate(4deg) translateY(2px); } }
+/* Kompakter Kalenderkopf im Hochformat */
+.kurzkopf,.zeitraum { display: none; }
+@media (min-height:501px) and (max-width:640px) {
+  html[data-theme] { --papier: #fcfbf5; --kopf-flach: var(--papier); --tinte: #183e31; }
+  html[data-theme=dark] { --papier: #151e30; --tinte: #fff6e8; }
+  html[data-theme]:has(body[data-mview=heute]:not(.mehrKopf) .wald) { --kopf-flach: #f5f4e3; }
+  html[data-theme][data-licht=mittag]:has(body[data-mview=heute]:not(.mehrKopf) .wald) { --kopf-flach: #e3f3ef; }
+  html[data-theme][data-licht=abend]:has(body[data-mview=heute]:not(.mehrKopf) .wald) { --kopf-flach: #fbe6d6; }
+  html[data-theme][data-licht=nacht]:has(body[data-mview=heute]:not(.mehrKopf) .wald) { --kopf-flach: #161e35; --tinte: #fff6e8; }
+  html[data-theme=dark]:not([data-licht=nacht]):has(body[data-mview=heute]:not(.mehrKopf) .wald) { --kopf-flach: #bec1bb; --tinte: #162c2b; }
+  html[data-theme] #kopf { border: 0; background: var(--kopf-flach); box-shadow: none; color: var(--tinte); padding-top: var(--safe-top); }
+  html[data-theme] .kurzkopf,html[data-theme] body[data-mview=plan] .zeitraum { display: flex; align-items: center; justify-content: space-between; padding: 4px 8px 0 19px; gap: 2px; }
+  html[data-theme] .kurzkopf button,html[data-theme] .zeitraum button { box-shadow: none; color: inherit; border: 0; background: none; display: flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 0; gap: 7px; border-radius: 12px; }
+  #anzeige { font: 670 16px/1.2 var(--font); text-align: left; margin-right: auto; }
+  #anzeige svg { width: 13px; height: 13px; flex: none; }
+  .kurzkopf svg,.zeitraum svg { width: 21px; height: 21px; stroke: currentColor; fill: none; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+  #kopfPfote svg { fill: currentColor; stroke: none; transform: rotate(15deg); width: 18px; }
+  #anzeige[aria-expanded=true] svg { transform: rotate(180deg); }
+  html[data-theme] .zeitraum { margin: 4px 12px 10px 0; gap: 6px; }
+  #zeitraumText { font: 610 clamp(19px,6.1vw,27px)/1.16 Fraunces,Georgia,serif; letter-spacing: -.04em; }
+  html[data-theme] #wochenListe { font: 600 14px var(--font); background: var(--surface-2); color: var(--text); padding: 0 12px; }
+  #wochenListe svg { width: 16px; }
+  html[data-theme] body:not(.mehrKopf) .topbar,html[data-theme] body:not(.mehrKopf):not([data-mview=plan]) #daySwitch { display: none; }
+  html[data-theme] .topbar { padding-block: 3px; }
+  html[data-theme] #daySwitch { padding: 0 13px 10px; background: var(--papier); border: 0; }
+  html[data-theme] #daySwitch .dayswitch__band { gap: 4px; padding: 0; scroll-padding: 0; grid-auto-columns: calc((100% - 24px) / 7); }
+  html[data-theme] #daySwitch .dayswitch__btn { min-height: 57px; background: none; border: 0; box-shadow: none; color: var(--text-muted); border-radius: 16px; gap: 3px; padding: 0; }
+  html[data-theme] #daySwitch .dayswitch__btn span { font: 500 14px/1.1 var(--font); color: inherit; text-transform: none; letter-spacing: 0; }
+  html[data-theme] #daySwitch .dayswitch__btn b { font: 710 17px/1.1 var(--font); color: var(--text); height: auto; padding: 0; background: none; box-shadow: none; }
+  html[data-theme] #daySwitch .dayswitch__btn[aria-pressed=true] { background: var(--ink); color: var(--on-ink); }
+  html[data-theme] #daySwitch .dayswitch__btn[aria-pressed=true] b { color: inherit; }
+  html[data-theme] #daySwitch .dayswitch__btn.is-today[aria-pressed=false] b { text-decoration: underline; text-underline-offset: 3px; }
+  html[data-theme] body:not(.mehrKopf) #daySwitch .dayswitch__btn:not(.is-frei,.is-voll) i { display: none; }
+  html[data-theme] body:not(.mehrKopf) .planhead { display: none; }
+  html[data-theme] .panel,html[data-theme] .planwrap,html[data-theme] .tabbar,html[data-theme] .card[data-card=heute] { background: var(--papier); }
+  html[data-theme] #agenda .wald { margin-top: -13px; border-radius: 0; padding-top: 12px; --see: 148px; }
+  html[data-theme] #agenda .wald .agenda__gruss { margin-right: 0; flex-basis: 100%; font-size: clamp(22px,6.85vw,30px); letter-spacing: -.032em; line-height: 1.1; }
+  html[data-theme] #agendaHero { margin-top: -35px; }
+  html[data-theme] #agendaHero,html[data-theme] #agendaFrog,html[data-theme] #agenda>.agenda__list,html[data-theme] #agenda>.agenda__label,html[data-theme] #agenda>.nachtkarte { margin-inline: 8px; }
+  html[data-theme] #agendaFrog { padding: 6px 0 10px; display: grid; grid-template-columns: 42px minmax(0,1fr) 14px; grid-template-rows: auto auto; gap: 0 9px; min-height: 60px; }
+  html[data-theme] #agendaFrog::before { grid-row: 1/3; min-width: 42px; line-height: 42px; }
+  html[data-theme] #agenda>.agenda__label { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; }
+  html[data-theme] #agenda>.agenda__label[data-stand]::after { content: attr(data-stand); font: 500 14px var(--font); letter-spacing: 0; color: var(--text-muted); }
+  html[data-theme] .tabbar .tabbar__plus { width: 48px; height: 48px; box-shadow: none; }
+  @media(max-width:359px) {
+    html[data-theme] #daySwitch { padding-inline: 3px; }
+    html[data-theme] #daySwitch .dayswitch__band { gap: 0; grid-auto-columns: calc(100% / 7); }
+  }
+  @media(max-height:710px) {
+    html[data-theme] #agenda .wald { --see: 103px; }
+    html[data-theme] #agendaHero { margin-top: -22px; }
+  }
+  html[data-theme] body.mehrKopf .topbar { color: var(--text); background: var(--surface-2); }
+  html[data-theme] .kurzkopf,html[data-theme] .zeitraum { color: var(--tinte); }
+  html[data-theme] .kurzkopf button, html[data-theme] .zeitraum button { cursor: pointer; }
+  html[data-theme] body:not(.mehrKopf) .planhead:has(.planhead__feiertag) { display: flex; }
+  html[data-theme] body:not(.mehrKopf) .planhead:has(.planhead__feiertag) .planhead__actions { display: none; }
+  html[data-theme] #agendaHero .agenda__hero-tuer { display: inline-flex; align-items: center; font-size: 0; gap: 7px; min-height: 38px; }
+  html[data-theme] #agendaHero .agenda__hero-tuer::before { content: ""; width: 10px; height: 13px; background: currentColor; clip-path: polygon(0 0,100% 50%,0 100%); }
+  html[data-theme] #agendaHero .agenda__hero-tuer::after { content: "Fokus"; font-size: 14px; }
+  html[data-theme] #agenda .agenda__row--grob .agenda__time { white-space: normal; text-wrap: pretty; }
+  html[data-theme] #agenda .agenda__row--grob .agenda__time::first-letter { text-transform: uppercase; }
+  html[data-theme] .tabbar button:not(.tabbar__plus) { font-size: 12px; font-weight: 600; }
+  html[data-theme] .tabbar button svg { width: 21px; height: 21px; }
+  html[data-theme] #tabAdd svg { width: 25px; height: 25px; }
+  html[data-theme] .kurzkopf #kopfPfote { position: static; margin-right: 1px; }
+  html[data-theme] #agenda .agenda__hero-status .tag { display: none; }
+  html[data-theme] #agenda .agenda__hero-status { margin-right: 82px; }
+  html[data-theme] .kurzkopf #anzeige { flex-shrink: 1; min-width: 0; }
+  html[data-theme] #anzeige .kurzPlan { flex: none; font-size: 15px; }
+}
+/* Akzentfarbe des Planers. Die Farbcodes der Bereiche und Warnungen bleiben unabhängig. */
+:root[data-theme][data-licht=abend] {
+  --ink: #a43f12; --ink-hover: #8f330d; --ink-active: #762909; --on-ink: #fffaf4; --focus: #a63d0a;
+  --selected: #ffe1ca; --selected-text: #803108; --border: #ebdace; --border-strong: #bd9d88;
+  --bg: #fcf7f0; --surface: #fffdf9; --surface-2: #faede0; --surface-3: #f5ddc8;
+  --text: #442c21; --text-muted: #70513e; --text-faint: #785943; --kopf-flach: var(--bg);
+  --gruen-1: var(--bg); --gruen-2: var(--selected); --gruen-3: #ffbc83;
+  --gruen-5: var(--ink); --gruen-6: var(--text); --jade: var(--ink); --tief: var(--ink);
+  --tray: var(--surface-2); --raised: var(--surface); --ring: var(--text-muted); --rand: var(--text-muted);
+  --bar-bg: #572a1a; --bar-ink: #fff5e9; --bar-btn: #ffbe87; --bar-btn-ink: #47200d;
+  --honig-ring: var(--ink);
+}
+:root[data-theme=dark][data-licht=abend] {
+  --ink: #ffb275; --ink-hover: #ffcda0; --ink-active: #ff9956; --on-ink: #351f14; --focus: #ffb275;
+  --selected: #593425; --selected-text: #ffd4b1; --border: #55413c; --border-strong: #927464;
+  --bg: #211d21; --surface: #302529; --surface-2: #412f2c; --surface-3: #513831;
+  --text: #fff5e9; --text-muted: #eed1bf; --text-faint: #d6bbad;
+}
+:root[data-theme][data-licht=abend] #agendaHero { background: #8c3714; }
+:root[data-theme][data-licht=abend] #agendaHero .agenda__hero-tuer,
+:root[data-theme][data-licht=abend] .zeitspur i { background: #ffe0b6; color: #652606; }
+:root[data-theme][data-licht=abend] #agenda .wald { --schrift: #542914; }
+#formZeigen, #settingsBtn .regler { display: none; }
+
+/* Abend. Ein direkter Haken, die beiden anderen Aktionen unter dem Eintrag. */
+#agenda .abschlussliste {
+  display: block; border-radius: 20px; background: var(--surface); padding: 0 12px;
+  border: 1px solid var(--border); overflow: hidden;
+}
+#agenda .abschlussrow {
+  display: grid; grid-template-columns: 1fr 44px; align-items: center;
+  padding: 8px 0; margin: 0; background: transparent; box-shadow: none; border: 0; border-radius: 0;
+}
+#agenda .abschlussrow + .abschlussrow { border-top: 1px solid var(--border); }
+.abschlussrow__title,.abschlussHaken {
+  border: none; display: grid; min-width: 0; padding: 0; min-height: 44px; background: none;
+  font: 600 16px/1.35 var(--font); color: var(--text); cursor: pointer; text-align: left; margin: 0
+}
+.abschlussrow__title { grid-template-columns: min(24%,72px) 1fr; gap: 6px; padding: 5px 0; align-items: center; }
+.abschlussrow__title > span + span { padding: 0 0 0 10px; border-left: 3px solid var(--area-dot); overflow-wrap: anywhere; }
+.abschlussrow__title small { display: block; margin-top: 3px; color: var(--text-muted); font: 500 13px/1.25 var(--font); }
+#agenda .abschlussrow__zeit { font: 620 14px/1.2 var(--font); color: var(--text); white-space: normal; margin: 0; overflow-wrap: anywhere; }
+.abschlussrow__zeit::first-letter { text-transform: uppercase; }
+.abschlussHaken { place-items: center; }
+.abschlussHaken::before { content: ""; width: 22px; height: 22px; border-radius: 50%; border: 1.75px solid var(--text-muted); }
+.abschlussHaken:active::before { background: var(--ink); }
+.abschlussrow__title[aria-expanded=false] ~ .abschlussrow__acts { display: none; }
+.abschlussrow__acts { grid-column: 1/-1; padding: 4px 0; }
+#morgenZeigen { width: 100%; min-height: 44px; color: var(--ink); }
+
+@media (min-height:501px) and (max-width:640px) {
+  html[data-licht=abend][data-theme=light] { --papier: #fff9f3; --tinte: #552b15; }
+  html[data-theme=dark][data-licht=abend] { --papier: var(--bg); --tinte: var(--text); }
+  html[data-theme=dark][data-licht=abend]:has(body[data-mview=heute]:not(.mehrKopf) .wald) { --kopf-flach: #c3b6b0; --tinte: #47200d; }
+  html[data-theme=dark][data-licht=mittag]:has(body[data-mview=heute]:not(.mehrKopf) .wald) { --kopf-flach: #b0c0c3; }
+  #settingsBtn .regler { display: block; }
+  #settingsBtn .ui-icon { display: none; }
+  #anzeige span { overflow-wrap: anywhere; }
+  html[data-theme] .kurzkopf button:not(#anzeige), #wochenListe { flex: none; }
+  html[data-theme] .kurzkopf #todayBtn { font: 650 13px var(--font); padding-inline: 6px; color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+  .kurzkopf #settingsBtn { position: relative; }
+  #kopf:has(#syncBadge:is(.is-warn,.is-danger):not([hidden])) #anzeige::after { content: ""; background: var(--danger); width: 9px; height: 9px; border-radius: 50%; flex: none; }
+  html[data-theme] #daySwitch .dayswitch__btn.is-today[aria-pressed=false] { box-shadow: inset 0 0 0 2px var(--ink); }
+  html[data-theme] #daySwitch .dayswitch__btn[aria-pressed=true]:not(.is-frei) i { background: linear-gradient(to right,var(--on-ink) var(--last),transparent var(--last)); box-shadow: inset 0 0 0 4px color-mix(in srgb,var(--on-ink) 25%,transparent); }
+  html[data-theme] #daySwitch .dayswitch__btn:focus-visible { outline-offset: -3px; }
+  html[data-theme] .tabbar button[aria-current=true] { color: var(--ink); }
+  html[data-theme] .tabbar .tabbar__plus { background: var(--ink); color: var(--on-ink); }
+  html[data-theme] #agenda .wald:not(.is-lang) .agenda__gruss { flex-basis: 100%; margin-right: 0; }
+  #agenda .agenda__kopfzeile:empty { display: none; }
+  html[data-theme] #agendaFrog > .agenda__label { grid-column: 2; align-self: end; font: 500 13px/1.25 var(--font); color: var(--text-muted); margin: 0 0 2px; letter-spacing: 0; }
+  html[data-theme] #agendaFrog > .agenda__frogtext { grid-column: 2; align-self: start; white-space: normal; overflow-wrap: anywhere; }
+  html[data-theme] #agendaFrog > [aria-hidden] { grid-column: 3; grid-row: 1/3; font: 500 23px var(--font); align-self: center; }
+  #agendaFrog .agenda__label[data-stand]::after { content: " · " attr(data-stand); }
+  html[data-theme] #agenda .abschlussliste { margin: 0 8px; }
+  #agenda:has(.abschlussliste) .restmeldung { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); padding: 0; }
+  #formZeigen {
+    display: flex; align-items: center; gap: 9px; color: var(--text); cursor: pointer;
+    width: calc(100% - 16px); min-height: 50px; margin: 6px 8px 0; border: 0; border-radius: 16px;
+    background: var(--surface-2); font: 620 15px var(--font); padding: 0 15px
+  }
+  #formZeigen .energy__bars i { background: var(--border-strong); }
+  #formZeigen[data-lvl=low] i:first-child, #formZeigen[data-lvl=mid] i:nth-child(-n+2), #formZeigen[data-lvl=high] i { background: var(--ink); }
+  #formZeigen > span:last-child { width: 9px; height: 9px; transform: translateY(-2px) rotate(45deg); border: solid currentColor; border-width: 0 1.5px 1.5px 0; }
+  #formStufe { margin-left: auto; color: var(--text-muted); font: 500 14px var(--font); }
+  #formZeigen[aria-expanded=true] > span:last-child { transform: translateY(2px) rotate(225deg); }
+  #formZeigen[aria-expanded=false] + #formWahl,#formWahl h2 { display: none; }
+  #formWahl { margin: 0 8px; border: 0; flex-wrap: wrap; scroll-margin-bottom: calc(var(--fussleiste,64px) + 10px); }
+  #formWahl .energy { flex: 1 0 220px; background: var(--surface-2); border-radius: 14px; }
+  #formWahl button { min-height: 44px; flex: 1; justify-content: center; border-radius: 11px; }
+  #formWahl button[aria-pressed=true] { background: var(--ink); color: var(--on-ink); box-shadow: none; }
+  #formWahl button[aria-pressed=true] i { background: currentColor; opacity: .38; }
+  #formWahl [aria-pressed=true][data-lvl=low] i:first-child,
+  #formWahl [aria-pressed=true][data-lvl=mid] i:nth-child(-n+2),
+  #formWahl [aria-pressed=true][data-lvl=high] i { opacity: 1; }
+  html[data-theme] .freischalter { margin-inline: 8px; }
+  #tagZusage { min-height: 44px; color: var(--ink); }
+
+  /* Tage und Auslastung in derselben Wochenansicht */
+  body.ist-liste .planwrap > :is(#gridWrap,#looseBand,.planhead),
+  html[data-theme] body.ist-liste:not(.mehrKopf) #daySwitch { display: none; }
+  #wochenTage { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 0 clamp(12px,5vw,25px) 18px; font: 500 15px/1.35 var(--font); }
+  #wochenTage button { width: 100%; font: inherit; color: var(--text); border: 0; cursor: pointer; }
+  #wochenBilanz { background: var(--selected); border-radius: 20px; padding: 15px 16px; display: grid; gap: 12px; margin: 0 0 7px; }
+  #wochenBilanz > span:first-child { display: flex; gap: 5px; flex-wrap: wrap; justify-content: space-between; }
+  #wochenBilanz .waage__bar { display: flex; width: 100%; height: 9px; border-radius: 5px; gap: 2px; }
+  #wochenBilanz .waage__bar i { border-radius: 4px; }
+  #wochenBilanz .waage__frei { background: var(--surface); }
+  #wochenZeilen button {
+    background: none; min-height: 65px; display: grid; align-items: center; gap: clamp(7px,3vw,15px);
+    grid-template-columns: 44px minmax(0,1fr) max-content 10px;
+    padding: 7px 0; border-bottom: 1px solid var(--border); text-align: left;
+  }
+  #wochenZeilen b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 650; }
+  #wochenZeilen small { display: block; font: 500 13px/1.4 var(--font); color: var(--text-muted); }
+  #wochenZeilen button > span:first-child { text-align: center; display: grid; place-content: center; height: 50px; font-size: 14px; border-radius: 14px; }
+  #wochenZeilen button > span:first-child b { font-size: 17px; }
+  #wochenZeilen [aria-current=date] > span:first-child { box-shadow: inset 0 0 0 2px var(--ink); }
+  #wochenZeilen [aria-pressed=true] > span:first-child { background: var(--ink); color: var(--on-ink); }
+  #wochenZeilen button > span:last-child { font-size: 20px; color: var(--text-muted); }
+  #wochenTage #wochenZusage { color: var(--ink); min-height: 48px; }
+  /* Bei aufgeklapptem Kalender bleibt der Auslöser oberhalb des Monatsblatts. */
+  .mehrKopf .sheet:has(#monatTitel) {
+    max-height: calc(var(--sicht-hoehe) - var(--safe-top) - 102px) !important;
+  }
+  #grid .dayhead {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: center; column-gap: 5px;
+    background: var(--surface); border-color: var(--border)
+  }
+  #grid .dayhead__last { flex-basis: 100%; }
+  #grid .dayhead__name, #grid .dayhead__num { font: 650 13px/1.2 var(--font); margin: 0; }
+  #grid .dayhead__num { display: grid; place-items: center; width: 22px; height: 22px; }
+  #grid .dayhead.is-frei { background: var(--surface-2); }
+  #grid .dayhead__frei { margin: 0; }
+  #wochenZeilen small::first-letter { text-transform: uppercase; }
+  #grid .dayhead[aria-pressed=true] { background: var(--selected); }
+  #grid .dayhead__name { text-transform: none; letter-spacing: 0; }
+  #grid .dayhead.is-today .dayhead__num { box-shadow: none; background: var(--ink); color: var(--on-ink); }
+  #grid .block { border-radius: 12px; }
+  #grid .daycol { border-color: var(--border); }
+  @media (max-height:620px) {
+    html[data-theme] #agenda:has(#agendaHero) .wald {
+      --see: 76px; padding: 5px 12px var(--see); background-image: var(--panorama);
+      margin: -12px -12px 0; border-radius: 0
+    }
+    html[data-theme] #agendaHero { border-radius: 16px; margin-top: -17px; }
+    html[data-theme] #agendaHero .agenda__hero-tuer { min-height: 22px; }
+    html[data-theme] #agendaFrog { min-height: 48px; padding-block: 4px; }
+    html[data-theme] #agenda > .agenda__label { margin-block: 5px; }
+  }
+  @media(max-width:365px) {
+    html[data-theme] .kurzkopf { padding-left: 12px; }
+    #anzeige { font-size: 14px; }
+    html[data-theme] .zeitraum { padding-left: 13px; margin-right: 5px; }
+    #zeitraumText { font-size: 19px; }
+    #wochenZeilen button { gap: 6px; }
+    #wochenZeilen small { font-size: 12px; }
+    #wochenTage { padding-inline: 10px; }
+  }
+}
+
+/* Waldlicht · einheitliches Blatt für Termine und Aufgaben. */
+.eingabe .sheet__title { font-size: 1.48rem; line-height: 1.15; letter-spacing: -.03em; }
+.eingabe .sheet__kopf { margin-bottom: 12px; }
+.eingabe .sheet__row { margin-bottom: 14px; }
+.eingabe .label { color: var(--text); font-size: 0.9rem; margin-bottom: 6px; }
+.eingabe .field { min-height: 46px; border-radius: 13px; font-size: max(1rem, 16px); }
+.eingabe .field:not(:focus):not([aria-invalid="true"]) {
+  border-color: color-mix(in oklab, var(--text-muted) 76%, var(--border));
+  background-color: var(--surface);
+}
+.eingabe input[type="time"] { font-weight: 600; }
+.eingabe input[type="time"]::-webkit-calendar-picker-indicator { margin-left: auto; }
+.eingabe :is(#bTitle, #tkTitle) { font-weight: 600; }
+.eingabe__zu {
+  width: 44px; height: 44px; margin: -5px -8px -5px 0;
+  display: grid; place-items: center; border: 0; background: none;
+  color: var(--text); border-radius: 50%;
+}
+.eingabe__zu svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.eingabe .wahl, .eingabe #bGenau {
+  padding: 3px; border-radius: 15px; background: var(--surface-2); gap: 2px;
+}
+.eingabe .wahl { margin: 0 0 14px; }
+.eingabe .wahl > *, .eingabe #bGenau .chip {
+  min-height: 44px; border: none; border-radius: 12px; display: flex;
+  align-items: center; justify-content: center; text-align: center;
+  font: 600 .91rem/1.1 var(--font); padding: 4px; white-space: normal;
+  background: transparent; color: var(--text);
+}
+.eingabe .wahl b, .eingabe #bGenau .chip[aria-pressed="true"] { color: var(--on-ink); background: var(--ink); }
+.eingabe #bLieblingeRow { display: flex; align-items: center; gap: 10px; margin-top: -6px; margin-bottom: 8px; }
+.eingabe #bLieblingeRow .label { flex: none; color: var(--text-muted); font-size: var(--t-sm); margin: 0; }
+.eingabe #bLieblinge { min-width: 0; gap: 6px; }
+.eingabe #bLieblinge .chip { font-weight: 550; border: none; background: var(--surface-2); }
+.eingabe__datum { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 4px; }
+.eingabe__datum .label { margin: 0; }
+.eingabe__datum #bDatum { padding: 0 8px; width: min(76%, 11rem); min-height: 44px; color: var(--ink); background: var(--surface-2); border: none; }
+.eingabe #bDays { gap: 3px; }
+.eingabe #bDays .chip {
+  display: flex; flex-direction: column; min-height: 56px; gap: 3px;
+  color: var(--text-muted); border: none; background: transparent;
+  border-radius: 14px; font: 550 .85rem/1.1 var(--font);
+}
+.eingabe #bDays .chip::after {
+  content: attr(data-zahl); font-size: 1.05rem; color: var(--text);
+  font-weight: 700; font-variant-numeric: tabular-nums;
+}
+.eingabe #bDays .chip[aria-pressed="true"] { background: var(--ink); color: var(--on-ink); }
+.eingabe #bDays .chip[aria-pressed="true"]::after { color: inherit; }
+.eingabe .eingabe__bereich { display: flex; align-items: center; gap: 9px; text-align: left; --area-dot: oklch(var(--stone-L) var(--stone-C) var(--h)); }
+.eingabe__bereich::before { content: ""; flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--area-dot); }
+.eingabe__bereich::after {
+  content: ""; margin-left: auto; margin-right: 4px; flex: none;
+  width: 8px; height: 8px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: translateY(-2px) rotate(45deg);
+}
+.eingabe__bereich[aria-expanded="true"]::after { transform: translateY(2px) rotate(225deg); }
+.eingabe .eingabe__bereich + .chipset { margin-top: 8px; }
+.eingabe :is(#tkAreas, #tkDauer) .chip { min-height: 44px; }
+.eingabe #tkDauer { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.eingabe #tkDauer .chip { padding: 4px; justify-content: center; white-space: normal; border-radius: 12px; }
+.eingabe #tkDauer .chip:first-child { grid-column: span 2; }
+.eingabe #tkDauer .chip[aria-pressed="false"] { background: var(--surface-2); border-color: transparent; }
+.eingabe .sheet__foot { margin-top: 12px; }
+.eingabe .sheet__foot .btn:not(.btn--leise) { min-height: 46px; border-radius: 13px; }
+.eingabe > .btn + .btn { margin-top: 10px; }
+@media (max-width: 370px) {
+  .eingabe #bGenau .chip { font-size: .83rem; }
+  .eingabe #bDays { margin-inline: -8px; gap: 1px; }
+  .eingabe #bLieblingeRow .label { flex-shrink: 1; }
+}
+@media (max-height: 720px) {
+  .eingabe .sheet__row { margin-bottom: 10px; }
+  .eingabe .sheet__kopf, .eingabe .wahl { margin-bottom: 8px; }
+  .eingabe .sheet__title { font-size: 1.25rem; }
+  .eingabe #bDays .chip { min-height: 48px; }
+}
 </style>
 </head>
 <body>
@@ -4741,7 +5056,12 @@ input.field[type="time"]::-webkit-calendar-picker-indicator { margin-left: auto;
   <div class="kopf" id="kopf">
   <div id="banner"></div>
 
-  <header class="topbar">
+  <div class="kurzkopf" id="kurzkopf">
+    <button type="button" id="anzeige" aria-controls="langkopf daySwitch" aria-expanded="false"><span></span><span class="kurzPlan" aria-hidden="true" hidden></span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></button>
+    <button type="button" title="Kleiner Geheimpunkt" id="kopfPfote" class="pfote" aria-label="Kleiner Geheimpunkt"><svg viewBox='0 0 24 24' aria-hidden='true'><ellipse cx='4' cy='9' rx='2' ry='3'/><ellipse cx='9' cy='5' rx='2' ry='3'/><ellipse cx='15' cy='5' rx='2' ry='3'/><ellipse cx='20' cy='9' rx='2' ry='3'/><path d='M6 14Q12 5 18 14C23 21 18 23 14 21Q12 20 10 21C6 23 1 21 6 14'/></svg></button>
+  </div>
+  <div class="zeitraum"><span id="zeitraumText"></span></div>
+  <header id="langkopf" class="topbar">
     <div class="brand">
       <svg class="brand__mark" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="3.5" width="19" height="17" rx="4.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 3.5v17M15 3.5v17M2.5 9.5h19" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".45"/><circle cx="12" cy="14.5" r="2.2" fill="var(--honig)" stroke="currentColor" stroke-width="1.2"/></svg>
       <div class="brand__copy"><span class="brand__name">Wochenplaner</span></div>
@@ -4760,7 +5080,7 @@ input.field[type="time"]::-webkit-calendar-picker-indicator { margin-left: auto;
     </button>
     <button class="syncbadge" id="syncBadge" hidden></button>
     <button class="btn btn--sm" id="todayBtn">Heute</button>
-    <button class="btn btn--icon btn--ghost" id="settingsBtn" aria-label="Einstellungen" title="Einstellungen"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m10 3-.6 2.2-2 .9-2-.6-2 3.5 1.6 1.6v2.8L3.4 15l2 3.5 2-.6 2 .9L10 21h4l.6-2.2 2-.9 2 .6 2-3.5-1.6-1.6v-2.8L20.6 9l-2-3.5-2 .6-2-.9L14 3Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+    <button class="btn btn--icon btn--ghost" id="settingsBtn" aria-label="Einstellungen" title="Einstellungen"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m10 3-.6 2.2-2 .9-2-.6-2 3.5 1.6 1.6v2.8L3.4 15l2 3.5 2-.6 2 .9L10 21h4l.6-2.2 2-.9 2 .6 2-3.5-1.6-1.6v-2.8L20.6 9l-2-3.5-2 .6-2-.9L14 3Z"/><circle cx="12" cy="12" r="3"/></svg><svg class="regler" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h6m5 0h9M2 17h12m5 0h3"/><circle cx="10.5" cy="7" r="2.5"/><circle cx="16.5" cy="17" r="2.5"/></svg></button>
   </header>
 
   <nav class="dayswitch" id="daySwitch" aria-label="Tag wählen"></nav>
@@ -4779,7 +5099,11 @@ input.field[type="time"]::-webkit-calendar-picker-indicator { margin-left: auto;
       <!-- Tagesform -->
       <section class="card" data-card="heute">
         <div class="agenda" id="agenda"></div>
-        <div class="card__head tagesform">
+        <button type="button" id="formZeigen" aria-controls="formWahl" aria-expanded="false">
+          <span class="energy__bars" aria-hidden="true"><i></i><i></i><i></i></span>Tagesform
+          <span id="formStufe"></span><span aria-hidden="true"></span>
+        </button>
+        <div id="formWahl" class="card__head tagesform">
           <h2 class="card__title">Tagesform</h2>
           <span id="energyDay" class="tagesform__tag"></span>
         <div class="energy" role="group" aria-label="Wie viel Energie hast du heute?">
@@ -4840,6 +5164,11 @@ input.field[type="time"]::-webkit-calendar-picker-indicator { margin-left: auto;
     </aside>
 
     <div class="planwrap">
+      <div id="wochenTage" hidden>
+        <button type="button" id="wochenBilanz" aria-haspopup="dialog"></button>
+        <div id="wochenZeilen"></div>
+        <button type="button" id="wochenZusage" class="btn btn--ghost" aria-haspopup="dialog">✧ &nbsp; Passt das noch? &nbsp; ›</button>
+      </div>
       <div class="planhead">
         <div><h1>Deine Woche</h1></div>
         <div class="waage" id="waage" role="group"></div>
@@ -4878,14 +5207,14 @@ input.field[type="time"]::-webkit-calendar-picker-indicator { margin-left: auto;
       Heute
     </button>
     <button type="button" data-view="plan">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="3.5"/><path d="M3 9h18M7.5 12.5v5M12 12.5v5M16.5 12.5v5"/></svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="3.5"/><path d="M3 9h18M8 2v4M16 2v4M9 10v10M15 10v10"/></svg>
       Woche
     </button>
     <button type="button" class="tabbar__plus" id="tabAdd" aria-label="Neuer Eintrag">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
     </button>
     <button type="button" data-view="ziele">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 19V9M12 19V5M18 19v-7M21 19H3"/></svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>
       Ziele
     </button>
     <button type="button" data-view="aufgaben">
@@ -5558,6 +5887,8 @@ const SUG_OBEN_Q = "(max-height: 500px) and (min-width: 700px) and (max-width: 1
 let isMobile = window.matchMedia(MOBILE_Q).matches;
 let einTag   = window.matchMedia(EINTAG_Q).matches;
 let mobilTage = 1;
+let umfangGewaehlt = false, listeOffen = false;
+const kompakt = matchMedia("(max-width: 640px) and (min-height: 501px)");
 function sichtbareTage() {
   if (!einTag) return [0, 1, 2, 3, 4, 5, 6];
   if (mobilTage === 3) {
@@ -6012,9 +6343,12 @@ function applyTheme() {
   document.documentElement.dataset.app = laeuftAlsApp() ? "1" : "0";
   // Vom Homescreen gestartet ist das die Farbe der Statusleiste. Ohne das
   // sitzt eine weisse Leiste ueber einer dunklen App.
+  statusleisteFaerben();
+}
+function statusleisteFaerben() {
   const mc = document.getElementById("themeColor");
-  if (mc) mc.setAttribute("content", getComputedStyle(document.documentElement).getPropertyValue("--kopf-flach").trim()
-    || (dunkel ? "#101b15" : "#ffffff"));
+  const farbe = getComputedStyle(document.documentElement).getPropertyValue("--kopf-flach").trim();
+  if (mc && farbe && mc.content !== farbe) mc.content = farbe;
 }
 window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
   if (state.settings.theme === "auto") { applyTheme(); renderAgenda(); }
@@ -6286,7 +6620,14 @@ if (window.visualViewport) {
   window.visualViewport.addEventListener("scroll", sichtbarerBereich);
   sichtbarerBereich();
 }
-document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
+document.addEventListener("keydown", e => {
+  if (e.key !== "Escape") return;
+  if (openModal) closeModal();
+  else if (document.body.classList.contains("mehrKopf")) {
+    kopfAuf(false);
+    $("#anzeige").focus();
+  }
+});
 
 /* Zweiter Einstieg neben modal() — NICHT modal() zu einem echten Stapel
    ausbauen, das würde die Bedeutung jedes der rund 30 closeModal()-Aufrufe
@@ -6387,11 +6728,10 @@ function renderHeader() {
   // und Sprachsteuerung findet „KW 47" nicht (WCAG 2.5.3 Label in Name).
   $("#weekLabel").setAttribute("aria-label", "KW " + isoWeek(mon) + " · " + range + " — Wochenübersicht anzeigen");
   $("#whoLabel").textContent = state.profile.name ? "· " + state.profile.name : "";
-  // In der laufenden Woche braucht niemand einen Knopf, der dorthin führt.
-  // Am Telefon war die Kopfzeile bis auf null Pixel gefüllt — das Zahnrad
-  // wurde angeschnitten. Der Knopf erscheint nur, wenn er etwas tut.
+  // In der Wochenansicht führt „Heute“ zur laufenden Woche. Im kompakten
+  // Kopf gibt es den Rückweg auch innerhalb derselben Woche.
   const heuteBtn = $("#todayBtn");
-  if (heuteBtn) heuteBtn.hidden = iso(mon) === iso(mondayOf(new Date()));
+  if (heuteBtn && !kompakt.matches) heuteBtn.hidden = iso(mon) === iso(mondayOf(new Date()));
   const pb = $("#planBtn"), pk = planInfo(aktiverPlan);
   if (pb) {
     if (!aktiverPlan) pb.querySelector(".planbtn__emoji").innerHTML = PLAN_STANDARD_SVG;
@@ -6404,6 +6744,7 @@ function renderHeader() {
     // steht als zweites Kalendersymbol neben dem Monat. Anlegen: Einstellungen.
     pb.classList.toggle("is-allein", plaene().length === 1);
   }
+  kurzkopfZeichnen();
 }
 
 /* ============================================================
@@ -7218,6 +7559,7 @@ const BAND_ZURUECK = 8, BAND_VOR = 12;   // Wochen um die aktuelle Woche herum
 
 function renderDaySwitch() {
   const wrap = $("#daySwitch");
+  kurzkopfZeichnen();
   const altBand = wrap.querySelector(".dayswitch__band");
   const altScroll = altBand ? altBand.scrollLeft : null;
   wrap.innerHTML = "";
@@ -7324,6 +7666,7 @@ function bandEinrasten(band) {
 function heuteKnopfZeigen() {
   const band = $("#daySwitch .dayswitch__band"), knopf = $("#todayBtn");
   if (!band || !knopf) return;
+  if (kompakt.matches && currentDayIso() !== iso(new Date())) { knopf.hidden = false; return; }
   const t = band.querySelector(".is-today");
   if (!band.clientWidth) { knopf.hidden = true; return; }
   if (!t) { knopf.hidden = false; return; }
@@ -10964,6 +11307,7 @@ function rasterGrenzen(dayIdxs, mon) {
 }
 
 function renderGrid() {
+  if (listeOffen) renderWochenListe();
   const grid = $("#grid");
   const wrap = $("#gridWrap");
   grid.innerHTML = "";
@@ -12502,6 +12846,57 @@ function planBausteine() {
   return l;
 }
 
+/* Ab Plus steht die Bereichswahl in einem einzelnen Feld. Beim Bearbeiten
+   bleiben die direkt sichtbaren Farbtasten. Beide Wege nutzen dieselbe
+   Bereichsliste und dieselben Handler, auch bei mehreren Plänen. */
+function eingabeBereich(raster) {
+  const feld = document.createElement("button");
+  feld.type = "button";
+  feld.className = "field eingabe__bereich";
+  feld.setAttribute("aria-controls", raster.id);
+  raster.before(feld);
+  const anzeige = offen => {
+    raster.hidden = !offen;
+    feld.setAttribute("aria-expanded", String(offen));
+    const aktiv = raster.querySelector('[aria-pressed="true"]');
+    const name = aktiv ? aktiv.textContent : "Bereich wählen";
+    feld.textContent = name;
+    feld.setAttribute("aria-label", "Bereich, " + name);
+    if (aktiv) feld.style.setProperty("--h", aktiv.style.getPropertyValue("--h"));
+  };
+  feld.onclick = () => anzeige(raster.hidden);
+  raster.addEventListener("click", e => {
+    if (!e.target.closest("button")) return;
+    anzeige(false);
+    feld.focus({ preventScroll: true });
+  });
+  anzeige(false);
+}
+
+/* Formular am Plus. Das Kreuz schließt beide Blätter. Abbrechen innerhalb
+   der Aufgabe führt wie bisher zurück zum unveränderten Terminentwurf. */
+function eingabeKopf(s, aufgabe) {
+  const h = s.querySelector(".sheet__title");
+  const kopf = document.createElement("div");
+  kopf.className = "sheet__kopf";
+  h.before(kopf);
+  const zu = document.createElement("button");
+  zu.type = "button";
+  zu.className = "eingabe__zu";
+  zu.setAttribute("aria-label", "Schließen");
+  zu.innerHTML = "<svg aria-hidden='true' viewBox='0 0 24 24'><path d='M5 5l14 14M19 5L5 19'/></svg>";
+  zu.onclick = () => closeModal();
+  kopf.append(h, zu);
+  const wahl = document.createElement("div");
+  wahl.className = "wahl";
+  wahl.setAttribute("role", "group");
+  wahl.setAttribute("aria-label", "Art des Eintrags");
+  wahl.innerHTML = aufgabe
+    ? "<button type='button' id='alsTermin'>Termin</button><b aria-current='true'>Aufgabe</b>"
+    : "<b aria-current='true'>Termin</b><button type='button' id='alsAufgabe'>Aufgabe</button>";
+  kopf.after(wahl);
+}
+
 function blockSheet(draft, dayKey, opts = {}) {
   const isNew = !draft.id;
   let hakenTag = dayKey || draft.date;
@@ -12531,7 +12926,7 @@ function blockSheet(draft, dayKey, opts = {}) {
 
   modal((s, close) => {
     s.innerHTML =
-      (isNew ? "<h2 class='sheet__title'>Neuer Eintrag</h2>" + (opts.wahl ? "<div class='wahl'><b>Termin</b><button type='button' id='alsAufgabe'>Aufgabe</button></div>" : "")
+      (isNew ? "<h2 class='sheet__title'>Neuer Eintrag</h2>"
         // Kopieren steht oben neben dem Titel, nicht im Fuß: dort liegen am
         // Telefon schon zwei Zeilen Knöpfe, eine dritte verdeckte das Formular.
         : "<div class='sheet__kopf'><h2 class='sheet__title'>Eintrag bearbeiten</h2>" +
@@ -12544,15 +12939,14 @@ function blockSheet(draft, dayKey, opts = {}) {
         (isNew ? "<div id='bSchnell' class='schnell' role='status' hidden></div>" : "") + "</div>" +
       (lieblinge.length ? "<div class='sheet__row' id='bLieblingeRow'><span class='label'>" + (aktiverPlan ? "Bausteine" : "Oft geplant") + "</span>" +
         "<div class='chipset chipset--leiste' id='bLieblinge'></div></div>" : "") +
-      "<div class='sheet__row'><span class='label'>Wann?</span>" +
-        "<div class='chipset chipset--tage' id='bDays'></div>" +
+      "<div class='sheet__row eingabe__tage'>" +
+        "<div class='eingabe__datum'><label class='label' for='bDatum'>Wann?</label>" +
+          "<input class='field' id='bDatum' type='date' aria-label='Datum'></div>" +
+        "<div class='chipset chipset--tage' id='bDays' role='group' aria-label='Wochentage'></div>" +
         "<div id='bDaysHint' style='font-size:var(--t-sm);color:var(--text-faint);margin-top:6px' hidden></div>" +
-        "<div style='display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-top:8px'>" +
-          "<label class='label' for='bDatum' style='margin:0;flex:none'>Datum</label>" +
-          "<input class='field' id='bDatum' type='date' style='min-width:0;flex:1 1 160px'></div>" +
       "</div>" +
-      "<div class='sheet__row'><span class='label'>Wie genau?</span>" +
-        "<div class='chipset' id='bGenau'></div>" +
+      "<div class='sheet__row'>" +
+        "<div class='chipset' id='bGenau' role='group' aria-label='Wie genau?'></div>" +
       "</div>" +
       "<div class='sheet__row sheet__cols' id='bZeitRow'>" +
         "<div><label class='label' for='bFrom'>Von</label><input class='field' id='bFrom' type='time' step='300'></div>" +
@@ -12595,12 +12989,18 @@ function blockSheet(draft, dayKey, opts = {}) {
         "<div id='bDoneHint' style='font-size:var(--t-sm);color:var(--text-faint);margin-top:6px;line-height:1.45'></div>" +
       "</div>");
 
+    s.classList.add("eingabe");
+    if (opts.wahl) eingabeKopf(s, false);
     const title = s.querySelector("#bTitle");
     title.value = draft.title;
     const alsAufgabe = s.querySelector("#alsAufgabe");
     if (alsAufgabe) alsAufgabe.onclick = () => {
       const t = aufgabeAusEingabe(title.value.trim());
-      taskSheet({ id: uid(), title: t.title, dauer: t.dauer, areaId: t.areaId || draft.areaId, done: false, frog: false }, true);
+      const neu = opts.aufgabe ? { ...opts.aufgabe } : { id: uid(), title: t.title, dauer: t.dauer, areaId: t.areaId || draft.areaId, done: false, frog: false };
+      taskSheet(neu, true, entwurf => {
+        opts.aufgabe = entwurf;
+        alsAufgabe.focus({ preventScroll: true });
+      });
     };
     const mehrInfo = s.querySelector("#bMehrInfo");
     let ortInp, notizFeld, schritte = [], repeatMode = "none";
@@ -12631,7 +13031,7 @@ function blockSheet(draft, dayKey, opts = {}) {
           delete neu.grob; delete neu.ganztag; delete neu.teil; delete neu.dauer;
           neu.start = ein.start; neu.end = ein.end;
         }
-        close({ sofort: true }); blockSheet(neu, dayKey, { sofort: true });
+        close({ sofort: true }); blockSheet(neu, dayKey, { ...opts, sofort: true });
       };
       const lesen = () => terminAusEingabe(title.value, { start: parseTime(s.querySelector("#bFrom").value || "09:00"),
         end: parseTime(s.querySelector("#bTo").value || "10:00") || 1440 });
@@ -12670,7 +13070,7 @@ function blockSheet(draft, dayKey, opts = {}) {
         const neu = { ...draft, title: l.title, areaId: l.areaId, ortId: l.ortId, ort: l.ort };
         if (l.grob) { neu.grob = true; neu.teil = l.teil; neu.dauer = l.dauer; }
         else { delete neu.grob; neu.end = Math.min(1440, neu.start + l.dauer); }
-        close({ sofort: true }); blockSheet(neu, dayKey, { sofort: true });
+        close({ sofort: true }); blockSheet(neu, dayKey, { ...opts, sofort: true });
       };
       s.querySelector("#bLieblinge").appendChild(c);
     });
@@ -12861,6 +13261,7 @@ function blockSheet(draft, dayKey, opts = {}) {
           grob = wert === "grob";
           ganztag = wert === "ganztag";
           paintGenau(); paintTeil(); paintDauer();
+          genauWrap.querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
           paintBis();   // Funktionsdeklaration weiter unten; der Klick kommt erst danach
         };
         genauWrap.appendChild(c);
@@ -12916,6 +13317,10 @@ function blockSheet(draft, dayKey, opts = {}) {
       });
     };
     paintAreas();
+    if (opts.wahl) {
+      s.querySelector(".eingabe__tage").before(areaWrap.parentElement);
+      eingabeBereich(areaWrap);
+    }
 
     // Ort (Nutzer-Feedback 2026-11: „Orte ohne anlegen") — einfach eintippen.
     // Passt der Text zu einem gemerkten Ort, gilt dessen Fahrzeit; sonst ist
@@ -12983,11 +13388,15 @@ function blockSheet(draft, dayKey, opts = {}) {
         const c = document.createElement("button");
         c.type = "button"; c.className = "chip";
         c.setAttribute("aria-pressed", String(days.has(i)));
+        const tag = addDays(mon, i);
         c.textContent = DAY_SHORT[i];
+        c.dataset.zahl = tag.getDate();
+        c.setAttribute("aria-label", DAY_LONG[i] + ", " + tag.getDate() + ". " + MONTHS[tag.getMonth()]);
         c.onclick = () => {
           if (days.has(i)) { if (days.size > 1) days.delete(i); }
           else { if (isNew) days.add(i); else { days.clear(); days.add(i); } }
           paintDays();
+          dayWrap.children[i].focus({ preventScroll: true });
         };
         dayWrap.appendChild(c);
       }
@@ -13656,7 +14065,7 @@ function planTask(t) {
   }, iso(d));
 }
 
-function taskSheet(t, neuAnlegen = false) {
+function taskSheet(t, neuAnlegen = false, zurueck = null) {
   (neuAnlegen ? modalPush : modal)((s, close) => {
     let areaId = t.areaId || planBereiche()[0].id;
     let dauer = t.dauer || 0;
@@ -13685,6 +14094,8 @@ function taskSheet(t, neuAnlegen = false) {
       "Das Wichtigste — zuerst dran</label></div>" +
       "<div class='sheet__row' id='tkRegeln' hidden></div>";
 
+    s.classList.add("eingabe");
+    if (neuAnlegen) eingabeKopf(s, true);
     const titel = s.querySelector("#tkTitle");
     titel.value = t.title;
     titel.required = true;
@@ -13720,6 +14131,11 @@ function taskSheet(t, neuAnlegen = false) {
       });
     };
     malAreas();
+    if (neuAnlegen) {
+      const schrittZeile = schritt.closest(".sheet__row");
+      schrittZeile.before(areaWrap.parentElement, s.querySelector("#tkDauer").parentElement);
+      eingabeBereich(areaWrap);
+    }
 
     const dWrap = s.querySelector("#tkDauer");
     const dHint = s.querySelector("#tkDauerHint");
@@ -13759,6 +14175,14 @@ function taskSheet(t, neuAnlegen = false) {
     regelnToggle.textContent = "Wann genau? ⌄";
     const regelnBody = s.querySelector("#tkRegeln");
     const regeln = regelnEditor(regelnBody, t, null);
+    if (neuAnlegen) s.querySelector("#alsTermin").onclick = () => {
+      // Nur den lokalen Entwurf behalten. Der Wechsel löst weder Speichern
+      // noch die Auswahl des wichtigsten Eintrags im Plan aus.
+      regeln.commit();
+      close();
+      if (zurueck) zurueck({ ...t, title: titel.value, areaId, dauer, frog: wichtig,
+        frist: fristFeld.value, schritt: schritt.value, notiz: notiz.value });
+    };
     regelnToggle.onclick = () => {
       const open = regelnBody.hidden;
       regelnBody.hidden = !open;
@@ -13794,7 +14218,7 @@ function taskSheet(t, neuAnlegen = false) {
       if (notiz.value.trim()) t.notiz = notiz.value.trim().slice(0, 2000); else delete t.notiz;
       t.areaId = areaId;
       if (dauer) t.dauer = dauer; else delete t.dauer;
-      if (wichtig && !t.frog) state.tasks.forEach(x => { if (bereichImPlan(x.areaId)) x.frog = false; });
+      if (wichtig && (neuAnlegen || !t.frog)) state.tasks.forEach(x => { if (bereichImPlan(x.areaId)) x.frog = false; });
       t.frog = wichtig;
       const geplant = aufgabenBlock(t);
       if (geplant) { geplant.title = t.title; geplant.areaId = areaId; geplant.frog = wichtig; }
@@ -14001,11 +14425,6 @@ function currentDayIso() { return iso(addDays(mondayOf(anchor), selectedDayIdx))
    Datenverlust. */
 /* Waldlicht. Die Zeitabschnitte entsprechen gruss(). Helle und dunkle
    Geräteeinstellungen bleiben von der Uhrzeit unabhängig wählbar. */
-function tageslicht(d = new Date()) {
-  const min = d.getHours() * 60 + d.getMinutes();
-  return min < 300 || min >= 1290 ? "nacht" : min < 660 ? "morgen" : min < 1080 ? "mittag" : "abend";
-}
-
 function restzeit(min) {
   if (min < 60) return min + " min";
   return Math.floor(min / 60) + " Std." + (min % 60 ? " " + min % 60 + " Min." : "");
@@ -14112,20 +14531,27 @@ function renderAgenda() {
       + "<b class='num'>" + fertigZahl + "/" + eintraege.length + "</b></span>"
     : "";
   const grussText = heute ? gruss() : "";
-  let html = "<div class='agenda__kopfzeile" + (heute ? " wald" : "") + (grussText.length > 22 ? " is-lang" : "") + "'><div class='agenda__label'>" + (heute ? "Heute" : DAY_LONG[dayIdx]) + " zählt</div>"
+  let html = "<div class='agenda__kopfzeile" + (heute ? " wald" : "") + (grussText.length > 22 ? " is-lang" : "") + "'><span class='agenda__label'>" + (heute ? "Heute" : DAY_LONG[dayIdx]) + " zählt</span>"
     + (heute ? "<span class='agenda__gruss'>" + escapeHtml(grussText) + "</span>" : "") + fortHtml + "</div>"
     + (heute && licht === "nacht" ? "<button type='button' id='waldNacht' class='nachtkarte'>" + kaffeeKatze(true)
       + "<span><b>Für dich" + (nutzerName() ? ", " + escapeHtml(nutzerName()) : "") + "</b>Ein Gedanke zur Nacht</span><span aria-hidden='true'>›</span></button>" : "")
     + "<button type='button' class='agenda__frog' id='agendaFrog'>"
-    + (wichtig ? "<span class='agenda__frogtext'>" + escapeHtml(wichtig.title) + "</span>" : "Schwerpunkt wählen") + "</button>"
+    + (wichtig ? "<span class='agenda__frogtext'>" + escapeHtml(wichtig.title) + "</span>" : "<span class='agenda__frogtext'>Schwerpunkt wählen</span>") + "</button>"
     + (wichtig && wichtig.schritt ? "<div class='agenda__step'><b>Erster Schritt:</b> " + escapeHtml(wichtig.schritt) + "</div>" : "");
 
   const laufend = heute
     ? eintraege.find(e => !e.grob && e.block.start <= jetzt && jetzt < e.block.end)
     : null;
+  const feierabendRuhe = restSpans().filter(r => r.end >= 1440).map(r => r.start);
+  const feierabend = Math.min(state.settings.dayEnd * 60, ...(feierabendRuhe.length ? feierabendRuhe : [1440]));
+  const tagMeta = heute ? dayMetaLesen(dayKey) : null;
+  const offenHeute = heute ? eintraege.filter(e => !istErledigt(e.block, dayKey)) : [];
+  const abschlussAktiv = heute && jetzt >= feierabend && !tagMeta?.abschlussWeg && offenHeute.length > 0;
   const danach = eintraege.filter(e => {
     if (e === laufend) return false;
     if (!heute) return true;
+    // Ein offener Eintrag ohne Uhrzeit gehört abends in genau eine Liste.
+    if (abschlussAktiv && (e.grob || e.block.ganztag) && offenHeute.includes(e)) return false;
     if (e.block.ganztag) return true;
     return e.grob ? abschnittVon(e.block.teil).bis > jetzt : e.block.start > jetzt;
   });
@@ -14165,7 +14591,6 @@ function renderAgenda() {
       + "</div>"
     : "";
 
-  const offenHeute = heute ? eintraege.filter(e => !istErledigt(e.block, dayKey)) : [];
   if (!laufend && !danach.length) {
     // Ein bewusst freigehaltener Tag ohne Eintraege sieht sonst wortgleich
     // aus wie ein einfach vergessener — samt "Vorschlagen"-Knopf, der hier
@@ -14181,7 +14606,7 @@ function renderAgenda() {
         + (heutigeVorschlaege.length === 1 ? " Vorschlag" : " Vorschläge") + " für diesen Tag.</div>"
         + vorschlagHtml;
     } else if (offenHeute.length) {
-      html += "<div class='empty'><b>Keine weiteren Termine</b>"
+      html += "<div class='empty restmeldung'><b>Keine weiteren Termine</b>"
         + (offenHeute.length === 1 ? "Ein Eintrag ist noch offen." : offenHeute.length + " Einträge sind noch offen.") + "</div>" + vorschlagHtml;
     } else {
       html += "<div class='empty'><b>" + (eintraege.length ? "Nichts mehr offen" : "Noch nichts geplant") + "</b>"
@@ -14298,22 +14723,21 @@ function renderAgenda() {
   // geteilt — dieselbe kleine Dopplung trägt der Code schon zweimal (dort
   // und in slotScore). dayMeta().abschlussWeg blendet für den Rest des Tages
   // aus, genau wie .frei/.energy/.erststartSpaeter kein eigener Speicher.
-  const feierabendRuhe = restSpans().filter(r => r.end >= 1440).map(r => r.start);
-  const feierabend = Math.min(state.settings.dayEnd * 60, ...(feierabendRuhe.length ? feierabendRuhe : [1440]));
-  const tagMeta = heute ? dayMetaLesen(dayKey) : null;
-
-  if (heute && jetzt >= feierabend && !(tagMeta && tagMeta.abschlussWeg) && offenHeute.length) {
-    html += "<div class='agenda__label'>Tagesabschluss</div>"
+  if (abschlussAktiv) {
+    html += "<div class='agenda__label abschlussTitel'>Tagesabschluss</div>"
       + "<div class='abschlussliste'>"
       + offenHeute.map(e => {
           const b = e.block, a = areaById(b.areaId);
-          const zeit = e.grob ? ungefaehrText(b) : fmtTime(b.start);
+          const titel = escapeHtml(b.title || a.name);
+          const zeit = b.ganztag ? "Ganztags" : e.grob ? abschnittVon(b.teil).kurz : fmtTime(b.start);
+          const detail = b.ort && b.ort !== (b.title || a.name) ? b.ort
+            : b.ganztag ? "" : e.grob ? fmtDur(dauerVon(b)) : "bis " + fmtTime(b.end);
           return "<div class='abschlussrow' style='--h:" + a.hue + "'>"
-            + "<div class='abschlussrow__title'><span class='goal__dot'></span>"
-            + escapeHtml(b.title || a.name)
-            + "<span class='abschlussrow__zeit num'>" + zeit + "</span></div>"
+            + "<button type='button' class='abschlussrow__title' aria-expanded='false'>"
+            + "<span class='abschlussrow__zeit num'>" + (zeit || "Flexibel") + "</span>"
+            + "<span>" + titel + "<small>" + escapeHtml(detail) + "</small></span></button>"
+            + "<button type='button' class='abschlussHaken' data-abschluss='ab' data-id='" + b.id + "' aria-label='Abhaken: " + titel + "'></button>"
             + "<div class='abschlussrow__acts'>"
-            + "<button type='button' class='btn btn--sm' data-abschluss='ab' data-id='" + b.id + "'>Abhaken</button>"
             + "<button type='button' class='btn btn--sm' data-abschluss='schieben' data-id='" + b.id + "'>Schieben</button>"
             + "<button type='button' class='btn btn--sm' data-abschluss='aufgabe' data-id='" + b.id + "'>Zu Aufgaben</button>"
             + "</div></div>";
@@ -14321,21 +14745,28 @@ function renderAgenda() {
       + "</div>"
       + "<button type='button' class='btn btn--sm btn--ghost' id='abschlussWeg' style='width:100%'>Für heute ausblenden</button>";
   }
+  if (heute && licht === "nacht") {
+    html += "<button type='button' class='btn btn--ghost' id='morgenZeigen'>Morgen ansehen &nbsp; ›</button>";
+  }
 
   box.innerHTML = html;
+  box.querySelectorAll(".abschlussrow__title").forEach(b => {
+    b.onclick = () => b.setAttribute("aria-expanded", String(b.getAttribute("aria-expanded") !== "true"));
+  });
+  const morgen = $("#morgenZeigen");
+  if (morgen) morgen.onclick = () => {
+    anchor = addDays(new Date(), 1);
+    selectedDayIdx = (anchor.getDay() + 6) % 7;
+    renderAll();
+    $(".panel").scrollTop = 0;
+    $("#todayBtn").focus({ preventScroll: true });
+  };
 
   const kopfEl = box.querySelector(".agenda__kopfzeile");
   if (kopfEl) geheimTippRegistrieren(kopfEl);
   if (heute && kopfEl) {
     waldZeichnen(kopfEl, licht);
-    const pfote = document.createElement("button");
-    pfote.type = "button";
-    pfote.className = "pfote";
-    pfote.title = "Kleiner Geheimpunkt";
-    pfote.setAttribute("aria-label", pfote.title);
-    pfote.innerHTML = "<svg viewBox='0 0 24 24' aria-hidden='true'><ellipse cx='4' cy='9' rx='2' ry='3'/><ellipse cx='9' cy='5' rx='2' ry='3'/><ellipse cx='15' cy='5' rx='2' ry='3'/><ellipse cx='20' cy='9' rx='2' ry='3'/><path d='M6 14Q12 5 18 14C23 21 18 23 14 21Q12 20 10 21C6 23 1 21 6 14'/></svg>";
-    pfote.onclick = e => { e.stopPropagation(); geheimTippN = 0; geheimSheet(); };
-    kopfEl.appendChild(pfote);
+    if (!kompakt.matches) kopfEl.append(kopfPfote);
     if ($("#waldNacht")) $("#waldNacht").onclick = geheimSheet;
   }
 
@@ -14346,6 +14777,20 @@ function renderAgenda() {
     hero.onclick = () => fokusSheet(hero.dataset.id, dayKey);
     hero.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fokusSheet(hero.dataset.id, dayKey); } };
   }
+  if (kompakt.matches) {
+    const frog = $("#agendaFrog"), label = kopfEl.querySelector(".agenda__label");
+    frog.prepend(label);
+    frog.insertAdjacentHTML("beforeend", "<span aria-hidden='true'>›</span>");
+    const fort = kopfEl.querySelector(".agenda__fort");
+    const ziel = box.querySelector(".abschlussTitel") || box.querySelector(":scope > .agenda__label") || label;
+    if (fort) {
+      ziel.dataset.stand = fort.getAttribute("aria-label");
+      fort.remove();
+    }
+  }
+  // Erst nach dem Neuzeichnen der Vorschlagsleiste die Farbe auslesen.
+  // Sonst beginnt am neuen Knopf eine Animation mit dem alten Akzent.
+  if (kompakt.matches) queueMicrotask(statusleisteFaerben);
   const vorschlagBtn = $("#agendaVorschlag");
   if (vorschlagBtn) vorschlagBtn.onclick = () => verteilenMitGate(() => {
     const r = buildSuggestions();
@@ -14559,6 +15004,9 @@ function renderEnergy() {
   document.querySelectorAll(".energy__opt").forEach(b => {
     b.setAttribute("aria-pressed", String(b.dataset.lvl === lvl));
   });
+  const formStufe = $("#formStufe");
+  formStufe.textContent = document.querySelector(".energy__opt[aria-pressed=true]")?.textContent.trim() || "";
+  $("#formZeigen").dataset.lvl = lvl || "";
   const d = addDays(mondayOf(anchor), selectedDayIdx);
   $("#energyDay").textContent = DAY_LONG[selectedDayIdx] + ", " + d.getDate() + "." + (d.getMonth() + 1) + ".";
   // v1.32: „Das Wichtigste: …" stand hier ein zweites Mal — dieselbe Karte
@@ -16609,7 +17057,127 @@ $("#waage").onclick = e => {
   freizeitGesicht = "belegt"; freizeitSheet();
 };
 $("#monthBtn").onclick = () => monatSheet();
-$("#wochenListe").onclick = () => { freizeitGesicht = "belegt"; freizeitSheet(); };
+/* Am Telefon wandern die echten Schalter mit ihren Listenern in die kurze
+   Zeile. So funktionieren auch Zurückspringen, Fokus und ein Gerätewechsel. */
+function kurzkopfZeichnen() {
+  if (!kompakt.matches) return;
+  const mo = mondayOf(anchor), so = addDays(mo, 6), d = addDays(mo, selectedDayIdx);
+  const titel = mview === "plan" ? "KW " + isoWeek(mo)
+    : mview === "heute" ? DAY_LONG[selectedDayIdx] + ", " + d.getDate() + ". " + MONTHS[d.getMonth()]
+    : mview === "ziele" ? "Wochenziele" : "Aufgaben";
+  $("#anzeige span").textContent = titel;
+  const plan = $("#anzeige .kurzPlan");
+  plan.hidden = !aktiverPlan;
+  if (aktiverPlan) plan.textContent = planInfo(aktiverPlan).emoji || "•";
+  $("#anzeige").setAttribute("aria-label", titel + (aktiverPlan ? " · " + planInfo(aktiverPlan).name : "") + " · Kalender und Pläne");
+  $("#zeitraumText").textContent = mo.getDate() + "."
+    + (mo.getMonth() === so.getMonth() ? "" : " " + MONTHS[mo.getMonth()].slice(0, 3) + ".")
+    + " – " + so.getDate() + ". " + MONTHS[so.getMonth()];
+  $("#todayBtn").hidden = currentDayIso() === iso(new Date());
+}
+function kopfAuf(offen) {
+  document.body.classList.toggle("mehrKopf", offen);
+  $("#anzeige").setAttribute("aria-expanded", String(offen));
+  statusleisteFaerben();
+  kopfhoeheMessen();
+  bandAusrichten(null);
+}
+function kopfEinrichten() {
+  kopfAuf(false);
+  listeSchliessen();
+  const liste = $("#wochenListe");
+  if (kompakt.matches) {
+    $("#kurzkopf").append($("#todayBtn"), kopfPfote, $("#settingsBtn"));
+    $(".zeitraum").append(liste);
+    liste.removeAttribute("aria-haspopup");
+    liste.setAttribute("aria-controls", "wochenTage");
+    kurzkopfZeichnen();
+  } else {
+    $("#langkopf").append($("#todayBtn"), $("#settingsBtn"));
+    $("#tagModus").append(liste);
+    liste.setAttribute("aria-haspopup", "dialog");
+    liste.removeAttribute("aria-controls");
+  }
+}
+kompakt.addEventListener("change", () => { kopfEinrichten(); renderAll(); });
+$("#anzeige").onclick = () => kopfAuf(!document.body.classList.contains("mehrKopf"));
+const kopfPfote = $("#kopfPfote");
+kopfPfote.onclick = () => { geheimTippN = 0; geheimSheet(); };
+$("#formZeigen").onclick = e => {
+  const b = e.currentTarget;
+  b.setAttribute("aria-expanded", String(b.getAttribute("aria-expanded") !== "true"));
+  if (b.getAttribute("aria-expanded") === "true") $("#formWahl").scrollIntoView({ block: "nearest" });
+};
+
+/* Die sieben Tage nutzen dieselben Zusagen und dieselbe Zeitbilanz wie
+   die Wochenübersicht. Vorschläge kosten bis zur Annahme keine freie Zeit. */
+function listenKnopf() {
+  const b = $("#wochenListe");
+  if (!kompakt.matches) { b.textContent = "Liste"; b.removeAttribute("aria-expanded"); return; }
+  b.setAttribute("aria-expanded", String(listeOffen));
+  const symbol = listeOffen
+    ? "M3 4h18v16H3zM3 9h18M9 9v11M15 9v11"
+    : "M10 5h11m-11 7h11m-11 7h11M2 4l2 2 3-4M2 11l2 2 3-4M2 18l2 2 3-4";
+  b.innerHTML = "<svg aria-hidden='true' viewBox='0 0 24 24'><path d='" + symbol + "'/></svg>"
+    + (listeOffen ? mobilTage === 3 ? "3 Tage" : "Tag" : "Liste");
+}
+function listeSchliessen() {
+  listeOffen = false;
+  document.body.classList.remove("ist-liste");
+  $("#wochenTage").hidden = true;
+  listenKnopf();
+}
+function renderWochenListe() {
+  const mon = mondayOf(anchor), w = wochenWaage(mon);
+  $("#wochenBilanz").innerHTML = "<span><b>" + fmtDur(w.verplant) + " verplant</b><span>"
+    + fmtDur(w.frei) + " frei</span></span>" + waageTeile(w).bar;
+  const box = $("#wochenZeilen");
+  for (let i = 0; i < 7; i++) {
+    const d = addDays(mon, i), key = iso(d);
+    const { echt, sug } = wochenzeileEintraege({ d, i, key });
+    const erster = echt[0]?.block;
+    const titel = erster ? erster.title || areaById(erster.areaId).name
+      : istFrei(key) ? "Bewusst frei" : "Noch nichts geplant";
+    const zeit = !erster ? "" : erster.ganztag ? "Ganztägig"
+      : erster.grob ? ungefaehrText(erster, " · ") : fmtTime(erster.start) + " – " + fmtTime(erster.end);
+    const detail = [zeit, echt.length > 1 ? "+" + (echt.length - 1) + " weitere" : "",
+      sug.length ? sug.length + (sug.length === 1 ? " Vorschlag" : " Vorschläge") : ""].filter(Boolean).join(" · ");
+    const frei = Math.max(0, w.wach / 7 - echt.reduce((sum, e) => sum + dauerVon(e.block), 0));
+    const b = box.children[i] || box.appendChild(document.createElement("button"));
+    b.type = "button";
+    b.setAttribute("aria-pressed", String(i === selectedDayIdx));
+    if (key === iso(new Date())) b.setAttribute("aria-current", "date");
+    else b.removeAttribute("aria-current");
+    b.innerHTML = "<span>" + DAY_SHORT[i] + "<b>" + d.getDate() + "</b></span>"
+      + "<span><b>" + escapeHtml(titel) + "</b>" + (detail ? "<small>" + escapeHtml(detail) + "</small>" : "") + "</span>"
+      + "<small>" + fmtDur(frei) + " frei</small><span aria-hidden='true'>›</span>";
+    b.onclick = () => {
+      selectedDayIdx = i;
+      listeSchliessen();
+      renderAll();
+      bandAusrichten(null, true);
+      $("#daySwitch [aria-pressed=true]")?.focus({ preventScroll: true });
+    };
+  }
+}
+function belegteZeiten() { freizeitGesicht = "belegt"; freizeitSheet(); }
+$("#wochenBilanz").onclick = belegteZeiten;
+$("#wochenZusage").onclick = () => zusageSheet();
+$("#wochenListe").onclick = () => {
+  if (!kompakt.matches) { belegteZeiten(); return; }
+  if (listeOffen) {
+    listeSchliessen();
+    renderGrid(); renderLoose(); renderDaySwitch();
+  } else {
+    listeOffen = true;
+    document.body.classList.add("ist-liste");
+    $("#wochenTage").hidden = false;
+    $("#wochenTage").scrollTop = 0;
+    listenKnopf();
+    renderWochenListe();
+  }
+  kopfAuf(false);
+};
 $("#tagZusage").onclick = () => zusageSheet();
 $("#todayBtn").onclick = () => {
   anchor = new Date();
@@ -16762,115 +17330,187 @@ function kaffeeKatze(klein = false) {
 
 let geheimRaveTimer = null;
 
-/* Originaler Kurz-Rave in g-Moll. 150 BPM, 16 Takte, 25,6 Sekunden.
-   Der Beat liegt im Audiopuffer, nicht im Takt eines JS-Timers. Nur auf
-   Wunsch rechnen, in kleinen Etappen, damit Mobilgeräte bedienbar bleiben. */
-async function geheimRaveSpur(ctx, aktiv) {
-  const hz = 32000, schlag = hz * 60 / 150, takt = schlag * 4;
-  const spur = ctx && ctx.createBuffer(2, 16 * takt, hz);
-  const kanal = i => spur ? spur.getChannelData(i) : new Float32Array(16 * takt);
-  const links = kanal(0), rechts = kanal(1);
-  const { sin, exp, tanh, PI } = Math, kreis = 2 * PI;
-  const ton = midi => 440 * 2 ** ((midi - 69) / 12);
-  const rampe = x => Math.max(0, Math.min(1, x));
-  let seed = 41;
-  const rauschen = () => ((seed = Math.imul(1664525, seed) + 1013904223 >>> 0) / 2147483648) - 1;
+/* Espresso · 200 BPM, 16 Takte, 19,2 Sekunden. Identische 16-Bit-Spur für
+   Web Audio und WAV. Die Synthese mit doppelter Abtastrate arbeitet taktweise,
+   damit nicht beide 96-kHz-Spuren für das ganze Stück im Speicher liegen. */
+let espressoPcm = null;
 
-  // Die Kick besteht aus einem kurzen Schlag und einem gestimmten,
-  // verzerrten Ausklang. Der saubere Tiefbass bleibt in der Mitte.
-  function kick(bass) {
-    const daten = new Float32Array(schlag);
-    let p = 0, filter = 0;
+async function espressoMischen(aktiv) {
+  const hz = 96000, schlag = hz * 60 / 200, takt = schlag * 4, laenge = takt * 16;
+  const { exp, sin, tanh, abs } = Math, kreis = Math.PI * 2;
+  const rampe = x => Math.max(0, Math.min(1, x));
+  const ton = midi => 440 * 2 ** ((midi - 69) / 12);
+  const saege = x => 2 * (x - Math.floor(x)) - 1;
+  let seed = 92654;
+  const rauschen = () => (seed = Math.imul(seed, 1664525) + 1013904223 | 0) / 2147483648;
+  const pause = () => window.scheduler?.yield ? window.scheduler.yield() : new Promise(fertig => setTimeout(fertig, 0));
+  const grund = [30, 26, 33, 28];
+  const akkorde = [[54,57,61,68], [54,57,62,69], [52,57,61,64], [52,56,59,66]];
+  const melodie = [[73,76,73,69], [74,73,69,66], [69,73,76,80], [76,71,68,71]];
+
+  // Die Startphasen aller Stimmen stehen schon vor den Kicks fest.
+  const partitur = Array.from({ length: 16 }, (_, bar) => {
+    const noten = [];
+    function note(start, dauer, midi, pegel, pan, farbe, stimmung) {
+      noten.push({ start, dauer, schritt: ton(midi) * stimmung / hz, phase: .5 * rauschen(),
+        links: pegel * Math.sqrt(1 - pan), rechts: pegel * Math.sqrt(1 + pan), farbe });
+    }
+    if (bar < 4 || bar >= 12 || bar % 4 === 0) {
+      for (const midi of akkorde[bar % 4]) {
+        for (let z = -2; z <= 2; z++) {
+          note(0, bar === 3 ? takt * .72 : takt, midi, bar < 4 ? .034 : .024, z * .46,
+            bar < 4 ? .25 : .8, 1 + z * .0045);
+        }
+      }
+    }
+    if (bar < 8 || bar >= 12) {
+      const einsatz = bar < 4 ? [0,6,8,11] : [0,3,7,10];
+      for (let i = 0; i < 4; i++) {
+        if ((bar === 3 || bar === 7) && i >= 2) break;
+        for (let v = -3; v <= 3; v++) {
+          note(einsatz[i] * schlag / 4, schlag * (i === 0 ? 1.2 : .69),
+            melodie[bar % 4][i] + (v === 0 ? -12 : 0), bar < 4 ? .06 : bar >= 12 ? .056 : .039,
+            v * .28, bar < 4 ? .48 : 1, 1 + v * .0039);
+        }
+      }
+    }
+    return noten;
+  });
+
+  // Kurzer, steiler Frequenzabfall, dazu drei unterschiedliche verzerrte Ausklänge.
+  function kick(midi, typ) {
+    const k = new Float64Array(schlag), freq = ton(midi);
+    const form = [6, 10, 18][typ], farbe = [.12, .26, .42][typ];
+    let p = 0, lp = 0, dc = 0;
     for (let i = 0; i < schlag; i++) {
       const t = i / hz;
-      p += kreis / hz * (bass + 880 * exp(-900*t) + 217 * exp(-96*t) + 65 * exp(-35*t));
-      const sub = sin(p);
-      const knack = (sin(2.2 * p) + rauschen()) * exp(-215*t);
-      const wucht = tanh(3.6 * (sub + knack * .5)) * exp(-25*t);
-      const druck = rampe((t - .028) * 20) * rampe((.39 - t) * 14);
-      const farbe = 2.3 * exp(-13*t) + .48 + .48 * sin(t * 19);
-      const welle = tanh(5.5 * (sub + .55 * sin(p*2) + farbe * sin(p*3 + sub)));
-      filter += (.20 + .61 * exp(-17*t)) * (welle - filter);
-      daten[i] = rampe(i/9) * (wucht + .25 * knack + druck * (.42 * sub + .43 * filter + .12 * sin(p * 8 + 4 * sub)));
+      p += kreis / hz * (freq + 1180 * exp(-980*t) + 320 * exp(-121*t) + 55 * exp(-41*t) + 4 * exp(-21*t));
+      const s = sin(p), m = sin(2*p + .75*s), attack = exp(-19*t);
+      const tick = exp(-240*t) * (.32 * rauschen() + sin(t*8000) * .26);
+      const high = sin(form*p + 4*m + 6*exp(-28*t)*s);
+      const z = tanh(3.2 * (.68*s + .52*m + .19*high + .29*sin(3*p + 4.3*s - 1.6*m)));
+      const fuzz = sin(p*form/2 + z*2.7 + sin(7*p));
+      const tail = tanh(2.6 * (s + .57*z + .26*fuzz + .18*sin(3*p + sin(p)*2)));
+      const pump = rampe((t - .028)*26), env = rampe((.3 - t)*24);
+      const thump = 1.02 * tanh(3*(s + .33*m)) * attack + tick;
+      const grit = .47*z + .16*high + .21*tail + .11*fuzz;
+      lp += (farbe + .32*exp(-30*t)) * (grit - lp);
+      const screech = sin(p*2 + 5*s + z*2.2) * exp(-21*t);
+      const mono = thump + .26*screech + pump * (.78*s + .62*lp + .13*m);
+      dc += .0006 * (mono - dc);
+      k[i] = rampe(i/25) * env * (mono - dc);
     }
-    return daten;
+    return k;
   }
-  const grund = [31, 27, 34, 29]; // G, Es, B, F
-  const kicks = grund.map(n => kick(ton(n)));
-  const akkorde = [[55,58,62], [55,58,63], [53,58,62], [53,57,60]];
-  // Melodie als [Sechzehntel, Länge, MIDI-Ton].
-  const thema = [
-    [[0,3,74],[3,2,70],[6,2,67],[8,3,74],[12,2,75],[14,2,77]],
-    [[0,5,79],[6,2,77],[8,3,75],[11,2,74],[14,2,70]],
-    [[0,3,74],[3,3,77],[7,1,74],[8,3,70],[12,2,72],[14,2,74]],
-    [[0,4,72],[5,2,69],[8,3,65],[12,2,69],[14,2,72]],
-    [[0,2,72],[3,2,74],[6,2,77],[8,3,81],[11,2,77],[14,2,72]]
-  ];
-  // Zwei leicht gegeneinander verstimmte Sägezähne pro Stereoseite.
-  // Weicher Übergang am Ende jeder Schwingung gegen scharfe Obertöne.
-  function saege(p) {
-    p -= Math.floor(p);
-    return 2 * p - 1 + rampe(1 - p * 21) - rampe(1 - (1 - p) * 21);
+  const kicks = [];
+  for (const midi of grund) {
+    const satz = [];
+    for (let typ = 0; typ < 3; typ++) {
+      await pause();
+      if (!aktiv()) return null;
+      satz.push(kick(midi, typ));
+    }
+    kicks.push(satz);
   }
-  const echo = schlag * 3 / 4, hall = new Float32Array(echo);
-  let tief = 0, alt = 0, wind = 0;
-  for (let bar = 0; bar < 16; bar++) {
+
+  const links = new Float64Array(takt), rechts = new Float64Array(takt);
+  const echo = schlag * .75;
+  const hallL = new Float64Array(echo), hallR = new Float64Array(echo);
+  const kanal = () => ({ pcm: new Int16Array(laenge / 2), dc: 0, vor: 0 });
+  const l = kanal(), r = kanal();
+  // Tiefpass und Gleichanteil über die Taktgrenze hinweg fortsetzen.
+  function ausgeben(quelle, ziel, start) {
+    for (let i = 0; i < takt; i += 2) {
+      const v = .25 * (ziel.vor + 2 * quelle[i] + quelle[i + 1]);
+      ziel.vor = quelle[i + 1];
+      ziel.dc += .001 * (v - ziel.dc);
+      ziel.pcm[(start + i) / 2] = Math.round((v - ziel.dc) * 32767);
+    }
+  }
+  let hpf = 0, slow = 0;
+  for (let bar = 0; bar < partitur.length; bar++) {
+    await pause();
     if (!aktiv()) return null;
-    const k = bar % 4, pause = bar >= 8 && bar <= 11;
-    const anlauf = bar === 11, wechsel = bar === 7 || bar === 15;
-    const akkord = akkorde[k].map(ton);
-    const noten = thema[bar === 7 || bar === 11 ? 4 : k].map(([von, dauer, midi]) => ({
-      von: von * schlag / 4, laenge: dauer * schlag / 4,
-      f: ton(midi - (pause ? 12 : 0))
-    }));
-    let note = 0, l = 0, r = 0;
-    for (let i = 0; i < takt; i++) {
-      const j = bar * takt + i, beat = Math.floor(i / schlag);
-      const b = i % schlag, t = b / hz, sek = i / hz;
-      const ende = wechsel && beat === 3;
-      const neu = bar === 0 || bar === 4 || bar === 12;
-      const luft = rauschen(), hoch = luft - alt;
-      alt = luft;
-      const roll = ende ? schlag / 2 : schlag;
-      let drums = pause ? 0 : kicks[k][b % roll] * rampe((roll - b % roll)/350);
-      // Offbeat-Hat, drei dicht gesetzte Claps und ein Snare-Wirbel vor dem Drop.
-      const hat = (b + schlag/2) % schlag / hz;
-      const sn = anlauf ? (i % (schlag / (beat < 2 ? 2 : 4))) / hz : t;
-      tief += .51 * (luft - tief);
-      const klatsch = exp(-24*sn) + .6*exp(-190*(sn % .013)) * rampe((.039-sn)*150);
-      if (anlauf || (beat%2 && !pause)) {
-        drums += (anlauf ? .18 + .18*sek : .43) * (tief * klatsch + .55 * sin(1310*sn) * exp(-32*sn));
+    const start = bar * takt;
+    links.fill(0); rechts.fill(0);
+    let seit = performance.now();
+    for (const n of partitur[bar]) {
+      let lp = 0;
+      for (let i = 0; i < n.dauer; i++) {
+        const x = i / hz, k = n.start + i, p = n.phase + x * n.schritt * hz;
+        const env = rampe(90*x) * rampe((n.dauer-i)/hz*15);
+        const duck = bar < 4 ? .98 : .15 + .85 * rampe((k % schlag/hz - .018)/.13);
+        const v = .66 * saege(p) + .21 * saege(p*2) + .55 * sin(kreis*p);
+        lp += (.037 + n.farbe * (.08 + .22 * exp(-x*16))) * (v - lp);
+        const wert = lp * env * duck * (.35 + .65 * exp(-4*x));
+        links[k] += n.links * wert;
+        rechts[k] += n.rechts * wert;
       }
-      if (!pause) drums += hoch * (.11 * exp(-32*hat) + .041 * exp(-90*(t % .1)));
-      if (neu) drums += hoch * .125 * exp(-4*sek);
-      if (bar === 10 || anlauf || wechsel) {
-        const auf = anlauf ? .5 + i/takt/2 : i/takt/2;
-        wind += (.01 + .4 * auf**3) * (luft - wind);
-        drums += wind * auf * .52 + .1*auf*auf*sin(2*PI*sek*(200 + 620*auf));
+      if (performance.now() - seit > 10) {
+        await pause();
+        if (!aktiv()) return null;
+        seit = performance.now();
       }
-      const pump = pause ? .84 : .13 + .87 * rampe((t-.01)/.13);
-      let flaeche = 0;
-      for (const f of akkord) flaeche += saege(sek*f) + .46 * saege(sek * f * 2.01);
-      flaeche *= .067 * pump;
-      if (note + 1 < noten.length && i >= noten[note+1].von) note++;
-      const n = noten[note], x = (i - n.von) / hz, p = x * n.f;
-      const huelle = rampe(x * 270) * rampe((n.laenge/hz - x)*24);
-      const offen = (pause ? .08 : .26) + .42 * exp(-12*x);
-      const mitte = .85 * saege(p) + .46 * saege(2*p) + .28 * sin(p*kreis) + .30 * saege(p/2);
-      l += offen * (mitte + .63 * saege(p * .993) + .55 * saege(p * 1.016) + .32 * saege(p * 1.991) - l);
-      r += offen * (mitte + .63 * saege(p * 1.006) + .55 * saege(p * .984) + .32 * saege(p * 2.018) - r);
-      const laut = (.14 + pump * .18) * huelle;
-      const antwort = hall[j % echo];
-      hall[j % echo] = laut * (l+r) * .19 + .38 * antwort;
-      const basis = drums + flaeche;
-      const master = .45 * rampe(i/28) * rampe((takt-i)/160);
-      links[j] = master * tanh(1.13 * (basis + l * laut + .8 * antwort));
-      rechts[j] = master * tanh(1.13 * (basis + r * laut + antwort));
     }
-    // Zwischen den Takten darf der Browser zeichnen und Stopps verarbeiten.
-    await new Promise(fertig => setTimeout(fertig, 0));
+    // Stereo-Echo mit drei Vierteln eines Schlags Verzögerung.
+    for (let i = 0; i < takt; i++) {
+      const j = (start + i) % echo;
+      links[i] += .31 * hallR[j];
+      rechts[i] += .29 * hallL[j];
+      hallL[j] = links[i]; hallR[j] = rechts[i];
+    }
+    const typ = bar < 8 ? 0 : bar < 10 ? 2 : 1;
+    const bass = ton(grund[bar % 4]);
+    for (let beat = 0; beat < 4; beat++) {
+      const q = bar * 4 + beat;
+      const roll = [30,45,62].includes(q) ? 2 : [31,46,63].includes(q) ? 3 : 1;
+      const len = schlag / roll;
+      for (let i = 0; i < schlag; i++) {
+        const j = beat * schlag + i, k = start + j, t = i / hz, x = k / hz, noise = rauschen();
+        hpf += .34 * (noise - hpf);
+        slow += .07 * (noise - slow);
+        const high = noise - hpf, mid = hpf - slow;
+        let hit = 0;
+        if (q < 15) {
+          const xx = (k % (q < 8 ? schlag*2 : q < 12 ? schlag : schlag/2)) / hz;
+          hit += (.1+x*.041) * (mid*1.65 + sin(1350*xx + 13*(1-exp(-85*xx)))) * exp(-27*xx);
+          hit += rampe((x-2.4)/2.1)**3 * (.36*mid + .09*sin(kreis*(210*x + 160*x*x)));
+          hit += .23 * sin(x*kreis*bass) * rampe(i/220) * rampe((schlag-i)/450);
+        } else if (q === 15) {
+          hit += .05 * mid * exp(-18*t);
+        } else {
+          if (q !== 47 && q !== 39) hit = kicks[bar % 4][typ][i % len] * rampe((len-i%len)/460);
+          hit += .09 * high * exp(-28*((i + schlag/2)%schlag/hz));
+          if (q % 2) hit += .19 * mid * (exp(-30*t) + .64*exp(-60*abs(t-.014)));
+          if (q % 16 === 0) hit += .22 * high * exp(-4*t);
+          if (q === 39 || q === 47) hit += .11 * sin(t*4000 - 5000*t*t) * exp(-11*t);
+        }
+        const master = rampe(k/640) * rampe((laenge-k)/4800) * .452;
+        links[j] = master * tanh((links[j] + .87*hit) * 1.13);
+        rechts[j] = master * tanh((rechts[j] + .87*hit) * 1.13);
+      }
+    }
+    ausgeben(links, l, start);
+    ausgeben(rechts, r, start);
   }
-  return spur || raveWav(links, rechts, hz);
+  return { links: l.pcm, rechts: r.pcm, hz: hz / 2 };
+}
+
+async function geheimRaveSpur(ctx, aktiv) {
+  if (!espressoPcm) {
+    const fertig = await espressoMischen(aktiv);
+    if (!aktiv() || !fertig) return null;
+    espressoPcm = fertig;
+  }
+  const { links, rechts, hz } = espressoPcm;
+  if (!ctx) return raveWav(links, rechts, hz);
+  const spur = ctx.createBuffer(2, links.length, hz);
+  const l = spur.getChannelData(0), r = spur.getChannelData(1);
+  for (let i = 0; i < links.length; i++) {
+    l[i] = links[i] / 32767;
+    r[i] = rechts[i] / 32767;
+  }
+  return spur;
 }
 
 // Einige mobile WebViews kennen <audio>, aber keinen AudioContext.
@@ -16887,8 +17527,8 @@ function raveWav(links, rechts, hz) {
   zahl(28, hz * 4); wort(32, 4); wort(34, 16);
   kennung(36, "data"); zahl(40, pcm.byteLength - 44);
   for (let i = 0; i < links.length; i++) {
-    pcm.setInt16(44 + i*4, Math.round(links[i] * 32767), true);
-    pcm.setInt16(46 + i*4, Math.round(rechts[i] * 32767), true);
+    pcm.setInt16(44 + i*4, links[i], true);
+    pcm.setInt16(46 + i*4, rechts[i], true);
   }
   return new Blob([pcm], { type: "audio/wav" });
 }
@@ -16958,7 +17598,7 @@ async function geheimRaveStart(angebot) {
     if (taste) {
       taste.closest(".geheim").classList.remove("is-rave");
       taste.setAttribute("aria-pressed", "false");
-      taste.textContent = "150 BPM · Kurz-Rave";
+      taste.textContent = "200 BPM · Kurz-Rave";
       toast(datei ? "Hier lässt sich der Beat nur als Datei anhören." : "Der Kurz-Rave kann gerade nicht starten.");
     }
   }
@@ -16980,10 +17620,10 @@ function geheimSheet() {
         [0, 1, 2, 3, 4, 5, 6].map(i => "<i style='--bi:" + i + "'></i>").join("") +
       "</div>" +
       "<div class='geheim__aktionen'>" +
-        "<button type='button' class='btn btn--sm' id='geheimRave' aria-pressed='false'>150 BPM · Kurz-Rave</button>" +
+        "<button type='button' class='btn btn--sm' id='geheimRave' aria-pressed='false'>200 BPM · Kurz-Rave</button>" +
         "<button type='button' class='btn btn--sm' id='geheimPlayerBtn' aria-controls='geheimPlayer' aria-expanded='false'>Playlist anhören</button>" +
       "</div>" +
-      "<a class='geheim__link' id='geheimDatei' download='Waldlicht-Kurzrave.wav' hidden>Kurz-Rave als WAV speichern</a>" +
+      "<a class='geheim__link' id='geheimDatei' download='Waldlicht-Espresso-200.wav' hidden>Kurz-Rave als WAV speichern</a>" +
       "<div class='geheim__player' id='geheimPlayer' hidden></div>";
     s.querySelector("#geheimKarte").onclick = () => {
       geheimSpruchIdx = (geheimSpruchIdx + 1) % GEHEIM_SPRUECHE.length;
@@ -17003,7 +17643,7 @@ function geheimSheet() {
     raveBtn.onclick = () => {
       const an = s.classList.toggle("is-rave");
       raveBtn.setAttribute("aria-pressed", String(an));
-      raveBtn.textContent = an ? "150 BPM · Stoppen" : "150 BPM · Kurz-Rave";
+      raveBtn.textContent = an ? "200 BPM · Stoppen" : "200 BPM · Kurz-Rave";
       if (an) playerSchliessen();
       dateiEntfernen();
       if (an) geheimRaveStart(url => { datei.href = url; datei.hidden = false; });
@@ -17027,7 +17667,7 @@ function geheimSheet() {
       if (s.classList.contains("is-rave")) {
         s.classList.remove("is-rave");
         raveBtn.setAttribute("aria-pressed", "false");
-        raveBtn.textContent = "150 BPM · Kurz-Rave";
+        raveBtn.textContent = "200 BPM · Kurz-Rave";
         geheimRaveStop();
       }
       playerBox.hidden = false;
@@ -17227,8 +17867,12 @@ window.matchMedia(EINTAG_Q).addEventListener("change", e => {
 let mview = "plan";
 
 function setView(v) {
+  if (v !== mview && document.body.classList.contains("mehrKopf")) kopfAuf(false);
+  if (listeOffen) listeSchliessen();
   mview = v;
   document.body.dataset.mview = v;
+  statusleisteFaerben();
+  kurzkopfZeichnen();
   if (v !== "plan") document.body.dataset.panel = v;
   else if (!document.body.dataset.panel) document.body.dataset.panel = "heute";
   document.querySelectorAll("#tabbar button[data-view]").forEach(b => {
@@ -17294,7 +17938,13 @@ $("#main").addEventListener("animationend", e => {
 });
 
 document.querySelectorAll("#tabbar button[data-view]").forEach(b => {
-  b.onclick = () => ansichtWechseln(b.dataset.view);
+  b.onclick = () => {
+    if (b.dataset.view === "plan" && kompakt.matches && !umfangGewaehlt && mobilTage !== 3) {
+      mobilTage = 3;
+      tagModusSync(); renderLoose(); renderDaySwitch();
+    }
+    ansichtWechseln(b.dataset.view);
+  };
 });
 /* Neuer Eintrag ab nächster freier halber Stunde (nicht in der Vergangenheit). */
 function neuerEintragOeffnen() {
@@ -17760,10 +18410,13 @@ function beispielFuellen() {
 }
 if (BEISPIEL) beispielFuellen();
 
+kopfEinrichten();
 applyTheme();
 tagModusSync();
 document.querySelectorAll("#tagModus button[data-tage]").forEach(btn => {
   btn.onclick = () => {
+    umfangGewaehlt = true;
+    if (listeOffen) listeSchliessen();
     const neu = +btn.dataset.tage;
     if (neu === mobilTage) return;
     mobilTage = neu;
@@ -17833,7 +18486,7 @@ document.addEventListener("visibilitychange", () => {
     if (gh) {
       gh.classList.remove("is-rave");
       const rb = gh.querySelector("#geheimRave");
-      if (rb) { rb.setAttribute("aria-pressed", "false"); rb.textContent = "150 BPM · Kurz-Rave"; }
+      if (rb) { rb.setAttribute("aria-pressed", "false"); rb.textContent = "200 BPM · Kurz-Rave"; }
     }
     const fk = document.querySelectorAll("#fokusKlang button");
     if (fk.length) fk.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.klang === "aus")));
