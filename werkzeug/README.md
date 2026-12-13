@@ -42,8 +42,6 @@ Version 1.33 ergänzt `freude.js`: Begrüßung zu fünf festen Uhrzeiten, Etiket
 Großbuchstaben, Welle unter dem Schwerpunkt, „frei"-Aufkleber, Konfetti beim Abhaken
 (und keins beim Aufheben oder bei reduzierter Bewegung), einmalige Ziel- und
 Tagesmeldung. `iphone.js` prüft zusätzlich den flachen Kopf im installierten Modus.
-Die Kette umfasst 61 Skripte. Während `alles.js` läuft, `index.html` nicht bearbeiten —
-`pwaupd.js` setzt die Datei am Ende auf den Stand bei seinem Start zurück.
 
 Version 1.32 ergänzt `iphone.js`: iPhone 15 Pro hoch und quer mit Safe-Areas, die wie auf
 dem Gerät schon beim Laden gelten (Temp-Kopie mit Stilblock), Glas-Kopf, senkrechte Leiste
@@ -90,6 +88,7 @@ Ohne die Variable nimmt Playwright seinen eigenen.
 | Skript | prüft |
 |---|---|
 | `node check.js` | JavaScript-Syntax beider Script-Blöcke. Zwei Sekunden, fängt Tippfehler ab, bevor der Browser startet |
+| `node ideenzeit.js` | 1.000 Würfe mit Zeitfenster und Anfahrt, abgelaufene und gesperrte Vorschläge, eigene Idee, Sonntagabend und Jahreswechsel |
 | `node seriengrenzen.js` | Anfang und Ende in der Tagesliste, letzter Serientermin, Checklisten, Suche und Export mit Ausnahmen, Nachtschicht mit Aufgabe, Rückgängig beim Zusammenführen sowie Verschieben und Daueränderung im Raster |
 | `node nachlese.js` | Suche und Plantrennung, Tagesabschluss, beide Nachthälften, Serienausnahme mit Schritten, Abgleich und ICS, Rückgängig, freie Zeit als Entwurf und alle Tage beim Jahreswechsel. Auch mit `WP_ENGINE=webkit`. |
 | `node eingabezeiten.js` | Konfliktdauer, freie Alternativen, bewusstes Speichern und bestätigte Aufgabenfristen. Auch mit `WP_ENGINE=webkit`. |
@@ -128,11 +127,9 @@ Sucht die Skripte bei jedem Lauf neu im Ordner, statt eine Liste zu pflegen,
 die beim nächsten neuen Prüfskript sowieso veraltet wäre. Führt sie nacheinander
 aus, zeigt bei Rot sofort die volle Ausgabe des betroffenen Skripts, und druckt
 am Ende eine Tabelle mit Skript, Ampel (grün/rot/übersprungen) und Dauer.
-Skripte, die einen eigenen Server brauchen (`test3.js` → `mockserver.js`,
-`pwatest.js`/`pwaupd.js` → `serve.js`), startet `alles.js` diesen Server selbst
-und wartet auf Bereitschaft — von Hand ist dafür nichts mehr nötig. Schlägt
-der Start fehl (Port belegt), laufen die betroffenen Skripte nicht mit und
-erscheinen als "übersprungen" statt rot; der Exit-Code bleibt dann trotzdem 0.
+Für `test3.js` startet `alles.js` den `mockserver.js` und für `pwatest.js` den
+`serve.js`. Schlägt der Start fehl, erscheinen die betroffenen Skripte als
+übersprungen. Der Gesamtlauf liefert bei Fehlern und übersprungenen Tests den Exit-Code 1.
 
 ## Oberfläche und Bedienung
 
@@ -221,14 +218,13 @@ Offline-Test.
 ## App-Verpackung
 
 ```bash
-node serve.js &          # liefert den Repo-Ordner über http aus, Port 8901
-node pwatest.js          # Manifest, Service Worker, Zwischenspeicher, Offline-Start
+node alles.js --nur pwatest   # Manifest, Service Worker, Zwischenspeicher, Offline-Start
 node pwaupd.js           # Ablauf beim Erscheinen einer neuen Fassung
-pkill -f serve.js
 ```
 
-`pwaupd.js` schreibt währenddessen kurz `sw.js` und `index.html` um und stellt
-sie danach wieder her. Wenn das Skript abbricht, vorher `git status` ansehen.
+`pwaupd.js` verwendet einen eigenen lokalen Server auf einem freien Port. Die neue
+Fassung entsteht nur im Speicher. Erstinstallation, Hinweis, Laden und Cache-Wechsel
+werden geprüft. Mit `WP_ENGINE=webkit` läuft der Test auch in Playwright-WebKit.
 
 Ein Service Worker braucht http oder https — über `file://` läuft er nicht,
 deshalb der kleine Server.

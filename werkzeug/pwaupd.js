@@ -1,43 +1,49 @@
-const { chromium, devices } = require('playwright');
-const fs = require('fs');
+const { chromium, webkit, devices } = require("playwright");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const { once } = require("node:events");
+const { testServer } = require("./serve");
+
 (async () => {
-  const br = await chromium.launch({ executablePath: process.env.WP_CHROMIUM });
-  const ctx = await br.newContext({ ...devices['iPhone 13'], serviceWorkers: 'allow' });
-  const p = await ctx.newPage();
-  await p.goto('http://localhost:8901/'); await p.waitForTimeout(1500);
-  await p.evaluate(() => closeModal());
-  console.log('1) Erste Installation, kein Hinweis:', await p.evaluate(() => !!document.querySelector('.toast')));
+  const br = process.env.WP_ENGINE === "webkit" ? await webkit.launch() :
+    await chromium.launch({ executablePath: process.env.WP_CHROMIUM });
+  const ersatz = new Map();
+  const server = testServer(ersatz);
+  try {
+    server.listen(0, "127.0.0.1");
+    await once(server, "listening");
+    const p = await br.newPage({ ...devices["iPhone 13"], serviceWorkers: "allow" });
+    p.setDefaultTimeout(15000);
+    const fehler = [];
+    p.on("pageerror", e => fehler.push(e.message));
+    await p.goto("http://127.0.0.1:" + server.address().port + "/");
+    await p.waitForFunction(() => swReg && navigator.serviceWorker.controller);
+    await p.evaluate(() => closeModal({ sofort: true }));
+    const laden = p.getByRole("button", { name: "Jetzt laden" });
+    assert.equal(await laden.count(), 0, "Bei der Erstinstallation keine Update-Meldung");
+    const datei = name => fs.readFileSync(path.join(__dirname, "..", name), "utf8");
+    const sw = datei("sw.js");
+    const version = sw.match(/const V = "([^"]+)"/)[1];
+    const caches = () => p.evaluate(() => window.caches.keys());
+    assert.deepEqual(await caches(), [version]);
+    assert.equal(await p.title(), "Wochenplaner");
+    console.log("Erstinstallation ohne Update-Hinweis OK");
 
-  // Neue Fassung veröffentlichen. Version dynamisch aus sw.js lesen statt
-  // fest zu verdrahten ("wp-v1.12" -> "wp-v1.13") - nach dem naechsten
-  // Versionssprung traf der feste String nicht mehr, das Replace war ein
-  // No-op und der Test pruefte den Update-Weg gar nicht mehr, ohne das zu
-  // melden (hinweis blieb still null).
-  const sw = require('path').resolve(__dirname, '..', 'sw.js');
-  const alt = fs.readFileSync(sw, 'utf8');
-  const aktuelleVersion = alt.match(/const V = "([^"]+)"/)[1];
-  fs.writeFileSync(sw, alt.replace(aktuelleVersion, aktuelleVersion + '-test'));
-  const html = require('path').resolve(__dirname, '..', 'index.html');
-  const h = fs.readFileSync(html, 'utf8');
-  fs.writeFileSync(html, h.replace('<title>Wochenplaner</title>', '<title>Wochenplaner NEU</title>'));
-
-  await p.evaluate(() => sucheNeueFassung());
-  await p.waitForTimeout(2500);
-  const hinweis = await p.evaluate(() => {
-    const t = document.querySelector('.toast');
-    return t ? { text: t.textContent, knopf: !!t.querySelector('.toast__act') } : null;
-  });
-  console.log('2) Nach neuer Fassung:', JSON.stringify(hinweis));
-
-  if (hinweis && hinweis.knopf) {
-    await p.click('.toast__act');
-    await p.waitForTimeout(3000);
-    const nach = await p.evaluate(() => ({ titel: document.title }));
-    const keys = await p.evaluate(async () => await caches.keys());
-    console.log('3) Nach "Jetzt laden":', JSON.stringify(nach), 'Speicher:', JSON.stringify(keys));
+    ersatz.set("sw.js", sw.replace(version, version + "-test"));
+    ersatz.set("index.html", datei("index.html").replace("<title>Wochenplaner</title>", "<title>Wochenplaner NEU</title>"));
+    await p.evaluate(() => sucheNeueFassung());
+    await laden.waitFor();
+    assert.match(await p.locator(".toast").innerText(), /Eine neue Fassung ist da/);
+    await Promise.all([p.waitForEvent("load"), laden.click()]);
+    await p.waitForFunction(() => swReg && navigator.serviceWorker.controller);
+    assert.equal(await p.title(), "Wochenplaner NEU");
+    assert.deepEqual(await caches(), [version + "-test"]);
+    assert.equal(await laden.count(), 0);
+    assert.deepEqual(fehler, []);
+    console.log("Update über „Jetzt laden“, neuer Titel und Cache-Wechsel OK");
+  } finally {
+    server.close();
+    await br.close();
   }
-
-  fs.writeFileSync(sw, alt);
-  fs.writeFileSync(html, h);
-  await br.close(); process.exit(0);
-})();
+})().catch(err => { console.error(err); process.exitCode = 1; });

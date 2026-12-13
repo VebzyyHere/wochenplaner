@@ -5,6 +5,15 @@ jeweils auf den damaligen Stand. Die aktuellen Projekthinweise stehen in [CLAUDE
 
 ---
 
+### v1.71 · Ideenwürfel und Kalenderleistung
+
+Der Cache heißt `wp-v1.71`. Pläne und Sicherungen behalten ihr bisheriges Datenformat.
+
+- Der Ideenwürfel berücksichtigt je Bereich die erlaubten Tage, Uhrzeiten, Zeitregeln und Wege. Ideen mit Tageslicht enden spätestens zum Abendabschnitt. Die persönlichen Texte bleiben erhalten.
+- „Einplanen“ prüft den Zeitpunkt erneut. Passt er nach einer Pause oder einer Planänderung nicht mehr, lässt sich eine Alternative bestätigen. Bei einer einzigen passenden Idee entfällt „Neu würfeln“. Ein Tipp führt bei einer vollen Woche zur Folgewoche.
+- Das Tagesband verwendet vorhandene Tasten weiter und summiert Einzeltermine in einem Durchgang. Auch ein Sprung über viele Jahre erzeugt nur 20 Wochen im Band. Im Minutentakt wandert die Zeitlinie, die Kalenderblöcke bleiben stehen.
+- Bei der ersten Installation in WebKit entfällt der irrtümliche Update-Hinweis. Der Update-Test prüft auch den Wechsel des Offline-Caches und ändert dabei keine Projektdateien.
+
 ### v1.70 · Serienenden, Nachtschichten und Tagesansicht
 
 Der Cache heißt `wp-v1.70`. Pläne und Sicherungen behalten ihr bisheriges Datenformat.

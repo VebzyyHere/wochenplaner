@@ -29,10 +29,9 @@ Für ein vorhandenes Chrome kann `WP_CHROMIUM` den Pfad zur ausführbaren Datei 
 
 `node alles.js` findet die Prüfskripte und startet die benötigten Server selbst.
 Mit `node alles.js --parallel 4` laufen unabhängige Skripte parallel.
-Die PWA-Tests folgen einzeln am Ende. **Während des Laufs keine Änderungen an
-`index.html` oder `sw.js` vornehmen.** `pwaupd.js` überschreibt beide Dateien kurzzeitig
-und stellt seinen Ausgangsstand wieder her. Nach einem Abbruch mit `git status` und
-`git diff` kontrollieren, ob noch Teständerungen vorliegen.
+Die PWA-Tests folgen einzeln am Ende. Der Update-Test `pwaupd.js` startet einen
+lokalen Server und wechselt die ausgelieferten Dateien nur im Speicher.
+Für vergleichbare Ergebnisse während eines Laufs denselben Programmstand verwenden.
 
 Ein erfolgreicher Lauf endet mit Exit-Code 0 und enthält weder fehlgeschlagene
 noch übersprungene Skripte. Bei einem Fehler die Ursache prüfen, beheben und

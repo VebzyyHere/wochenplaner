@@ -107,6 +107,42 @@ const { chromium, webkit } = require("playwright");
         && zeilen.every(el => el.scrollWidth <= el.clientWidth + 1 && el.scrollHeight <= el.clientHeight + 1)
         && document.documentElement.scrollWidth <= innerWidth), "Umbruch bei großer Schrift in " + view);
     }
+    // Ein Sprung zu einem entfernten Jahr darf keine zehntausend Tagestasten
+    // erzeugen. Uhr und Belegungsstriche bleiben ohne kompletten Neuaufbau aktuell.
+    await p.evaluate(() => {
+      document.documentElement.style.fontSize = "";
+      state = freshState(); migrate(state);
+      state.blocks = [
+        { id: "s", date: "2026-12-02", day: 2, areaId: "a1", repeat: "weekly",
+          since: "2026-12-02", ausnahmen: ["2026-12-16"], start: 540, end: 720 },
+        { id: "g", date: "2026-12-09", bis: "2026-12-11", day: 2, areaId: "a3",
+          ganztag: true, repeat: "none", grob: true, dauer: 60 }
+      ];
+      anchor = new Date(); selectedDayIdx = 2; setView("plan"); renderAll();
+    });
+    const band = await p.evaluate(() => {
+      const tage = () => [...document.querySelectorAll("#daySwitch .dayswitch__btn")];
+      const vorher = tage();
+      const block = document.querySelector("#grid .block");
+      const linie = document.querySelector("#grid .now");
+      linie.style.top = "0px";
+      aktualisiereUhr();
+      const uhr = block && block.isConnected && linie.isConnected && parseFloat(linie.style.top) > 0;
+      state.blocks.push({ id: "neu", areaId: "a1", repeat: "none", date: "2026-12-09", day: 2, start: 960, end: 990 });
+      renderAll();
+      const richtig = tage().every((b, j) => {
+        const key = b.dataset.tag, i = (new Date(key + "T12:00:00").getDay() + 6) % 7;
+        const last = tagesAuslastung({ key, i });
+        return vorher[j] === b && b.style.getPropertyValue("--last") === Math.round(clamp(last.quote, 0, 1) * 100) + "%";
+      });
+      anchor = new Date("2077-04-15T12:00:00");
+      renderAll();
+      const passend = tage().length === vorher.length && tage().filter(b => b.classList.contains("is-woche")).length === 7;
+      return { uhr, richtig, passend };
+    });
+    assert.deepEqual(band, { uhr: true, richtig: true, passend: true });
+    await p.tap("#todayBtn");
+    assert.equal(await p.evaluate(() => currentDayIso()), "2026-12-09");
     assert.deepEqual(fehler, []);
     console.log("OK Wochenansichten, Touch-Flächen, Ideenzeit und unveränderte Plandaten");
   } finally { await br.close(); }

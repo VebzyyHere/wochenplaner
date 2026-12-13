@@ -2378,7 +2378,7 @@ html[data-theme="dark"] .card { border-color: var(--border); box-shadow: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  *, *::before, *::after { animation-duration: .01ms !important; transition: none !important; }
 }
 
 /* ============================================================
@@ -5195,12 +5195,15 @@ input.field[type="time"]::-webkit-calendar-picker-indicator { margin-left: auto;
 #ideeKarte.idee { border-radius:20px; padding:20px 14px; }
 #ideeKarte .idee__meta { font-size:14px; }
 #ideeKarte .idee__wann { line-height:1.55; text-wrap:balance; }
+#ideeHinweis:not(:empty) { margin:0 0 12px; color:var(--text); font-size:15px; line-height:1.4; }
+#ideeWoche { width:100%; min-height:48px; margin-bottom:16px; border-radius:15px; }
 #ideeKarte:has(#ideeZeit:not([hidden])) { padding-bottom:12px; }
 #ideeZeit { margin:10px auto 0; min-height:44px; border:0; border-radius:24px;
   color:var(--text); background:var(--surface); padding-inline:16px; }
 .ideenblatt .sheet__foot:not([hidden]) { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
 .ideenblatt .sheet__foot .btn { min-height:48px; min-width:0; padding:6px; border-radius:15px; }
 #ideeNochmal svg { transform:rotate(-12deg); flex:none; }
+#ideeNochmal[hidden] + #ideePlanen { grid-column:1 / -1; }
 @media (max-width:365px) {
   .ideenblatt .sheet__foot .btn { font-size:14px; gap:4px; }
   #ideeNochmal svg { width:17px; }
@@ -7926,15 +7929,16 @@ function ausblickSheet() {
    Nenner: die wache Zeit dieses Tages mal 65 %. Dieselbe Marke wie in der
    Ampel bei den Wochenzielen; zwei verschiedene Maßstäbe für dieselbe Frage
    wären schlimmer als keiner. */
-function tagesAuslastung(day) {
+function tagesGrenze() {
   let wach = (state.settings.dayEnd - state.settings.dayStart) * 60;
   restSpans().forEach(r => {
     wach -= Math.max(0, Math.min(state.settings.dayEnd * 60, r.end)
                       - Math.max(state.settings.dayStart * 60, r.start));
   });
-  const grenze = Math.max(60, wach) * VERPLANT_GRENZE;
-  let min = 0;
-  state.blocks.forEach(b => { if (onDay(b, day.key, day.i)) min += dauerVon(b); });
+  return Math.max(60, wach) * VERPLANT_GRENZE;
+}
+function tagesAuslastung(day, bloecke = state.blocks, min = 0, grenze = tagesGrenze()) {
+  bloecke.forEach(b => { if (onDay(b, day.key, day.i)) min += dauerVon(b); });
   return { min, grenze, quote: min / grenze };
 }
 
@@ -7949,54 +7953,75 @@ function renderDaySwitch() {
   const wrap = $("#daySwitch");
   kurzkopfZeichnen();
   const altBand = wrap.querySelector(".dayswitch__band");
-  const altScroll = altBand ? altBand.scrollLeft : null;
-  wrap.innerHTML = "";
-  const band = document.createElement("div");
-  band.className = "dayswitch__band";
-  const mon = mondayOf(anchor), monIso = iso(mon);
+  const mon = mondayOf(anchor);
   const todayIso = iso(new Date());
   const fensterTage = einTag && mobilTage === 3 ? sichtbareTage() : null;
   const heuteMo = mondayOf(new Date());
   let start = addDays(heuteMo, -7 * BAND_ZURUECK), ende = addDays(heuteMo, 7 * BAND_VOR);
-  if (iso(mon) < iso(start)) start = mon;
-  if (iso(mon) >= iso(ende)) ende = addDays(mon, 7);
+  // Auch beim Sprung zu einem weit entfernten Termin bleiben es 20 Wochen.
+  if (mon < start || mon >= ende) {
+    start = addDays(mon, -7 * BAND_ZURUECK);
+    ende = addDays(mon, 7 * BAND_VOR);
+  }
+  const gleich = altBand?.firstElementChild?.dataset.tag === iso(start);
+  const altScroll = gleich ? altBand.scrollLeft : null;
+  const band = gleich ? altBand : document.createElement("div");
+  if (!gleich) band.className = "dayswitch__band";
 
-  for (let d = start; iso(d) < iso(ende); d = addDays(d, 1)) {
+  // Einzeltage einmal summieren. Nur Serien und mehrtägige Ganztagstermine
+  // müssen für jeden Tag auf Gültigkeit und Ausnahmen geprüft werden.
+  const einzel = new Map(), mehrere = [], grenze = tagesGrenze();
+  for (const b of state.blocks) {
+    if (istSerie(b) || (b.ganztag && b.bis)) mehrere.push(b);
+    else einzel.set(b.date, (einzel.get(b.date) || 0) + dauerVon(b));
+  }
+  let index = 0;
+  const danach = addDays(mon, 7);
+
+  for (let d = start; d < ende; d = addDays(d, 1), index++) {
     const i = (d.getDay() + 6) % 7;
     const key = iso(d);
-    const woche = iso(mondayOf(d)) === monIso;
+    const woche = d >= mon && d < danach;
     const frei = istFrei(key);
-    const last = tagesAuslastung({ key, i });
+    const last = tagesAuslastung({ key, i }, mehrere, einzel.get(key) || 0, grenze);
     const heute = key === todayIso;
 
-    const b = document.createElement("button");
-    b.type = "button";
+    const b = gleich ? band.children[index] : document.createElement("button");
     const imFenster = woche && fensterTage && fensterTage.includes(i);
-    b.className = "dayswitch__btn" + (woche ? " is-woche" : "")
+    const klassen = "dayswitch__btn" + (woche ? " is-woche" : "")
       + (imFenster ? " is-im-fenster" : "")
       + (frei ? " is-frei" : "") + (last.quote > 1 ? " is-voll" : "") + (heute ? " is-today" : "");
-    b.dataset.tag = key;
-    b.setAttribute("aria-pressed", String(woche && i === selectedDayIdx));
+    if (b.className !== klassen) b.className = klassen;
+    const gewaehlt = woche && i === selectedDayIdx;
+    if (b.getAttribute("aria-pressed") !== String(gewaehlt)) b.setAttribute("aria-pressed", String(gewaehlt));
     // Ein Tab-Stopp für das ganze Band (der gewählte Tag), Pfeiltasten wandern.
-    b.tabIndex = woche && i === selectedDayIdx ? 0 : -1;
-    b.style.setProperty("--last", Math.round(clamp(last.quote, 0, 1) * 100) + "%");
-    b.innerHTML = "<span>" + DAY_SHORT[i] + "</span><b>" + d.getDate() + "</b><i></i>";
+    if (!gleich || b.tabIndex !== (gewaehlt ? 0 : -1)) b.tabIndex = gewaehlt ? 0 : -1;
+    const balken = Math.round(clamp(last.quote, 0, 1) * 100) + "%";
+    if (b.style.getPropertyValue("--last") !== balken) b.style.setProperty("--last", balken);
 
     // Ein Balken allein sagt niemandem etwas, der ihn nicht sieht.
     const wieVoll = frei ? "freigehalten"
       : last.min < 15 ? "nichts geplant"
       : fmtDur(last.min) + " geplant" + (last.quote > 1 ? " — das wird eng" : "");
-    b.title = DAY_LONG[i] + ", " + d.getDate() + "." + (d.getMonth() + 1) + ". · " + wieVoll;
-    b.setAttribute("aria-label", b.title);
+    const titel = DAY_LONG[i] + ", " + d.getDate() + "." + (d.getMonth() + 1) + ". · " + wieVoll;
+    if (b.title !== titel) {
+      b.title = titel;
+      b.setAttribute("aria-label", titel);
+    }
+    if (gleich) continue;
 
+    b.type = "button";
+    b.dataset.tag = key;
+    b.innerHTML = "<span>" + DAY_SHORT[i] + "</span><b>" + d.getDate() + "</b><i></i>";
     const tag = new Date(d);
     b.onclick = () => {
       selectedDayIdx = i;
-      if (woche) { renderGrid(); renderLoose(); renderDaySwitch(); renderAgenda(); renderEnergy(); }
+      if (b.classList.contains("is-woche")) { renderGrid(); renderLoose(); renderDaySwitch(); renderAgenda(); renderEnergy(); }
       else { anchor = tag; renderAll(); }
     };
     band.appendChild(b);
   }
+  if (gleich) { bandAusrichten(altScroll); return; }
   band.addEventListener("keydown", e => {
     const schritt = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
     if (!schritt || !e.target.classList.contains("dayswitch__btn")) return;
@@ -8006,7 +8031,7 @@ function renderDaySwitch() {
     e.target.tabIndex = -1; ziel.tabIndex = 0; ziel.focus({ preventScroll: true });
     ziel.scrollIntoView({ block: "nearest", inline: "nearest" });
   });
-  wrap.appendChild(band);
+  wrap.replaceChildren(band);
 
 
   let ruhe = null;
@@ -10125,13 +10150,14 @@ function renderSugBar() {
   const bar = $("#sugBar");
   // v1.56: in einem anderen Plan sind die Vorschläge von „Meine Woche" unsichtbar —
   // die Leiste darf sie dort weder zählen noch übernehmen.
-  const aktiv = hasSuggestions() && state.blocks.some(b => b.sug && imPlan(b)) && (mview === "plan" || mview === "heute");
-  document.body.dataset.sugbar = aktiv ? "1" : "0";
+  const n = mview === "plan" || mview === "heute" ? sugBlockeDieserWoche().length : 0;
+  const aktiv = n > 0;
+  const sichtbar = aktiv ? "1" : "0";
+  if (document.body.dataset.sugbar !== sichtbar) document.body.dataset.sugbar = sichtbar;
+  const beschriftung = n + (n === 1 ? " Vorschlag" : " Vorschläge");
+  if (aktiv ? bar.firstElementChild?.textContent === beschriftung : !bar.firstChild) return;
   bar.innerHTML = "";
   if (!aktiv) { if (typeof fussbereichMessen === "function") fussbereichMessen(); return; }
-
-  const keys = new Set(weekDays().map(d => d.key));
-  const n = state.blocks.filter(b => b.sug && imPlan(b) && keys.has(b.date)).length;
 
   // Stufe B2: das Label ist ein echter Weg, kein bloßer Text mehr — Tipp
   // darauf springt zum frühesten offenen Vorschlag, auch wenn er in einer
@@ -10139,7 +10165,7 @@ function renderSugBar() {
   // den Montag der Zielwoche, dann rendern).
   const text = document.createElement("button");
   text.type = "button"; text.className = "sugbar__text";
-  text.textContent = n + (n === 1 ? " Vorschlag" : " Vorschläge");
+  text.textContent = beschriftung;
   text.setAttribute("aria-label", "Vorschläge im Plan ansehen");
   text.onclick = () => springZumFruehestenVorschlag();
 
@@ -10180,8 +10206,14 @@ function fussbereichMessen() {
   // solange sie unten steht (sugbarPlatzieren()).
   const unten = window.matchMedia(QUER_Q).matches ? sicherUnten() : hoehe("tabbar");
   const sug = document.body.dataset.sugoben === "1" ? 0 : hoehe("sugBar");
-  document.body.style.setProperty("--fussleiste", unten + "px");
-  document.body.style.setProperty("--fuss-oben", (unten + sug) + "px");
+  massSetzen("--fussleiste", unten);
+  massSetzen("--fuss-oben", unten + sug);
+}
+
+// Unveränderte Maße nicht erneut auf den gesamten Inhalt vererben.
+function massSetzen(name, wert) {
+  const style = document.body.style, px = wert + "px";
+  if (style.getPropertyValue(name) !== px) style.setProperty(name, px);
 }
 
 /* env(safe-area-inset-bottom) in Pixeln — CSS kennt den Wert, JS nicht
@@ -10200,7 +10232,7 @@ function sicherUnten() {
 /* v1.32: Höhe des Glas-Kopfs, über dem der Inhalt am Telefon liegt. */
 function kopfhoeheMessen() {
   if (!isMobile) { document.body.style.removeProperty("--kopf-h"); return; }
-  document.body.style.setProperty("--kopf-h", $("#kopf").getBoundingClientRect().height + "px");
+  massSetzen("--kopf-h", $("#kopf").getBoundingClientRect().height);
 }
 
 /* v1.32: Telefon quer und breit genug — die Vorschlagsleiste wandert in
@@ -12909,19 +12941,19 @@ const IDEE_BAUKASTEN = {
     ["Einen cremigen Chai-Latte aufschäumen", 15],
     ["Kaffeebohnen frisch mahlen & bewusst kosten", 15],
     ["Einen kalten Hafer-Latte oder Affogato machen", 15],
-    ["Kaffee ans Fenster stellen und 10 Min Wintersonne einfangen", 15]
+    ["Kaffee ans Fenster stellen und 10 Min Wintersonne einfangen", 15, { bis: ABENDS.von }]
   ],
   spaziergang: [
     ["Kurzer Spaziergang ohne Handy in der Tasche", 15],
     ["Kurzer Spaziergang durch eine Straße, die du kaum kennst", 30],
     ["Kleine Runde bis zum nächsten Park oder großen Baum", 30],
     ["Raus vor die Tür mit einem Lieblingssong auf den Ohren", 15],
-    ["Spaziergang in der Nachmittagssonne, ganz ohne Ziel", 30],
+    ["Spaziergang in der Nachmittagssonne, ganz ohne Ziel", 30, { ab: abschnittVon("nm").von, bis: ABENDS.von }],
     ["Kurzer Walk auf der Suche nach schönem Licht", 15],
     ["Einen kleinen Umweg zu Fuß ums Viertel drehen", 30],
-    ["15 Min echte Wintersonne im Gesicht tanken — Jacke an, Handy weg", 15],
+    ["15 Min echte Wintersonne im Gesicht tanken — Jacke an, Handy weg", 15, { bis: ABENDS.von }],
     ["Warmen Kaffee im Thermobecher mitnehmen & frische Winterluft schnappen", 15],
-    ["Kurz rausgehen, solange noch Tageslicht da ist", 15]
+    ["Kurz rausgehen, solange noch Tageslicht da ist", 15, { bis: ABENDS.von }]
   ],
   zeichneMedien: ["Mit Fineliner skizzieren", "Mit Bleistift locker zeichnen"],
   zeichneMotive: [
@@ -12967,8 +12999,8 @@ function ideenGeneriert() {
   if (ideeGenCache) return ideeGenCache;
   const gen = [];
   IDEE_BAUKASTEN.latte.forEach(m => gen.push({ t: "Latte Art: " + m + " im Milchschaum üben", min: 15, fam: "kaffee" }));
-  IDEE_BAUKASTEN.kaffee.forEach(([t, min]) => gen.push({ t, min, fam: "kaffee" }));
-  IDEE_BAUKASTEN.spaziergang.forEach(([t, min]) => gen.push({ t, min, art: "koerper", fam: "raus" }));
+  IDEE_BAUKASTEN.kaffee.forEach(([t, min, zeit]) => gen.push({ t, min, fam: "kaffee", ...zeit }));
+  IDEE_BAUKASTEN.spaziergang.forEach(([t, min, zeit]) => gen.push({ t, min, art: "koerper", fam: "raus", ...zeit }));
   IDEE_BAUKASTEN.zeichneMedien.forEach(med => IDEE_BAUKASTEN.zeichneMotive.forEach(mot =>
     gen.push({ t: med + ": " + mot, min: 15, fam: "kreativ" })));
   IDEE_BAUKASTEN.kreativSolo.forEach(([t, min]) => gen.push({ t, min, fam: "kreativ" }));
@@ -12999,32 +13031,31 @@ function alleIdeen() {
   return alle;
 }
 const IDEE_FRUEH = 9 * 60;
-function ideeFenster() {
+function ideeFenster(area, tage = weekDays()) {
   const liste = [];
-  weekDays().forEach(day => {
-    freeGaps(day, {}, null, {}).forEach(g => {
+  const plan = area?.plan || {};
+  tage.forEach(day => {
+    if (plan.days && !plan.days.includes(day.i)) return;
+    freeGaps(day, plan, area).forEach(g => {
       const start = Math.ceil(g.start / 15) * 15;
       if (g.end - start >= IDEE_MIN) liste.push({ day, start, end: g.end });
     });
   });
   return liste;
 }
-function ideeBereich(idee) {
-  const bereiche = planBereiche();
-  if (idee.areaId && bereiche.some(a => a.id === idee.areaId)) return areaById(idee.areaId);
-  if (idee.areaId && state.areas.some(a => a.id === idee.areaId)) return areaById(idee.areaId);
+function ideeBereich(idee, bereiche = planBereiche()) {
+  if (idee.areaId) return bereiche.find(a => a.id === idee.areaId);
   // "bei": bevorzugter Bereich nach Namen (Uni, Menschen), sonst nach Art.
   const nachName = idee.bei && bereiche.find(x => idee.bei.test(x.name));
   if (nachName) return nachName;
   const art = idee.art || "erholung";
   return bereiche.find(a => a.plan && a.plan.art === art)
-    || bereiche.find(a => a.plan && a.plan.art === "erholung") || bereiche[0] || state.areas[0];
+    || bereiche.find(a => a.plan && a.plan.art === "erholung") || bereiche[0];
 }
-// Abendideen beginnen erst ab ihrer Wunschzeit, alle anderen ab 9 Uhr.
-// Würfeln und Zeitwechsel prüfen dieselben freien Lücken.
+// Bei zeitgebundenen Ideen muss die ganze Dauer zum Tagesabschnitt passen.
 function ideeStart(idee, f) {
   const start = Math.max(f.start, idee.ab || IDEE_FRUEH);
-  return start + idee.min <= f.end ? start : null;
+  return start + idee.min <= Math.min(f.end, idee.bis ?? 1440) ? start : null;
 }
 function ideeZeiten(idee, fenster) {
   const zeiten = [];
@@ -13034,14 +13065,33 @@ function ideeZeiten(idee, fenster) {
   }
   return zeiten;
 }
-/* Würfelt eine Idee, die in eine echte freie Lücke passt (kein Teasern);
-   Anti-Wiederholungs-Gedächtnis verhindert direkte Titel- und Serien-Wiederholungen. */
-function ideeWuerfeln(nicht) {
-  const fenster = ideeFenster();
-  if (!fenster.length) return null;
-  let pool = alleIdeen().filter(i => fenster.some(f => ideeStart(i, f) !== null));
+function passendeIdeen() {
+  // Nur innerhalb dieses Wurfs teilen sich Ideen die Zeitrechnung. Beim
+  // nächsten Tipp können Uhrzeit, Verfügbarkeiten oder Orte anders sein.
+  const tage = weekDays(), bereiche = planBereiche(), luecken = new Map();
+  let standard;
+  function fensterFuer(a) {
+    if (luecken.has(a)) return luecken.get(a);
+    const p = a.plan;
+    // Ohne eigene Regeln oder abweichenden Ort gilt dieselbe Heimwegzeit.
+    const gemeinsam = !a.regeln && !p.ortId && p.from == null && p.to == null
+      && tage.every(d => p.days.includes(d.i));
+    const fenster = (gemeinsam && standard) || ideeFenster(a, tage);
+    if (gemeinsam) standard = fenster;
+    luecken.set(a, fenster);
+    return fenster;
+  }
+  const pool = alleIdeen().filter(i => {
+    const a = ideeBereich(i, bereiche);
+    return a && fensterFuer(a).some(f => ideeStart(i, f) !== null);
+  });
+  return { pool, bereiche, fensterFuer };
+}
+// Titel und Themen nach Möglichkeit nicht sofort wiederholen.
+function ideeWuerfeln(nicht, { pool, bereiche, fensterFuer } = passendeIdeen()) {
   if (!pool.length) return null;
-  if (pool.length > 1 && nicht) pool = pool.filter(i => i.t.toLowerCase() !== nicht.t.toLowerCase());
+  const mehrIdeen = pool.length > 1;
+  if (mehrIdeen && nicht) pool = pool.filter(i => i.t.toLowerCase() !== nicht.t.toLowerCase());
   let kandidaten = pool.filter(i => !ideeVerlauf.includes(i.t.toLowerCase()) && !ideeFamilien.includes(i.fam || ""));
   if (!kandidaten.length) kandidaten = pool.filter(i => !ideeVerlauf.includes(i.t.toLowerCase()));
   if (!kandidaten.length) {
@@ -13056,9 +13106,10 @@ function ideeWuerfeln(nicht) {
   const idee = auswahl[Math.floor(Math.random() * auswahl.length)];
   ideeVerlauf = [idee.t.toLowerCase()].concat(ideeVerlauf).slice(0, IDEE_VERLAUF_MAX);
   if (idee.fam) ideeFamilien = [idee.fam].concat(ideeFamilien).slice(0, 2);
-  const zeiten = ideeZeiten(idee, fenster);
+  const area = ideeBereich(idee, bereiche);
+  const zeiten = ideeZeiten(idee, fensterFuer(area));
   const zeit = zeiten[Math.floor(Math.random() * zeiten.length)];
-  return { idee, ...zeit, area: ideeBereich(idee) };
+  return { idee, ...zeit, area, mehrIdeen, mehrZeiten: zeiten.length > 1 };
 }
 function ideeSheet() {
   let wurf = ideeWuerfeln(null);
@@ -13067,9 +13118,11 @@ function ideeSheet() {
     s.innerHTML = "<div class='ideenblatt__kopf'><h2 class='sheet__title'>Idee für freie Zeit</h2>" +
       "<button type='button' class='btn btn--icon btn--ghost' id='ideeZu' aria-label='Schließen'>" +
         "<svg class='ui-icon' viewBox='0 0 24 24' aria-hidden='true'><path d='M6 6l12 12M6 18 18 6'/></svg></button></div>" +
+      "<p id='ideeHinweis' role='status'></p>" +
       "<div id='ideeKarte'><div id='ideeFeld' aria-live='polite' aria-atomic='true'></div>" +
         "<button type='button' class='btn' id='ideeZeit' hidden>" +
         "<svg class='ui-icon' viewBox='0 0 24 24' aria-hidden='true'><circle cx='12' cy='12' r='9'/><path d='M12 7v5l3 2'/></svg>Andere Zeit</button></div>" +
+      "<button type='button' class='btn btn--primary' id='ideeWoche' hidden></button>" +
       "<div class='ideenglas'>" +
         "<div class='sheet__row' id='ideenglasRow' hidden><span class='label'>Dein Ideenglas</span><div class='chipset' id='ideenglasListe'></div></div>" +
         "<button type='button' class='btn btn--ghost btn--sm' id='ideeNeuAuf' aria-expanded='false'>+ Eigene Idee dazulegen</button>" +
@@ -13104,7 +13157,7 @@ function ideeSheet() {
         c.onclick = () => {
           a.ideen = a.ideen.filter(x => x !== i);
           if (!a.ideen.length) delete a.ideen;
-          save(); glasZeichnen();
+          save(); glasGeaendert();
         };
         glasListe.appendChild(c);
       }));
@@ -13140,7 +13193,7 @@ function ideeSheet() {
       a.ideen = (a.ideen || []).concat([{ t, min: neuMin }]);
       save();
       neuText.value = "";
-      glasZeichnen();
+      glasGeaendert();
       toast("Liegt im Glas");
     };
     glasZeichnen();
@@ -13153,11 +13206,31 @@ function ideeSheet() {
     s.querySelector("#ideeZu").onclick = close;
     const planen = document.createElement("button");
     planen.type = "button"; planen.className = "btn btn--primary"; planen.id = "ideePlanen"; planen.textContent = "Einplanen";
-    const zeichnen = neu => {
+    const woche = s.querySelector("#ideeWoche"), hinweis = s.querySelector("#ideeHinweis");
+    const zeichnen = (neu, meldung = "") => {
+      hinweis.textContent = meldung;
+      woche.hidden = !!wurf;
+      foot.hidden = planen.hidden = !wurf;
+      nochmal.hidden = !wurf?.mehrIdeen;
       if (!wurf) {
         karte.className = "";
-        feld.innerHTML = "<p class='idee__leer'>Diese Woche gibt es kein freies Fenster für eine Idee. Versuch es in einer anderen Woche.</p>";
-        zeit.hidden = true; foot.hidden = true; nochmal.hidden = true; planen.hidden = true;
+        zeit.hidden = true;
+        const mo = mondayOf(anchor), aktuell = mondayOf(new Date());
+        const vorbei = mo < aktuell;
+        const ziel = vorbei ? aktuell : addDays(mo, 7);
+        const wann = tag => tag.getDate() + ". " + MONTHS[tag.getMonth()];
+        const wocheText = istDieseWoche() ? "Diese Woche" : "In der Woche ab " + wann(mo);
+        feld.innerHTML = "<p class='idee__leer'>" + (vorbei ? "Diese Woche ist schon vorbei."
+          : wocheText + " ist kein freies Fenster für eine passende Idee übrig.") + "</p>";
+        woche.textContent = (vorbei ? "Diese Woche" : "Nächste Woche") + " · ab " + wann(ziel);
+        woche.onclick = () => {
+          anchor = ziel;
+          selectedDayIdx = vorbei ? (new Date().getDay() + 6) % 7 : 0;
+          renderAll();
+          wurf = ideeWuerfeln(null);
+          zeichnen(true);
+          if (wurf) planen.focus({ preventScroll: true });
+        };
         return;
       }
       const d = wurf.day.d;
@@ -13165,21 +13238,50 @@ function ideeSheet() {
         + escapeHtml(wurf.area.name) + (wurf.idee.eigen ? " · Aus deinem Glas" : "") + "</span>";
       karte.className = "idee";
       karte.style.setProperty("--h", wurf.area.hue);
-      zeit.hidden = ideeZeiten(wurf.idee, ideeFenster()).length < 2;
+      zeit.hidden = !wurf.mehrZeiten;
       feld.innerHTML = "<div" + (neu ? " class='is-neu'" : "") + ">" + meta
         + "<div class='idee__titel'>" + escapeHtml(wurf.idee.t) + "</div>"
         + "<div class='idee__wann'><b>" + DAY_LONG[wurf.day.i] + ", " + d.getDate() + "." + (d.getMonth() + 1) + ".</b> · "
         + fmtTime(wurf.start) + "–" + fmtTime(wurf.end) + " · " + fmtDur(wurf.idee.min).replace(/ /g, "\u00A0") + "</div></div>";
     };
+    function glasGeaendert() {
+      glasZeichnen();
+      const aktuell = passendeIdeen();
+      if (wurf && aktuell.pool.some(i => i.t === wurf.idee.t && i.areaId === wurf.idee.areaId)) {
+        wurf.mehrIdeen = aktuell.pool.length > 1;
+        nochmal.hidden = !wurf.mehrIdeen;
+      } else {
+        wurf = ideeWuerfeln(null, aktuell);
+        zeichnen(true);
+      }
+    }
     nochmal.onclick = () => { wurf = ideeWuerfeln(wurf && wurf.idee); zeichnen(true); };
-    zeit.onclick = () => {
-      // Bei einem längeren offenen Dialog können Fenster inzwischen belegt sein.
-      const zeiten = ideeZeiten(wurf.idee, ideeFenster());
+    // Nach einer Pause oder einem Abgleich kann der Platz belegt sein.
+    // Eine Ersatzzeit braucht immer einen neuen Tipp auf „Einplanen“.
+    function zeitPruefen(wechsel) {
+      if (!wurf) return false;
+      const area = planBereiche().find(a => a.id === wurf.area.id);
+      const vorhanden = area && (!wurf.idee.eigen ||
+        area.ideen?.some(i => i.t === wurf.idee.t && i.min === wurf.idee.min));
+      const fenster = vorhanden ? ideeFenster(area) : [];
+      // Fällt ein früherer Termin weg, darf das Fenster auch größer sein.
+      // Die gewählte Zeit bleibt dann gültig, obwohl sie nicht am Anfang liegt.
+      if (!wechsel && fenster.some(f => f.day.key === wurf.day.key &&
+          f.start <= wurf.start && f.end >= wurf.end)) return true;
+      const zeiten = ideeZeiten(wurf.idee, fenster);
       const i = zeiten.findIndex(z => z.day.key === wurf.day.key && z.start === wurf.start);
-      wurf = zeiten.length ? { ...wurf, ...zeiten[(i + 1) % zeiten.length] } : null;
-      zeichnen(false);
-    };
+      if (zeiten.length) {
+        wurf = { ...wurf, area, ...zeiten[(i + 1) % zeiten.length], mehrZeiten: zeiten.length > 1 };
+        zeichnen(false, i < 0 ? "Die vorige Zeit passt nicht mehr. Hier ist eine neue für dieselbe Idee." : "");
+      } else {
+        wurf = ideeWuerfeln(null);
+        zeichnen(true, wurf ? "Der vorige Vorschlag passt nicht mehr. Wie wäre es damit?" : "");
+      }
+      return false;
+    }
+    zeit.onclick = () => zeitPruefen(true);
     planen.onclick = () => {
+      if (!zeitPruefen(false)) return;
       const w = wurf;
       close({ sofort: true });
       blockSheet({ id: null, title: w.idee.t, areaId: w.area.id, day: w.day.i, date: w.day.key,
@@ -19533,9 +19635,13 @@ function aktualisiereUhr() {
   // Die Agenda hängt an "jetzt" wie die Jetzt-Linie im Raster — läuft
   // sie nicht mit, bleibt "noch 40 Min" stehen und ein vorbeigegangener
   // Eintrag rutscht nie von "läuft" nach "danach".
-  renderGrid(); renderAgenda();
+  // Das Raster ändert sich innerhalb eines Tages nur an der Jetzt-Linie.
+  // Die Wochenliste berechnet zusätzlich, wie viel Zeit heute noch frei ist.
+  if (listeOffen) renderWochenListe();
+  else verschiebeJetztLinie();
+  renderAgenda();
 }
-setInterval(aktualisiereUhr, 60000);
+setInterval(() => { if (!document.hidden) aktualisiereUhr(); }, 60000);
 // Beim Zurückkommen auf den Tab: kurz nachsehen, ob woanders was passiert ist
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) {
@@ -19595,13 +19701,13 @@ if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("sw.js").then(reg => {
       swReg = reg;
-      if (reg.waiting && navigator.serviceWorker.controller) neueFassungAnbieten(reg.waiting);
+      if (reg.waiting && reg.active && navigator.serviceWorker.controller) neueFassungAnbieten(reg.waiting);
       reg.addEventListener("updatefound", () => {
         const neu = reg.installing;
-        if (!neu) return;
+        // WebKit kann bei der ersten Installation schon einen Controller
+        // melden, wenn „installed“ eintrifft. Nur ein Vorgänger ist ein Update.
+        if (!neu || !reg.active || reg.active === neu) return;
         neu.addEventListener("statechange", () => {
-          // Ohne controller ist es die erste Installation — da gibt es
-          // nichts zu melden.
           if (neu.state === "installed" && navigator.serviceWorker.controller)
             neueFassungAnbieten(neu);
         });
