@@ -17,8 +17,9 @@ Sunny hat ihn für eine bestimmte Person gestaltet. Die Oberfläche, Kommentare 
 ## Gestaltung und Bedienung
 
 **Waldlicht.** Die persönliche Begrüßung und die Landschaft wechseln mit der Tageszeit.
-`gruss()`, `tageslicht()` und `applyTheme()` gehören zusammen. Der Akzent bleibt grün und wird
-nur im Feierabend-Modus von 18 Uhr bis 21:30 Uhr orange. Bereichsfarben vermitteln unabhängig
+`gruss()`, `tageslicht()` und `applyTheme()` gehören zusammen. „Neuer Eintrag“ bleibt grün.
+Schalter, Auswahl und weitere Aktionen folgen dem Banner in Grün, Petrol, Orange oder Nachtblau.
+Die Wahl von Hell oder Dunkel bestimmt den Kontrast. Bereichsfarben vermitteln unabhängig
 davon die Zugehörigkeit eines Eintrags. Der Tagesabschluss richtet sich nach dem
 eingestellten Tagesende und dem Beginn der Nachtruhe.
 

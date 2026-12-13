@@ -4135,13 +4135,9 @@ html, .kopf, html[data-app="1"] .kopf {
   width: 17px;
   height: 17px;
   border-radius: 50%;
-  background: var(--surface);
+  background: var(--text-muted);
   box-shadow: 0 1px 2px oklch(0 0 0 / .24);
   transition: transform .2s var(--feder), background .18s;
-}
-html[data-theme="dark"] .switch > input[type="checkbox"]:not(.task__check)::after,
-html[data-theme="dark"] .switch.freischalter > input[type="checkbox"]::after {
-  background: var(--text);
 }
 .switch > input[type="checkbox"]:not(.task__check):checked,
 .switch.freischalter > input[type="checkbox"]:checked {
@@ -4550,15 +4546,17 @@ input.field[type="time"]::-webkit-calendar-picker-indicator { margin-left: auto;
 
 /* Waldlicht · die Tageskarte nutzt die beiden bereits eingebetteten Schriften. */
 :root[data-theme="light"] {
+  --hauptakzent: #195942; --auf-hauptakzent: #fffef8;
   --bg: #f7f7ef; --surface: #fffef9; --surface-2: #eef2e9; --surface-3: #e4ecdf;
-  --text: #183c31; --ink: #195942; --text-muted: #486154; --text-faint: #526a5b;
+  --text: #183c31; --ink: var(--hauptakzent); --text-muted: #486154; --text-faint: #526a5b;
   --selected: #e1eee0; --selected-text: #184834; --kopf-flach: #faf9f2;
-  --border: #dae3d6; --focus: #226149; --on-ink: #fffef8;
+  --border: #dae3d6; --focus: #226149; --on-ink: var(--auf-hauptakzent);
 }
 :root[data-theme="dark"] {
+  --hauptakzent: #9de2b9; --auf-hauptakzent: #102e25;
   --bg: #141d30; --surface: #1d283e; --surface-2: #263248; --surface-3: #303e55;
-  --text: #fff6ea; --ink: #9de2b9; --text-muted: #ccd3e1; --text-faint: #b7c1d5;
-  --border: #38455e; --border-strong: #68758d; --focus: #96e9bd; --on-ink: #102e25;
+  --text: #fff6ea; --ink: var(--hauptakzent); --text-muted: #ccd3e1; --text-faint: #b7c1d5;
+  --border: #38455e; --border-strong: #68758d; --focus: #96e9bd; --on-ink: var(--auf-hauptakzent);
   --ink-hover: #c1efd3; --ink-active: #84cda0; --kopf-flach: #161e35;
   --selected: #253f3b; --selected-text: #c1f3d9;
 }
@@ -4617,7 +4615,7 @@ input.field[type="time"]::-webkit-calendar-picker-indicator { margin-left: auto;
 }
 .wald + .nachtkarte { position: relative; margin: -26px 10px 8px; }
 [data-theme=dark] .nachtkarte { border-color: #9daac0; }
-.nachtkarte b { font: 600 21px/1.3 "Fraunces", Georgia, serif; color: #b4edcb; display: block; }
+.nachtkarte b { font: 600 21px/1.3 "Fraunces", Georgia, serif; color: #d3deff; display: block; }
 .nachtkarte > span:last-child { margin-left: auto; font-size: 24px; }
 #agendaFrog { display: flex; text-align: left; align-items: center; gap: 10px; min-height: 48px; }
 #agendaFrog::before { content: "☆"; color: #955d0f; background: #f7ebd1; font: 700 22px/34px system-ui; min-width: 34px; border-radius: 50%; text-align: center; }
@@ -4712,7 +4710,8 @@ input.field[type="time"]::-webkit-calendar-picker-indicator { margin-left: auto;
 @media (min-width:360px) and (min-height:750px) and (max-width:1100px) {
   #agenda .wald { --see: 132px; --wald-rand: 20px; padding-top: 14px; }
   #agenda .wald .agenda__gruss { font-size: 27px; text-wrap: balance; line-height: 1.12; padding-bottom: 4px; }
-  #agenda .agenda__row:not(.is-vorschlag) .agenda__body { --zeit: 76px; }
+  /* Auch „Nachmittags“ bleibt in der Zeitspalte ein ganzes Wort. */
+  #agenda .agenda__row:not(.is-vorschlag) .agenda__body { --zeit: 86px; }
   #agenda .agenda__row--grob .agenda__time { text-wrap: balance; }
   #agenda .agenda__row:not(.is-vorschlag) .agenda__time { flex: 0 0 var(--zeit); font-size: 14px; }
   #agenda .agenda__row:not(.is-vorschlag) .agenda__title { font-size: 16px; }
@@ -4783,14 +4782,14 @@ input.field[type="time"]::-webkit-calendar-picker-indicator { margin-left: auto;
   html[data-theme][data-licht=nacht]:has(body[data-mview=heute]:not(.mehrKopf) .wald) { --kopf-flach: #161e35; --tinte: #fff6e8; }
   html[data-theme=dark]:not([data-licht=nacht]):has(body[data-mview=heute]:not(.mehrKopf) .wald) { --kopf-flach: #bec1bb; --tinte: #162c2b; }
   html[data-theme] #kopf { border: 0; background: var(--kopf-flach); box-shadow: none; color: var(--tinte); padding-top: var(--safe-top); }
-  /* Ältere iPhone-Installationen können noch unter der Systemleiste starten.
-     In diesem Fall reicht der weiche iOS-Rand über den Ausschnitt hinaus.
-     Bei bereits ausgesparter Leiste (Inset 0) bleibt der Kopf kompakt. */
-  html[data-ios-app="1"] #kopf { padding-top: calc(var(--safe-top) + min(40px, var(--safe-top))); }
+  /* Die Fläche reicht bis zur Kante. Nur bei überlagerter Statusleiste
+     bleibt vor den 44px-Tasten etwas Luft für den weichen iOS-Rand. */
+  html[data-ios-app="1"] #kopf { padding-top: calc(var(--safe-top) + min(6px, var(--safe-top))); }
+  #kopf { padding-inline: var(--safe-left) var(--safe-right); }
   /* Den oberen Geräteabstand übernimmt hier schon der gemeinsame Kopf. */
   #kopf .banner { padding-top: 10px; }
   #kopf .banner--beispiel { padding-top: 6px; }
-  html[data-theme] .kurzkopf,html[data-theme] body[data-mview=plan] .zeitraum { display: flex; align-items: center; justify-content: space-between; padding: 4px 8px 0 19px; gap: 2px; }
+  html[data-theme] .kurzkopf,html[data-theme] body[data-mview=plan] .zeitraum { display: flex; align-items: center; justify-content: space-between; padding: 4px 4px 0 12px; gap: 2px; }
   html[data-theme] .kurzkopf button,html[data-theme] .zeitraum button { box-shadow: none; color: inherit; border: 0; background: none; display: flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 0; gap: 7px; border-radius: 12px; }
   #anzeige { font: 670 16px/1.2 var(--font); text-align: left; margin-right: auto; }
   #anzeige svg { width: 13px; height: 13px; flex: none; }
@@ -4799,7 +4798,7 @@ input.field[type="time"]::-webkit-calendar-picker-indicator { margin-left: auto;
   #anzeige[aria-expanded=true] svg { transform: rotate(180deg); }
   html[data-theme] body:not(.mehrKopf) .topbar,html[data-theme] body:not(.mehrKopf):not([data-mview=plan]) #daySwitch { display: none; }
   html[data-theme] .topbar { padding-block: 3px; }
-  html[data-theme] #daySwitch { padding: 0 13px 10px; background: var(--papier); border: 0; }
+  html[data-theme] #daySwitch { padding: 0 8px 6px; background: var(--papier); border: 0; }
   html[data-theme] #daySwitch .dayswitch__band { gap: 4px; padding: 0; scroll-padding: 0; grid-auto-columns: calc((100% - 24px) / 7); }
   html[data-theme] #daySwitch .dayswitch__btn { min-height: 57px; background: none; border: 0; box-shadow: none; color: var(--text-muted); border-radius: 16px; gap: 3px; padding: 0; }
   html[data-theme] #daySwitch .dayswitch__btn span { font: 500 14px/1.1 var(--font); color: inherit; text-transform: none; letter-spacing: 0; }
@@ -4810,10 +4809,11 @@ input.field[type="time"]::-webkit-calendar-picker-indicator { margin-left: auto;
   html[data-theme] body:not(.mehrKopf) #daySwitch .dayswitch__btn:not(.is-frei,.is-voll) i { display: none; }
   html[data-theme] body:not(.mehrKopf) .planhead { display: none; }
   html[data-theme] .panel,html[data-theme] .planwrap,html[data-theme] .tabbar,html[data-theme] .card[data-card=heute] { background: var(--papier); }
-  html[data-theme] #agenda .wald { margin-top: -13px; border-radius: 0; padding-top: 12px; --see: 148px; }
+  html[data-theme] #agenda .wald { margin-top: -13px; border-radius: 0; padding-top: 6px; --wald-rand: 12px; --see: clamp(103px, 15dvh, 148px); }
   html[data-theme] #agenda .wald .agenda__gruss { margin-right: 0; flex-basis: 100%; font-size: clamp(22px,6.85vw,30px); letter-spacing: -.032em; line-height: 1.1; }
   html[data-theme] #agendaHero { margin-top: -35px; }
-  html[data-theme] #agendaHero,html[data-theme] #agendaFrog,html[data-theme] #agenda>.agenda__list,html[data-theme] #agenda>.agenda__label,html[data-theme] #agenda>.nachtkarte { margin-inline: 8px; }
+  /* Die 12px Seitenabstand kommen bereits vom Panel. */
+  html[data-theme] #agendaHero,html[data-theme] #agendaFrog,html[data-theme] #agenda>.agenda__list,html[data-theme] #agenda>.agenda__label,html[data-theme] #agenda>.nachtkarte { margin-inline: 0; }
   html[data-theme] #agendaFrog { padding: 6px 0 10px; display: grid; grid-template-columns: 42px minmax(0,1fr) 14px; grid-template-rows: auto auto; gap: 0 9px; min-height: 60px; }
   html[data-theme] #agendaFrog::before { grid-row: 1/3; min-width: 42px; line-height: 42px; }
   html[data-theme] #agenda>.agenda__label { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; }
@@ -4824,7 +4824,6 @@ input.field[type="time"]::-webkit-calendar-picker-indicator { margin-left: auto;
     html[data-theme] #daySwitch .dayswitch__band { gap: 0; grid-auto-columns: calc(100% / 7); }
   }
   @media(max-height:710px) {
-    html[data-theme] #agenda .wald { --see: 103px; }
     html[data-theme] #agendaHero { margin-top: -22px; }
   }
   html[data-theme] body.mehrKopf .topbar { color: var(--text); background: var(--surface-2); }
@@ -4846,17 +4845,42 @@ input.field[type="time"]::-webkit-calendar-picker-indicator { margin-left: auto;
   html[data-theme] .kurzkopf #anzeige { flex-shrink: 1; min-width: 0; }
   html[data-theme] #anzeige .kurzPlan { flex: none; font-size: 15px; }
 }
-/* Akzentfarbe des Planers. Die Farbcodes der Bereiche und Warnungen bleiben unabhängig. */
+/* „Neuer Eintrag“ bleibt grün. Die übrigen Bedienelemente folgen dem
+   Waldlicht, unabhängig von der Wahl der hellen oder dunklen Oberfläche. */
+#tabAdd, #fabAdd, #desktopAdd {
+  --ink: var(--hauptakzent); --on-ink: var(--auf-hauptakzent);
+  --ink-hover: color-mix(in srgb, var(--ink) 90%, var(--text));
+}
+:root[data-theme][data-licht]:not([data-licht=morgen]) {
+  --gruen-1: var(--bg); --gruen-2: var(--selected); --gruen-3: var(--bar-btn);
+  --gruen-5: var(--ink); --gruen-6: var(--text); --jade: var(--ink); --tief: var(--ink);
+  --tray: var(--surface-2); --raised: var(--surface); --ring: var(--text-muted); --rand: var(--text-muted);
+  --honig-ring: var(--ink); --lime: var(--ink); --on-lime: var(--on-ink);
+  --glas: var(--bg); --glas-linie: var(--border);
+}
+:root[data-theme][data-licht=mittag] {
+  --ink: #11615e; --ink-hover: #0c5350; --ink-active: #06433f; --focus: var(--ink);
+  --selected: #d6efeb; --selected-text: #144b49;
+  --bar-bg: #133e38; --bar-ink: #f5fffd; --bar-btn: #a4e7df; --bar-btn-ink: #103c38;
+}
+:root[data-theme=light][data-licht=mittag] {
+  --bg: #f2f8f6; --surface: #fcfffe; --surface-2: #e7f2ef; --surface-3: #dcece8;
+  --border: #d1e3df; --border-strong: #89aaa5; --kopf-flach: var(--bg);
+  --text: #133e38; --text-muted: #415f5d; --text-faint: #4b6664;
+}
+:root[data-theme=dark][data-licht=mittag] {
+  --ink: #8bded4; --ink-hover: #b6eee6; --ink-active: #6bc7bc; --on-ink: #0e302f;
+  --selected: #214245; --selected-text: #b9f4ed;
+}
+:root[data-licht=mittag] #agendaHero { background: #164b48; }
+:root[data-licht=mittag] #agendaHero .agenda__hero-tuer,
+:root[data-licht=mittag] .zeitspur i { background: #bcefe7; color: #103c38; }
 :root[data-theme][data-licht=abend] {
   --ink: #a43f12; --ink-hover: #8f330d; --ink-active: #762909; --on-ink: #fffaf4; --focus: #a63d0a;
   --selected: #ffe1ca; --selected-text: #803108; --border: #ebdace; --border-strong: #bd9d88;
   --bg: #fcf7f0; --surface: #fffdf9; --surface-2: #faede0; --surface-3: #f5ddc8;
   --text: #442c21; --text-muted: #70513e; --text-faint: #785943; --kopf-flach: var(--bg);
-  --gruen-1: var(--bg); --gruen-2: var(--selected); --gruen-3: #ffbc83;
-  --gruen-5: var(--ink); --gruen-6: var(--text); --jade: var(--ink); --tief: var(--ink);
-  --tray: var(--surface-2); --raised: var(--surface); --ring: var(--text-muted); --rand: var(--text-muted);
   --bar-bg: #572a1a; --bar-ink: #fff5e9; --bar-btn: #ffbe87; --bar-btn-ink: #47200d;
-  --honig-ring: var(--ink);
 }
 :root[data-theme=dark][data-licht=abend] {
   --ink: #ffb275; --ink-hover: #ffcda0; --ink-active: #ff9956; --on-ink: #351f14; --focus: #ffb275;
@@ -4868,6 +4892,23 @@ input.field[type="time"]::-webkit-calendar-picker-indicator { margin-left: auto;
 :root[data-theme][data-licht=abend] #agendaHero .agenda__hero-tuer,
 :root[data-theme][data-licht=abend] .zeitspur i { background: #ffe0b6; color: #652606; }
 :root[data-theme][data-licht=abend] #agenda .wald { --schrift: #542914; }
+:root[data-theme][data-licht=nacht] {
+  --ink: #354e86; --ink-hover: #293f71; --ink-active: #1f315a; --on-ink: #fff; --focus: var(--ink);
+  --selected: #dfe7fb; --selected-text: #253e72;
+  --bar-bg: #232d49; --bar-ink: #f7f8ff; --bar-btn: #bed0ff; --bar-btn-ink: #192849;
+}
+:root[data-theme=light][data-licht=nacht] {
+  --bg: #f4f6fc; --surface: #fff; --surface-2: #ebeff9; --surface-3: #e3e9f6;
+  --text: #1d2b49; --text-muted: #495875; --text-faint: #546380;
+  --border: #d7dfef; --border-strong: #94a1bc; --kopf-flach: var(--bg);
+}
+:root[data-theme=dark][data-licht=nacht] {
+  --ink: #b5caff; --ink-hover: #d3dfff; --ink-active: #96b3f5; --on-ink: #152341;
+  --selected: #304269; --selected-text: #dce6ff;
+}
+:root[data-licht=nacht] #agendaHero { background: #303b58; }
+:root[data-licht=nacht] #agendaHero .agenda__hero-tuer,
+:root[data-licht=nacht] .zeitspur i { background: #d3deff; color: #192849; }
 #formZeigen, #settingsBtn .regler { display: none; }
 
 /* Abend. Ein direkter Haken, die beiden anderen Aktionen unter dem Eintrag. */
@@ -4897,6 +4938,7 @@ input.field[type="time"]::-webkit-calendar-picker-indicator { margin-left: auto;
 #morgenZeigen { width: 100%; min-height: 44px; color: var(--ink); }
 
 @media (min-height:501px) and (max-width:640px) {
+  html[data-licht=mittag][data-theme=light], html[data-licht=nacht][data-theme=light] { --papier: var(--bg); --tinte: var(--text); }
   html[data-licht=abend][data-theme=light] { --papier: #fff9f3; --tinte: #552b15; }
   html[data-theme=dark][data-licht=abend] { --papier: var(--bg); --tinte: var(--text); }
   html[data-theme=dark][data-licht=abend]:has(body[data-mview=heute]:not(.mehrKopf) .wald) { --kopf-flach: #c3b6b0; --tinte: #47200d; }
@@ -4919,11 +4961,11 @@ input.field[type="time"]::-webkit-calendar-picker-indicator { margin-left: auto;
   html[data-theme] #agendaFrog > .agenda__frogtext { grid-column: 2; align-self: start; white-space: normal; overflow-wrap: anywhere; }
   html[data-theme] #agendaFrog > [aria-hidden] { grid-column: 3; grid-row: 1/3; font: 500 23px var(--font); align-self: center; }
   #agendaFrog .agenda__label[data-stand]::after { content: " · " attr(data-stand); }
-  html[data-theme] #agenda .abschlussliste { margin: 0 8px; }
+  html[data-theme] #agenda .abschlussliste { margin: 0; }
   #agenda:has(.abschlussliste,#frueherOffen) .restmeldung { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); padding: 0; }
   #formZeigen {
     display: flex; align-items: center; gap: 9px; color: var(--text); cursor: pointer;
-    width: calc(100% - 16px); min-height: 50px; margin: 6px 8px 0; border: 0; border-radius: 16px;
+    width: 100%; min-height: 50px; margin: 6px 0 0; border: 0; border-radius: 16px;
     background: var(--surface-2); font: 620 15px var(--font); padding: 0 15px
   }
   #formZeigen .energy__bars i { background: var(--border-strong); }
@@ -4932,7 +4974,7 @@ input.field[type="time"]::-webkit-calendar-picker-indicator { margin-left: auto;
   #formStufe { margin-left: auto; color: var(--text-muted); font: 500 14px var(--font); }
   #formZeigen[aria-expanded=true] > span:last-child { transform: translateY(2px) rotate(225deg); }
   #formZeigen[aria-expanded=false] + #formWahl,#formWahl h2 { display: none; }
-  #formWahl { margin: 0 8px; border: 0; flex-wrap: wrap; scroll-margin-bottom: calc(var(--fussleiste,64px) + 10px); }
+  #formWahl { margin: 0; border: 0; flex-wrap: wrap; scroll-margin-bottom: calc(var(--fussleiste,64px) + 10px); }
   #formWahl .energy { flex: 1 0 220px; background: var(--surface-2); border-radius: 14px; }
   #formWahl button { min-height: 44px; flex: 1; justify-content: center; border-radius: 11px; }
   #formWahl button[aria-pressed=true] { background: var(--ink); color: var(--on-ink); box-shadow: none; }
@@ -4940,13 +4982,13 @@ input.field[type="time"]::-webkit-calendar-picker-indicator { margin-left: auto;
   #formWahl [aria-pressed=true][data-lvl=low] i:first-child,
   #formWahl [aria-pressed=true][data-lvl=mid] i:nth-child(-n+2),
   #formWahl [aria-pressed=true][data-lvl=high] i { opacity: 1; }
-  html[data-theme] .freischalter { margin-inline: 8px; }
+  html[data-theme] .freischalter { margin-inline: 0; }
   #tagZusage { min-height: 44px; color: var(--ink); }
 
   /* Tage und Auslastung in derselben Wochenansicht */
   body.ist-liste .planwrap > :is(#gridWrap,#looseBand,.planhead),
   html[data-theme] body.ist-liste:not(.mehrKopf) #daySwitch { display: none; }
-  #wochenTage { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 0 clamp(12px,5vw,25px) 18px; font: 500 15px/1.35 var(--font); }
+  #wochenTage { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 0 12px 18px; font: 500 15px/1.35 var(--font); }
   #wochenTage button { width: 100%; font: inherit; color: var(--text); border: 0; cursor: pointer; }
   #wochenBilanz { background: var(--selected); border-radius: 20px; padding: 15px 16px; display: grid; gap: 12px; margin: 0 0 7px; }
   #wochenBilanz > span:first-child { display: flex; gap: 5px; flex-wrap: wrap; justify-content: space-between; }
@@ -4996,7 +5038,6 @@ input.field[type="time"]::-webkit-calendar-picker-indicator { margin-left: auto;
     html[data-theme] #agenda > .agenda__label { margin-block: 5px; }
   }
   @media(max-width:365px) {
-    html[data-theme] .kurzkopf { padding-left: 12px; }
     #anzeige { font-size: 14px; }
     #wochenZeilen button { gap: 6px; }
     #wochenZeilen small { font-size: 12px; }
@@ -5088,7 +5129,7 @@ input.field[type="time"]::-webkit-calendar-picker-indicator { margin-left: auto;
   #langkopf .weeknav { margin-inline:auto; justify-content:center; }
   body:is([data-mview=plan],[data-mview=ziele]) #weekLabel :is(.weeknav__kw,small) { display:none; }
   body:is([data-mview=plan],[data-mview=ziele]) #weekLabel .weeknav__kurz { display:inline; }
-  #agenda > .agenda__foot { margin-inline:8px; border-top:none; }
+  #agenda > .agenda__foot { margin-inline:0; border-top:none; }
   html[data-theme] body[data-mview=plan] #anzeige {
     display:grid; grid-template-columns:max-content auto 1fr;
     column-gap:6px; row-gap:1px; align-content:center; padding:4px 0 2px;
@@ -5102,7 +5143,7 @@ input.field[type="time"]::-webkit-calendar-picker-indicator { margin-left: auto;
     letter-spacing:-.04em; overflow-wrap:normal;
   }
   html[data-theme] body[data-mview=plan] .zeitraum {
-    padding:0; margin:9px 16px 10px; gap:12px;
+    padding:0; margin:5px 12px 6px; gap:10px;
   }
   html[data-theme] .zeitraum #tagModus {
     flex:1; display:flex; background:var(--surface-2); gap:1px; padding:3px;
@@ -5126,7 +5167,7 @@ input.field[type="time"]::-webkit-calendar-picker-indicator { margin-left: auto;
   }
   #wuerfelBtn .ui-icon { transform:rotate(-12deg); stroke-width:1.9; width:22px; height:22px; }
   @media(max-width:365px) {
-    html[data-theme] body[data-mview=plan] .zeitraum { margin:6px 10px 8px; gap:8px; }
+    html[data-theme] body[data-mview=plan] .zeitraum { margin-inline:10px; gap:8px; }
     html[data-theme] .zeitraum #wuerfelBtn { padding:0 10px; }
   }
   html[data-theme] body[data-mview=plan] .planhead:not(:has(.planhead__feiertag)) { display:none; }
@@ -5138,7 +5179,10 @@ input.field[type="time"]::-webkit-calendar-picker-indicator { margin-left: auto;
    Dadurch liegen Termine und Vorschläge immer oberhalb der Tasten. */
 @media (max-width:640px) and (min-height:501px) {
   html[data-theme] #tabbar {
-    --aussen:clamp(7px,3vw,16px); --oben:6px; --unten:max(9px,var(--safe-bottom)); --innen:5px;
+    /* Der Innenrand zählt zum Abstand vom Home-Indikator. Nur die
+       abgerundete Einfassung reicht in diesen Bereich hinein. */
+    --aussen:clamp(6px,2vw,12px); --oben:3px; --innen:4px;
+    --unten:max(6px,calc(var(--safe-bottom) - var(--innen)));
     --bereich:calc(var(--aussen) + var(--innen)); --breite:calc((100% - var(--bereich) * 2) / 5);
     --steg:color-mix(in srgb,var(--surface) 90%,var(--selected));
     --glanz:rgb(255 255 255 / .92); --platz:0;
@@ -5162,7 +5206,7 @@ input.field[type="time"]::-webkit-calendar-picker-indicator { margin-left: auto;
   html[data-theme] body[data-mview=ziele] #tabbar { --platz:3; }
   html[data-theme] body[data-mview=aufgaben] #tabbar { --platz:4; }
   html[data-theme] #tabbar button:not(.tabbar__plus) {
-    min-width:0; min-height:50px; font-size:clamp(11px,3.15vw,12px); letter-spacing:-.015em;
+    min-width:0; min-height:46px; font-size:clamp(11px,3.15vw,12px); letter-spacing:-.015em;
     border-radius:28px; gap:2px; margin:0; padding:3px 0; color:var(--text-muted);
   }
   html[data-theme] #tabbar button[aria-current=true] { color:var(--ink); font-weight:700; }
@@ -5174,8 +5218,7 @@ input.field[type="time"]::-webkit-calendar-picker-indicator { margin-left: auto;
     #tabbar::after { transition:transform .28s cubic-bezier(.22,.85,.22,1); }
   }
   @media (max-height:680px) {
-    html[data-theme] #tabbar { --oben:3px; --unten:max(4px,var(--safe-bottom)); --innen:3px; }
-    html[data-theme] #tabbar button:not(.tabbar__plus) { min-height:46px; }
+    html[data-theme] #tabbar { --innen:3px; }
     html[data-theme] #tabbar #tabAdd { width:44px; height:44px; min-height:44px; }
   }
   @media (forced-colors:active) {
@@ -5188,9 +5231,6 @@ input.field[type="time"]::-webkit-calendar-picker-indicator { margin-left: auto;
   body[data-mview=ziele] #zeitraumText { display:inline; font-weight:500; color:var(--text-muted); }
   body[data-mview=ziele] #anzeige > span:first-child { white-space:nowrap; }
   body[data-mview=ziele] #anzeige svg { order:1; }
-  html[data-theme] .card[data-card=aufgaben], html[data-theme] .card[data-card=ziele] {
-    padding-inline:clamp(0px,5vw - 12px,12px);
-  }
   html[data-theme] .card:is([data-card=ziele],[data-card=aufgaben]) .card__title {
     font:610 clamp(21px,6.1vw,27px)/1.13 "Fraunces",Georgia,serif; letter-spacing:-.035em;
   }

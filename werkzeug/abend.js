@@ -76,14 +76,19 @@ const { kalender } = require("./bedienung.cjs");
           await new Promise(resolve => setTimeout(resolve, 300));
           const css = s => getComputedStyle(document.querySelector(s));
           return { ...document.documentElement.dataset, plus: css("#tabAdd").backgroundColor,
+            auswahl: css("#formWahl [aria-pressed=true]").backgroundColor,
+            uebernehmen: css(".sugbar__accept").backgroundColor,
             tab: css("#tabbar [aria-current=true]").color, kopf: css("#kopf").backgroundColor,
             himmel: css(".wald").backgroundColor };
         }, theme);
         assert.equal(farben.licht, licht, t);
         assert.equal(farben.kopf, farben.himmel, t + " " + theme + " durchgehender Himmel");
-        assert.equal(farben.plus, farben.tab, t + " " + theme + " gemeinsamer Akzent");
-        const [r, g, b] = farben.plus.match(/[0-9]+/g).map(Number);
-        assert.ok(licht === "abend" ? r > g && g > b : g > r && g > b, t + " " + theme + " " + farben.plus);
+        assert.equal(farben.plus, farben.theme === "dark" ? "rgb(157, 226, 185)" : "rgb(25, 89, 66)", "grünes Plus");
+        assert.equal(farben.auswahl, farben.tab, t + " " + theme + " Tagesform");
+        assert.equal(farben.uebernehmen, farben.tab, t + " " + theme + " Vorschlagsleiste");
+        const [r, g, b] = farben.tab.match(/[0-9]+/g).map(Number);
+        assert.ok({ morgen: g - b > 10 && b > r, mittag: g > b && b > r && g - b <= 10,
+          abend: r > g && g > b, nacht: b > g && g > r }[licht], t + " " + theme + " " + farben.tab);
       }
     }
     assert.equal(await p.locator(".abschlussrow").count(), 2);

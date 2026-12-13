@@ -5,6 +5,14 @@ jeweils auf den damaligen Stand. Die aktuellen Projekthinweise stehen in [CLAUDE
 
 ---
 
+### v1.74 · Mehr Platz auf dem iPhone und Farben zum Tageslicht
+
+Der Cache heißt `wp-v1.74`. App-Kennung, gespeicherte Darstellung und Plandaten bleiben erhalten.
+
+- Bei überlagerter Statusleiste lässt die Home-Bildschirm-App über den Tasten noch bis zu 6 statt 40 Pixel zusätzlich frei. Der feste Kopf bleibt deckend. Die schwebende Navigation nutzt ihren Innenrand für den Abstand zum Home-Indikator.
+- Tageskarten, Wochenliste, Ziele und Aufgaben nutzen die Breite mit 12 Pixeln Rand. Das Wochenraster erhält mehr Höhe. Die Landschaft passt sich der Bildschirmhöhe an.
+- Das zentrale Plus bleibt grün. Navigation, Schalter und weitere Aktionen folgen der Landschaft in Waldgrün, Petrol, Orange und Nachtblau. Das gilt auch bei fest gewählter heller oder dunkler Darstellung. Bereichs- und Warnfarben behalten ihre Bedeutung.
+
 ### v1.73 · Statusleiste am iPhone und Tageszeit
 
 Der Cache heißt `wp-v1.73`. Die App-Kennung und das Speicherformat bleiben erhalten.

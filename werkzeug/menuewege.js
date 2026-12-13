@@ -60,11 +60,13 @@ const { chromium, webkit } = require("playwright");
 
     await p.evaluate(() => settingsSheet("ansicht"));
     await p.emulateMedia({ colorScheme: "dark" });
+    const palette = { morgen: ["#195942", "#9de2b9"], mittag: ["#11615e", "#8bded4"],
+      abend: ["#a43f12", "#ffb275"], nacht: ["#354e86", "#b5caff"] };
     for (const [uhr, modus, thema, licht] of [
       ["04:59", "wald", "dark", "nacht"], ["05:00", "wald", "light", "morgen"],
       ["11:00", "dark", "dark", "mittag"], ["17:59", "auto", "dark", "mittag"],
       ["18:00", "light", "light", "abend"], ["21:29", "wald", "light", "abend"],
-      ["21:30", "wald", "dark", "nacht"]
+      ["21:30", "wald", "dark", "nacht"], ["22:19", "light", "light", "nacht"]
     ]) {
       await zeit(uhr);
       await p.evaluate(() => applyTheme());
@@ -77,8 +79,18 @@ const { chromium, webkit } = require("playwright");
         const el = document.documentElement;
         return [el.dataset.theme, el.dataset.licht, getComputedStyle(el).getPropertyValue("--ink").trim()];
       });
-      const grund = thema === "dark" ? "#9de2b9" : "#195942";
-      assert.deepEqual(farben, [thema, licht, licht === "abend" ? "#a43f12" : grund], uhr);
+      assert.deepEqual(farben, [thema, licht, palette[licht][thema === "dark" ? 1 : 0]], uhr);
+      const akzent = await btn.evaluate(el => getComputedStyle(el).color);
+      await tippe(".setback");
+      await blatt("zeit");
+      assert.ok(await p.isChecked("#sSleepOn"));
+      assert.equal(await p.locator("#sSleepOn").evaluate(el => getComputedStyle(el).backgroundColor),
+        akzent, uhr + " Schalter und Darstellung");
+      assert.equal(await p.locator("#sSleepOn").evaluate(el => getComputedStyle(el, "::after").backgroundColor),
+        await p.locator(".sheet__foot .btn--primary").evaluate(el => getComputedStyle(el).color),
+        uhr + " Schalterknopf mit derselben Kontrastfarbe wie „Fertig“");
+      await tippe(".setback");
+      await blatt("ansicht");
     }
     await tippe(".setback");
     await blatt("orte");

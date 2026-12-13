@@ -17,7 +17,8 @@ const { testServer } = require("./serve");
     await once(server, "listening");
     const start = "http://127.0.0.1:" + server.address().port + "/";
     const fehler = [];
-    for (const [app, oben, hoehe] of [[true, 0, 793], [true, 59, 852], [false, 59, 852]]) {
+    for (const [app, oben, hoehe, unten] of [[true, 0, 793, 34], [true, 59, 852, 34],
+      [true, 47, 844, 34], [false, 59, 852, 34], [false, 0, 700, 0]]) {
       const p = await br.newPage({ ...devices["iPhone 14 Pro"], deviceScaleFactor: 1,
         viewport: { width: 393, height: hoehe }, colorScheme: "light", reducedMotion: "reduce",
         timezoneId: "Europe/Berlin" });
@@ -26,7 +27,7 @@ const { testServer } = require("./serve");
       await p.route("https://**", route => route.abort());
       await p.addInitScript(flag => Object.defineProperty(navigator, "standalone", { value: flag }), app);
       antwort.set("index.html", html.replace("</head>",
-        "<style>:root{--safe-top:" + oben + "px!important;--safe-bottom:34px!important}</style>" +
+        "<style>:root{--safe-top:" + oben + "px!important;--safe-bottom:" + unten + "px!important}</style>" +
         "<script>window.startmodus = document.documentElement.dataset.theme;</script></head>"));
       const uhr = t => p.clock.setFixedTime(new Date("2026-12-13T" + t + ":00+01:00"));
       await uhr("22:19");
@@ -62,6 +63,12 @@ const { testServer } = require("./serve");
             filter: css.backdropFilter || css.webkitBackdropFilter, deckkraft: css.opacity,
             rand: !!document.elementFromPoint(innerWidth / 2, 4)?.closest("#kopf"),
             datum: dat.getBoundingClientRect().top, hoehe: dat.getBoundingClientRect().height,
+            kopf: r.height, fuss: document.getElementById("tabbar").getBoundingClientRect().height,
+            tabs: [...document.querySelectorAll("#tabbar button")].map(b => {
+              const k = b.getBoundingClientRect();
+              return [innerHeight - k.bottom, k.height, k.width];
+            }),
+            karte: document.getElementById("waldNacht")?.getBoundingClientRect().width,
             zeile: parseFloat(getComputedStyle(dat).lineHeight),
             tasten: [...document.querySelectorAll("#kurzkopf button:not([hidden])")].map(b => {
               const k = b.getBoundingClientRect();
@@ -77,8 +84,14 @@ const { testServer } = require("./serve");
         assert.equal(werte.hintergrund, werte.flaeche);
         assert.ok(werte.hoehe <= werte.zeile + 1, tag + " einzeilig");
         assert.match(await p.getAttribute("#anzeige", "aria-label"), new RegExp(tag));
-        if (app && oben) assert.ok(werte.datum >= 105, "Beschriftung unter dem alten iOS-Rand");
-        else assert.ok(werte.datum <= oben + 20, "kein zusätzlicher Leerraum");
+        const abstand = werte.datum - oben;
+        if (app && oben) assert.ok(abstand >= 20 && abstand <= 24, "Datum mit kleinem Puffer zum iOS-Rand");
+        else assert.ok(abstand >= 14 && abstand <= 20, "kein zusätzlicher Leerraum");
+        assert.ok(werte.kopf <= oben + 54 && werte.fuss <= Math.max(64, unten + 54), "kompakte Leisten");
+        assert.ok(werte.tabs.length === 5 && werte.tabs.every(([rand, h, w]) =>
+          rand >= unten && rand <= Math.max(12, unten + 2) && h >= 44 && w >= 44), "Tasten am sicheren unteren Rand");
+        if (heute && await p.getAttribute("html", "data-licht") === "nacht")
+          assert.equal(werte.karte, 393 - 24, "Nachtkarte mit einmaligem Seitenabstand");
         assert.ok(werte.tasten.length >= 4 && werte.tasten.every(([y, h, frei]) => y >= oben && h >= 44 && frei));
       };
       await pruefeKopf(true, "Sonntag, 13. Dezember");
