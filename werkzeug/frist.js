@@ -75,14 +75,12 @@ const ok = (bed, txt) => { console.log((bed ? '   OK    ' : '   FEHLER ') + txt)
   console.log('=== b) Schalter ===');
   await p.evaluate(() => { clearSuggestions(); save(); });
   const schalten = async an => {
-    await p.evaluate(() => document.getElementById('settingsBtn').click());
-    await p.waitForTimeout(300);
-    await p.evaluate(an => {
-      const box = document.getElementById('sFeiertage');
-      if (box.checked !== an) { box.checked = an; box.dispatchEvent(new Event('change', { bubbles: true })); }
-    }, an);
-    const da = await p.evaluate(() => !!document.getElementById('sFeiertage'));
-    await p.evaluate(() => { const b = [...document.querySelectorAll('.sheet__foot .btn')].find(x => /Fertig|Speichern|Schließen/.test(x.textContent)); b.click(); });
+    await p.tap('#settingsBtn');
+    await p.getByRole('button', { name: /Tag und Nachtruhe/ }).tap();
+    const box = p.getByRole('checkbox', { name: 'Feiertage freihalten' });
+    const da = await box.isVisible();
+    await box.setChecked(an);
+    await p.getByRole('dialog').getByRole('button', { name: 'Fertig', exact: true }).tap();
     await p.waitForTimeout(300);
     return da;
   };

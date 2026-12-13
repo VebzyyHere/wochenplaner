@@ -5,6 +5,17 @@ jeweils auf den damaligen Stand. Die aktuellen Projekthinweise stehen in [CLAUDE
 
 ---
 
+### v1.72 · Menüs, Kalender und Wochenkarte
+
+Der Cache heißt `wp-v1.72`. Das Speicherformat bleibt unverändert.
+
+- Die Einstellungen haben pro Seite eine Überschrift und kehren zur gewählten Zeile zurück. Vier Schalter zeigen die Darstellung an. Der Wechsel zwischen Unterseiten löst ohne Änderung keinen Abgleich aus. Leere Zeitfelder behalten ihren bisherigen Wert.
+- Sicherung und Zurücksetzen stehen getrennt. Die Installationshilfe erklärt Gästen die lokale Sicherung. Beim Umschalten zwischen Anmeldung und Registrierung bleibt der Dialog beschriftet.
+- Vor dem Löschen eines Bereichs siehst du, wohin Termine und Aufgaben wechseln. Gelöschte Bereiche blockieren keine Zeitregeln mehr. Beim Löschen eines Orts bleiben die Fahrzeiten anderer Orte erhalten. „Rückgängig“ aktualisiert auch offene Listen.
+- Der Monat zeigt vergangene Tage lesbarer. Die Touchflächen greifen nicht in die Nachbartage. Flexible Termine und die Nachtkarte haben mehr Kontrast.
+- In der Beispielwoche stellt „Rückgängig“ bereits nach der ersten Änderung die vollständige Woche wieder her.
+- Die Wochenkarte übernimmt Tageszeit und Farben. Auch bei langen Bereichsnamen bleiben die Werte sichtbar. Die Bilanz unterscheidet genau die Hälfte von mehr als der Hälfte. Die Datumszeile nennt am Jahreswechsel beide Jahre.
+
 ### v1.71 · Ideenwürfel und Kalenderleistung
 
 Der Cache heißt `wp-v1.71`. Pläne und Sicherungen behalten ihr bisheriges Datenformat.

@@ -30,11 +30,6 @@
      A1 deaktiviert   WCAG 1.4.3/1.4.11 nehmen inaktive Bedienelemente
                       aus: :disabled / aria-disabled und die Beschriftung
                       (label for=…) eines deaktivierten Feldes.
-     A2 vergangen     Vergangene Tage und Wochen im Monat
-                      (.monatcell.is-vergangen, .monatweek.is-past) sind
-                      bewusst zurückgenommen (opacity .45): sie sind
-                      Kontext, nicht Inhalt; heute und die Zukunft tragen
-                      die Information.
      A3 Vorschlag     Der blasse Stein „vorgeschlagen" in den Wochenzielen
                       (.stein--sug): ein Vorschlag ist noch keine Zusage und
                       ist überall in der App blass (Geisterzeilen, Raster).
@@ -129,7 +124,6 @@ function MESSEN(root) {
       const ctl = lab.htmlFor ? document.getElementById(lab.htmlFor) : lab.querySelector('input, select, textarea');
       if (ctl && ctl.disabled) return 'A1 deaktiviert';
     }
-    if (el.closest('.monatcell.is-vergangen, .monatweek.is-past')) return 'A2 vergangen';
     // Durchgestrichene erledigte Einträge brauchen keine Ausnahme: sie
     // erreichen 4.5:1 (gemessen mit aufgeklapptem „Erledigt").
     if (el.matches('.steinreihe .stein--sug, .goals__legende .stein--sug')) return 'A3 Vorschlag-Stein';

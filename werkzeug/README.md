@@ -88,6 +88,7 @@ Ohne die Variable nimmt Playwright seinen eigenen.
 | Skript | prüft |
 |---|---|
 | `node check.js` | JavaScript-Syntax beider Script-Blöcke. Zwei Sekunden, fängt Tippfehler ab, bevor der Browser startet |
+| `node menuewege.js` | Alle Einstellungsseiten, Zeitfelder, Farbwechsel, Bereiche und Orte mit Rückgängig, Touchflächen im Monat, Kontodialog und Wochenkarte am Jahreswechsel. Auch mit `WP_ENGINE=webkit` ausführbar. |
 | `node ideenzeit.js` | 1.000 Würfe mit Zeitfenster und Anfahrt, abgelaufene und gesperrte Vorschläge, eigene Idee, Sonntagabend und Jahreswechsel |
 | `node seriengrenzen.js` | Anfang und Ende in der Tagesliste, letzter Serientermin, Checklisten, Suche und Export mit Ausnahmen, Nachtschicht mit Aufgabe, Rückgängig beim Zusammenführen sowie Verschieben und Daueränderung im Raster |
 | `node nachlese.js` | Suche und Plantrennung, Tagesabschluss, beide Nachthälften, Serienausnahme mit Schritten, Abgleich und ICS, Rückgängig, freie Zeit als Entwurf und alle Tage beim Jahreswechsel. Auch mit `WP_ENGINE=webkit`. |
