@@ -3802,6 +3802,9 @@ html[data-theme="dark"] .toast { border: 1px solid var(--border); }
 
 @media (max-width: 1100px) {
   .toasts { top: calc(var(--kopf-h, 58px) + 8px); bottom: auto; width: min(92vw, 420px); }
+  body[data-mview=heute] .toasts:not(.is-ueber-modal) {
+    top: calc(var(--kopf-h, 58px) + var(--gruss-platz, 8px));
+  }
   body[data-sugbar="1"] .sugbar {
     background: var(--surface) !important;
     border-top: 1px solid var(--border);
@@ -5240,6 +5243,23 @@ input.field[type="time"]::-webkit-calendar-picker-indicator { margin-left: auto;
 #fokusRest.lang { max-width:142px; white-space:normal; text-align:center; text-wrap:balance; font-size:20px; }
 .fokus .fokus__klang button { min-height:44px; }
 #agenda .frueherListe { margin:0; }
+#agenda .agenda__row.agenda__row--zeit > .agenda__body {
+  display:grid; grid-template-columns:var(--zeit, max-content) minmax(0,1fr);
+  column-gap:8px; align-content:center; align-items:center;
+}
+#agenda .agenda__row--zeit .agenda__line { display:contents; }
+#agenda .agenda__row--zeit .agenda__time {
+  grid-column:1; grid-row:1 / span 2; white-space:nowrap; line-height:1.28;
+}
+#agenda .agenda__ende { display:block; font-size:13px; font-weight:500; color:var(--text-muted); }
+#agenda .agenda__row--zeit .agenda__title { grid-column:2; grid-row:1; align-self:end; line-height:1.26; }
+#agenda .agenda__row.agenda__row--zeit .agenda__sub {
+  grid-column:2; grid-row:2; margin-left:0; align-self:start; line-height:1.32; text-wrap:pretty;
+}
+#agenda .agenda__row--zeit .agenda__body:not(:has(.agenda__sub)) .agenda__title { grid-row:1 / span 2; align-self:center; }
+@media (max-width:365px) {
+  #agenda .agenda__row.agenda__row--zeit > .agenda__body { padding-block:4px; }
+}
 #toasts .toast span { min-width:0; overflow-wrap:anywhere; }
 #toasts .toast:has(button) { padding-block:4px; }
 #toasts .toast button { min-height:44px; margin:0; }
@@ -6316,6 +6336,12 @@ function undoLast() {
   try {
     const s = JSON.parse(ziel);
     migrate(s);
+    // Eine rückgängig gemachte Änderung muss beim Abgleich auch für
+    // datumsbezogene Haken jünger sein als der zurückgenommene Stand.
+    for (const key of new Set([...Object.keys(state.erledigt), ...Object.keys(s.erledigt)])) {
+      const on = !!s.erledigt[key]?.on;
+      if (on !== !!state.erledigt[key]?.on) s.erledigt[key] = { on, at: Date.now() };
+    }
     state = s;
     imUndo = true;
     try { save(); } finally { imUndo = false; }
@@ -6708,6 +6734,19 @@ function toast(msg, action) {
     el.appendChild(b);
   }
   toasts.replaceChildren(el);
+  // Kurze Bestätigungen wie „Deine Woche steht“ dürfen die persönliche
+  // Begrüßung nicht verdecken. Die Höhe hängt von Name und Schrift ab.
+  toasts.style.removeProperty("--gruss-platz");
+  if (!action) requestAnimationFrame(() => {
+    if (!el.isConnected || document.body.dataset.mview !== "heute") return;
+    const gruss = $("#agenda .agenda__gruss");
+    if (gruss?.offsetHeight && gruss.getBoundingClientRect().bottom > 0) {
+      // Relativ zum Kopf, der sich etwa beim Einblenden eines Banners
+      // nach dem ersten Zeichnen noch verschieben kann.
+      const platz = gruss.offsetTop + gruss.offsetHeight + 4;
+      if (platz < innerHeight / 2) toasts.style.setProperty("--gruss-platz", platz + "px");
+    }
+  });
   setTimeout(() => { el.style.opacity = "0"; el.style.transition = "opacity .3s"; }, life);
   setTimeout(() => el.remove(), life + 400);
 }
@@ -7043,7 +7082,8 @@ function confirmSheet(title, text, confirmLabel, onYes, opts = {}) {
     yes.onclick = () => { close(); onYes(); };
     if (opts.einzel && extra) {
       extra.classList.add("btn--primary");
-      yes.className = "btn btn--danger btn--leise"; yes.removeAttribute("style");
+      yes.className = opts.positiv ? "btn btn--leise" : "btn btn--danger btn--leise";
+      yes.removeAttribute("style");
       foot.classList.add("serienwahl");
       foot.append(extra, cancel, yes);
     } else if (extra) foot.append(cancel, extra, yes);
@@ -8535,13 +8575,21 @@ function istErledigt(b, dayKey) {
   return !!(e && e.on);
 }
 function setzeErledigt(b, dayKey, on) {
-  state.erledigt[hakenKey(b, dayKey)] = { on: !!on, at: Date.now() };
-  // Stufe 12: gehört der Block zu einer Aufgabe, hakt das dieselbe Aufgabe
-  // mit ab — die Aufgabenliste zeigt sie dann als erledigt statt als
-  // Duplikat, das man dort noch einmal von Hand abhaken müsste.
-  if (b.taskId) {
-    const t = state.tasks.find(x => x.id === b.taskId);
-    if (t) t.done = !!on;
+  // Raster, Aufgabe, Fokus und Wochenrückblick behandeln eine verbundene
+  // Nachtschicht als einen Termin, auch von der zweiten Hälfte aus.
+  const at = Date.now();
+  function markieren(block, key) {
+    state.erledigt[hakenKey(block, key)] = { on: !!on, at };
+    if (block.taskId) {
+      const t = state.tasks.find(x => x.id === block.taskId && (!x.geplant || x.geplant === block.id));
+      if (t) t.done = !!on;
+    }
+  }
+  markieren(b, dayKey);
+  const paar = nachtPaar(b);
+  if (paar) {
+    if (b.id === paar.erst.id) markieren(paar.zweit, tagDanach(dayKey));
+    else markieren(paar.erst, tagDavor(dayKey));
   }
 }
 
@@ -12064,11 +12112,6 @@ function blockEl({ b, col, of }, hourH, dayKey, visStart) {
     done.onchange = () => {
       const kTag = dayKey || b.date;
       abhaken(b, kTag, done.checked, done);
-      const paar = nachtPaar(b);
-      if (paar) {
-        const istErst = paar.erst.id === b.id;
-        setzeErledigt(istErst ? paar.zweit : paar.erst, istErst ? tagDanach(kTag) : tagDavor(kTag), done.checked);
-      }
       // renderAll() statt nur diesen Block anzufassen: am Desktop stehen
       // Agenda und Raster nebeneinander, sonst zeigt der Haken in der
       // Agenda-Zeile den alten Stand, bis irgendetwas anderes neu zeichnet.
@@ -12184,12 +12227,8 @@ function attachColumnHandlers(col, hourH, visStart, visEnd) {
       const up = () => {
         document.removeEventListener("pointermove", move);
         document.removeEventListener("pointerup", up);
-        b.end = +blockNode.dataset.pendEnd || b.end;
-        // fix (Stufe 11): von Hand gezogen — der Verteiler rührt den Block
-        // beim nächsten Durchlauf nicht mehr an (auch nicht durchs Wachsen-
-        // lassen in growSuggestions).
-        b.fix = true;
-        save(); renderAll();
+        const ende = +blockNode.dataset.pendEnd || b.end;
+        rasterVerschieben(b, col.dataset.date, col.dataset, b.start, ende);
       };
       document.addEventListener("pointermove", move);
       document.addEventListener("pointerup", up);
@@ -12239,19 +12278,7 @@ function attachColumnHandlers(col, hourH, visStart, visEnd) {
         blockNode.style.transform = "";
         if (badge) badge.remove();
         if (moved) {
-          const ns = +blockNode.dataset.pendStart;
-          b.start = ns; b.end = ns + len;
-          if (targetCol && targetCol !== col) {
-            b.day = +targetCol.dataset.day;
-            b.date = targetCol.dataset.date;
-            if (b.repeat === "monatlich") b.since = b.date;
-            else if (istSerie(b) && b.since && b.date < b.since) b.since = b.date;
-            if (b.bis && b.date > b.bis) b.bis = b.date;
-          }
-          // fix (Stufe 11): von Hand gezogen — der Verteiler rührt den Block
-          // beim nächsten Durchlauf nicht mehr an.
-          b.fix = true;
-          save(); renderAll();
+          rasterVerschieben(b, col.dataset.date, targetCol.dataset, +blockNode.dataset.pendStart);
         } else {
           editBlock(b.id, col.dataset.date);
         }
@@ -12526,20 +12553,8 @@ function holdToMove(e, blockNode, b, col, hourH, tapAbbrechen, visStart, visEnd)
       document.querySelectorAll(".daycol.is-dragziel").forEach(x => x.classList.remove("is-dragziel"));
       if (badge) { badge.remove(); badge = null; }
       blockDragAktiv = false;
-      // fix (Stufe 11): von Hand gezogen — der Verteiler rührt den Block
-      // beim nächsten Durchlauf nicht mehr an.
-      if (commit) {
-        b.start = pendStart; b.end = pendStart + len; b.fix = true;
-        if (targetCol && targetCol !== col) {
-          b.day = +targetCol.dataset.day;
-          b.date = targetCol.dataset.date;
-          if (b.repeat === "monatlich") b.since = b.date;
-          else if (istSerie(b) && b.since && b.date < b.since) b.since = b.date;
-          if (b.bis && b.date > b.bis) b.bis = b.date;
-        }
-        save();
-      }
-      renderAll();
+      if (commit) rasterVerschieben(b, col.dataset.date, targetCol.dataset, pendStart);
+      else renderAll();
     }
   };
   const onUp = () => finish(true);
@@ -12818,7 +12833,6 @@ function fokusSheet(id, dayKey) {
       ok.className = "btn btn--primary"; ok.type = "button"; ok.id = "fokusOk"; ok.textContent = "Erledigt";
       ok.onclick = () => {
         abhaken(b, erstTag, true, ok);
-        if (paar) setzeErledigt(paar.zweit, tagDanach(erstTag), true);
         save(); zuFokus(); renderAll();
       };
       foot.appendChild(ok);
@@ -13496,7 +13510,10 @@ function blockSheet(draft, dayKey, opts = {}) {
     notizFeld.addEventListener("input", () => paintMehrInfo());
     // ---- Checkliste: Arbeitskopie; gespeichert wird wie alles hier erst mit
     // „Eintragen"/„Speichern". Haken gibt es nur am bestehenden Eintrag.
-    schritte = (draft.schritte || []).map(x => ({ t: x.t, ok: !isNew && schrittOk(draft, x, hakenTag) }));
+    schritte = (draft.schritte || []).map(x => ({
+      t: x.t, ok: !isNew && schrittOk(draft, x, hakenTag),
+      andererTag: !isNew && istSerie(draft) && typeof x.ok === "string" && x.ok !== hakenTag ? x.ok : null
+    }));
     const schrittListe = s.querySelector("#bSchritte");
     const schrittFeld = s.querySelector("#bSchritt");
     const schritteMalen = () => {
@@ -13886,7 +13903,9 @@ function blockSheet(draft, dayKey, opts = {}) {
       const d = new Date(datumFeld.value + "T12:00:00");
       mon = mondayOf(d);
       days = new Set([(d.getDay() + 6) % 7]);
-      if (bisFeld.value && bisFeld.value < datumFeld.value) bisFeld.value = "";
+      // Das Serienende nie still entfernen. Ein zu frühes Ende lässt
+      // sich über die bestehende Datumsprüfung berichtigen.
+      if (repeatMode === "none" && bisFeld.value < datumFeld.value) bisFeld.value = "";
       paintDays(); pruefeZeit();
     });
 
@@ -14012,14 +14031,17 @@ function blockSheet(draft, dayKey, opts = {}) {
         if (bisFeld.scrollIntoView) bisFeld.scrollIntoView({ block: "center", behavior: "smooth" });
         return;
       }
-      const bis = !bisRow.hidden && bisFeld.value && bisFeld.value > datumFeld.value ? bisFeld.value : undefined;
+      // Das Ende ist einschließlich. Beim Bearbeiten der letzten Ausführung
+      // ist es gleich dem angezeigten Tag und muss erhalten bleiben.
+      const bis = !bisRow.hidden && bisFeld.value && (repeatMode !== "none" || bisFeld.value > datumFeld.value)
+        ? bisFeld.value : undefined;
       const st = parseTime(from.value);
       // „Bis 00:00" heißt bis Mitternacht desselben Tages.
       const en = parseTime(to.value) === 0 ? 1440 : parseTime(to.value);
       const nacht = ueberNacht();
       // Bei mehrtägigem Ganztags-Zeitraum (mit Enddatum b.bis) nur einen
       // zusammenhängenden Block anlegen, keine überlappenden Duplikate je Chip.
-      const list = (isNew && ganztag && bis && datumFeld.value)
+      const list = (isNew && ganztag && repeatMode === "none" && bis && datumFeld.value)
         ? [(new Date(datumFeld.value + "T12:00:00").getDay() + 6) % 7]
         : [...days];
       // Grobe Blöcke tragen ihre Dauer und den Abschnitt; start/end bleiben
@@ -14043,6 +14065,7 @@ function blockSheet(draft, dayKey, opts = {}) {
         schritte: schritte.length ? schritte.map(x => {
           const o = { t: x.t };
           if (x.ok) o.ok = repeatMode !== "none" ? (zielTag || true) : true;
+          else if (repeatMode !== "none" && x.andererTag) o.ok = x.andererTag;
           return o;
         }) : undefined,
         bis,
@@ -14059,6 +14082,7 @@ function blockSheet(draft, dayKey, opts = {}) {
           day: (erst.day + 1) % 7, date: tagDanach(erst.date), repeat: erst.repeat,
           since: erst.since ? tagDanach(erst.since) : undefined,
           bis: erst.bis ? tagDanach(erst.bis) : undefined,
+          ausnahmen: istSerie(erst) ? erst.ausnahmen?.map(tagDanach) : undefined,
           ortId: erst.ortId, ort: erst.ort, notiz: erst.notiz,
           grob: false, start: 0, end: en, nacht: erst.id
         });
@@ -14146,7 +14170,6 @@ function blockSheet(draft, dayKey, opts = {}) {
         // Block beim nächsten Durchlauf nicht mehr an.
         b.fix = true;
         if (doneBox) abhaken(b, zielTag, doneBox.checked, doneBox);
-        if (doneBox && nacht) setzeErledigt(state.blocks.find(x => x.id === b.nacht), tagDanach(zielTag), doneBox.checked);
         const tk = state.tasks.find(t => t.id === b.taskId && t.geplant === b.id);
         if (tk) { tk.title = b.title; tk.areaId = b.areaId; }
       }
@@ -15191,7 +15214,8 @@ function renderAgenda() {
           // 320px zu viel (s. Auftrag).
           if (ortNaam) {
             const fahrt = freiOrt ? 0 : weg(vorherOrt, ortId);
-            sub = escapeHtml(ortNaam) + (fahrt > 0 ? " · " + fahrt + " min Weg" : "");
+            const ort = ortNaam === (b.title || a.name) ? "" : escapeHtml(ortNaam);
+            sub = [ort, fahrt > 0 ? fahrt + " min Weg" : ""].filter(Boolean).join(" · ");
           } else if (grundAnzeige) {
             sub = escapeHtml(grundAnzeige);
           }
@@ -15214,12 +15238,14 @@ function renderAgenda() {
           }
         }
         const titelPlain = b.title || a.name;
-        html += "<div class='agenda__row" + (e.grob ? " agenda__row--grob" : "") + (fertig ? " is-on" : "")
+        const ende = e.grob ? "" : fmtTime(b.end);
+        const zeitraum = ende ? zeit + " bis " + ende : zeit;
+        html += "<div class='agenda__row" + (e.grob ? " agenda__row--grob" : " agenda__row--zeit") + (fertig ? " is-on" : "")
           + "' style='--h:" + a.hue + "'>"
           + "<input type='checkbox' class='agenda__check' data-id='" + b.id + "' aria-label='Erledigt: " + escapeHtml(titelPlain) + "'" + (fertig ? " checked" : "") + ">"
-          + "<span class='agenda__body' role='button' tabindex='0' aria-label='" + escapeHtml(titelPlain) + ", " + escapeHtml(zeit) + " — Details öffnen'><span class='agenda__line'>"
+          + "<span class='agenda__body' role='button' tabindex='0' aria-label='" + escapeHtml(titelPlain) + ", " + escapeHtml(zeitraum) + " — Details öffnen'><span class='agenda__line'>"
           + "<span class='agenda__title'>" + escapeHtml(titelPlain) + "</span>"
-          + "<span class='agenda__time num'>" + zeit + "</span></span>"
+          + "<span class='agenda__time num'>" + zeit + (ende ? "<span class='agenda__ende'>" + ende + "</span>" : "") + "</span></span>"
           + (sub ? "<span class='agenda__sub'>" + sub + "</span>" : "")
           + "</span></div>";
       });
@@ -15371,7 +15397,6 @@ function renderAgenda() {
       const b = state.blocks.find(x => x.id === cb.dataset.id);
       if (!b) return;
       abhaken(b, dayKey, cb.checked, cb);
-      nachtAbhaken(b, dayKey, cb.checked);
       const lab = cb.closest(".agenda__row");
       if (lab) lab.classList.toggle("is-on", cb.checked);
       save();
@@ -15389,7 +15414,6 @@ function renderAgenda() {
       const art = btn.dataset.abschluss;
       if (art === "ab") {
         abhaken(b, dayKey, true, btn);
-        nachtAbhaken(b, dayKey, true);
         save(); renderAll();
       } else if (art === "schieben") {
         moveSheet(b.id, dayKey);
@@ -15683,13 +15707,7 @@ function auslassen(erst, datum) {
   const paar = nachtPaar(erst);
   if (paar) ausnahme(paar.zweit, tagDanach(datum));
 }
-function nachtAbhaken(b, key, an) {
-  const paar = nachtPaar(b);
-  if (!paar) return;
-  const anfang = paar.erst.id === b.id;
-  setzeErledigt(anfang ? paar.zweit : paar.erst, anfang ? tagDanach(key) : tagDavor(key), an);
-}
-function einzelVerschieben(erst, datum, ziel, start) {
+function einzelVerschieben(erst, datum, ziel, start, ende) {
   const paar = nachtPaar(erst);
   // Die Serie behält ihre Verknüpfungen. Schritte und Haken dieser
   // einen Ausführung reisen mit dem neuen Einzeltermin.
@@ -15708,7 +15726,7 @@ function einzelVerschieben(erst, datum, ziel, start) {
     zweite.nacht = einzel.id;
   } else if (!erst.grob && !erst.ganztag) {
     einzel.start = start;
-    einzel.end = start + erst.end - erst.start;
+    einzel.end = ende ?? start + erst.end - erst.start;
   }
   auslassen(erst, datum);
 }
@@ -15731,6 +15749,68 @@ function zurAufgabe(b, key) {
     if (erst.notiz) t.notiz = erst.notiz;
     state.tasks.unshift(t);
   }
+}
+
+// Erledigt-Haken sind datumsbezogen. Bei einem mehrtägigen Einzeltermin
+// wandert jeder Haken um dieselbe Zahl von Kalendertagen. Nur vorhandene
+// Haken durchgehen, auch bei sehr langen importierten Zeiträumen.
+function hakenMitnehmen(b, von, nach) {
+  if (!von || von === nach) return;
+  const alt = new Date(von + "T12:00:00"), neu = new Date(nach + "T12:00:00");
+  const delta = Math.round((neu - alt) / 864e5);
+  const bis = b.ganztag && !istSerie(b) && b.bis ? b.bis : von;
+  const prefix = b.id + "|", at = Date.now();
+  const ziel = new Set();
+  for (const [k, h] of Object.entries(state.erledigt)) {
+    if (!k.startsWith(prefix) || !h.on) continue;
+    const tag = k.slice(prefix.length);
+    if (tag < von || tag > bis) continue;
+    ziel.add(prefix + iso(addDays(new Date(tag + "T12:00:00"), delta)));
+    state.erledigt[k] = { on: false, at };
+  }
+  for (const k of ziel) state.erledigt[k] = { on: true, at };
+}
+
+// Maus und Touch haben dieselbe Auswahl. Vor der Bestätigung bleibt die
+// gesamte Serie unverändert, auch bei einem reinen Uhrzeitwechsel.
+function rasterVerschieben(b, quelle, spalte, start, ende = start + b.end - b.start) {
+  const tag = { i: +spalte.day, key: spalte.date };
+  const laenge = ende - start !== b.end - b.start;
+  if (!state.blocks.includes(b) || (quelle === tag.key && start === b.start && !laenge)) {
+    renderAll(); return;
+  }
+  const stand = lastSavedJson;
+  const bereit = () => {
+    if (stand === lastSavedJson && state.blocks.includes(b)) return true;
+    toast("Dein Plan hat sich geändert. Bitte versuche es erneut.");
+    return false;
+  };
+  const verschieben = () => {
+    if (!bereit()) return;
+    if (quelle !== tag.key) {
+      if (!istSerie(b)) hakenMitnehmen(b, quelle, tag.key);
+      b.day = tag.i;
+      b.date = tag.key;
+      if (b.repeat === "monatlich") b.since = b.date;
+      else if (istSerie(b) && b.since && b.date < b.since) b.since = b.date;
+      if (b.bis && b.date > b.bis) b.bis = b.date;
+    }
+    b.start = start; b.end = ende; b.fix = true;
+    save(); renderAll();
+    toastUndo(laenge ? "Dauer geändert" : istSerie(b) ? "Serie verschoben" : "Termin verschoben");
+  };
+  if (!istSerie(b)) { verschieben(); return; }
+  renderAll();
+  const datum = new Date(tag.key + "T12:00:00");
+  const wann = DAY_LONG[tag.i] + ", " + datum.getDate() + "." + (datum.getMonth() + 1) + ". · " + fmtTime(start) + "–" + fmtTime(ende);
+  confirmSheet(laenge ? "Dauer ändern" : "Serientermin verschieben", "„" + (b.title || areaById(b.areaId).name) +
+    "“ am " + wann + ". Für welche Termine soll die Änderung gelten?", "Ganze Serie", verschieben, {
+      einzel: true, positiv: true, extra: { label: "Nur diesen Termin", onClick: () => {
+        if (!bereit()) return;
+        einzelVerschieben(b, quelle, tag, start, ende);
+        save(); renderAll(); toastUndo("Nur diesen Termin geändert");
+      } }
+    });
 }
 
 /* Einen Block auf einen anderen Tag schieben — sucht dort die nächste
@@ -15789,6 +15869,8 @@ function moveSheet(id, tagKey) {
         if (c.disabled) c.style.opacity = ".4";
         c.onclick = () => {
           if (paar && !istSerie(blk)) {
+            hakenMitnehmen(blk, blk.date, day.key);
+            hakenMitnehmen(paar.zweit, paar.zweit.date, tagDanach(day.key));
             blk.day = day.i; blk.date = day.key; blk.fix = true;
             paar.zweit.day = (day.i + 1) % 7; paar.zweit.date = tagDanach(day.key); paar.zweit.fix = true;
             save(); close(); renderAll();
@@ -15812,6 +15894,11 @@ function moveSheet(id, tagKey) {
           }
 
           const schieben = () => {
+            const alt = istSerie(blk) ? ursprTag : blk.date;
+            hakenMitnehmen(blk, alt, day.key);
+            if (istSerie(blk) && blk.schritte) {
+              blk.schritte = blk.schritte.map(x => ({ t: x.t, ok: schrittOk(blk, x, alt) }));
+            }
             blk.repeat = "none";
             delete blk.since;
             delete blk.ausnahmen;
@@ -15848,8 +15935,8 @@ function moveSheet(id, tagKey) {
               // lässt sich mit dem normalen Editor verschieben.
               confirmSheet(titel, hinweis, "Nur diesen Termin", nurDiesen, { push: true, positiv: true });
             } else {
-              confirmSheet(titel, hinweis + " Mit „Trotzdem verschieben“ löst du die Serie auf. Nur dieser eine Termin bleibt.",
-                "Trotzdem verschieben", schieben, { push: true, einzel: true, extra: { label: "Nur diesen Termin", onClick: nurDiesen } });
+              confirmSheet(titel, hinweis + " „Serie auflösen“ entfernt alle anderen Termine.",
+                "Serie auflösen", schieben, { push: true, einzel: true, extra: { label: "Nur diesen Termin", onClick: nurDiesen } });
             }
           } else schieben();
         };
@@ -16009,6 +16096,7 @@ function ritualSheet() {
       liste.className = "hakenliste";
       box.appendChild(liste);
 
+      const zeilen = new Map();
       const summe = () => {
         const ab = eintraege.filter(x => istErledigt(x.b, x.key));
         const min = ab.reduce((n, x) => n + dauerVon(x.b), 0);
@@ -16040,9 +16128,13 @@ function ritualSheet() {
         const cb = document.createElement("input");
         cb.type = "checkbox";
         cb.checked = istErledigt(x.b, x.key);
+        zeilen.set(x, { cb, lab });
         cb.onchange = () => {
           setzeErledigt(x.b, x.key, cb.checked);
-          lab.classList.toggle("is-on", cb.checked);
+          for (const [eintrag, zeile] of zeilen) {
+            zeile.cb.checked = istErledigt(eintrag.b, eintrag.key);
+            zeile.lab.classList.toggle("is-on", zeile.cb.checked);
+          }
           save(); summe();
         };
         lab.classList.toggle("is-on", cb.checked);
@@ -17296,23 +17388,14 @@ function kalenderIcs(nurPlanId) {
     if (b.sug || (b.grob && !b.ganztag) || (!b.grob && !(b.end > b.start))) return;
     if (hatFilter && planVon(areaById(b.areaId)) !== (nurPlanId || null)) return;
     // Über Mitternacht: der zweite Teil (ab 0:00) steckt im DTEND des ersten.
-    const partner = b.nacht ? state.blocks.find(x => x.id === b.nacht) : null;
-    if (partner && b.start === 0) return;
-    let erster = null;
-    if (istSerie(b)) {
-      // Ab since (sonst ab dem gespeicherten Datum bzw. dieser Woche) den
-      // ersten Tag suchen, an dem onDay() den Block wirklich zeigt.
-      const ab = new Date((b.since || b.date || iso(mondayOf(new Date()))) + "T12:00:00");
-      const maxTage = b.repeat === "monatlich" ? 65 : 21;
-      for (let k = 0; k < maxTage && !erster; k++) {
-        const d = addDays(ab, k);
-        if (onDay(b, iso(d), (d.getDay() + 6) % 7)) erster = d;
-      }
-      if (!erster) return;
-    } else {
-      if (!b.date) return;
-      erster = new Date(b.date + "T12:00:00");
-    }
+    const paar = nachtPaar(b);
+    if (paar?.zweit === b) return;
+    const partner = paar?.zweit;
+    // Dieselbe Datumswahl wie in der Suche, auch bei vielen Ausnahmen
+    // am Serienanfang. Ein festes Suchfenster würde Termine verlieren.
+    const key = suchDatum(b, b.since || b.date || iso(mondayOf(new Date())), true);
+    if (!key) return;
+    const erster = new Date(key + "T12:00:00");
     const area = areaById(b.areaId);
     zeilen.push("BEGIN:VEVENT",
       "UID:" + b.id + "@wochenplaner",
@@ -17979,12 +18062,12 @@ $("#todayBtn").onclick = () => {
 
 /* Die Suche bleibt im gewählten Plan. Eine Serie erscheint einmal,
    am nächsten gültigen Termin ab dem gewählten Tag oder am letzten davor. */
-function suchDatum(b, bezug) {
+function suchDatum(b, bezug, nurVorwaerts = false) {
   if (!istSerie(b)) return b.date;
   const ab = b.since || (b.repeat === "monatlich" ? b.date : null);
   const periode = b.repeat === "monatlich" ? 31 : b.repeat === "2wochen" ? 14 : 7;
   const grenze = periode * (1 + (b.ausnahmen?.length || 0));
-  for (const richtung of [1, -1]) {
+  for (const richtung of nurVorwaerts ? [1] : [1, -1]) {
     const start = richtung === 1 && ab && ab > bezug ? ab :
       richtung === -1 && b.bis && b.bis < bezug ? b.bis : bezug;
     const d = new Date(start + "T12:00:00");

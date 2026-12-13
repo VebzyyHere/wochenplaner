@@ -67,8 +67,10 @@ Bedienelemente per Touch und Tastatur erreichbar halten und reduzierte Bewegung 
   `dropOne()`. `restDesTagesBauen()` lässt bereits vergangene Vorschläge unverändert.
 - `onDay()` entscheidet, ob ein Termin an einem Datum gilt, einschließlich Serienende
   und Ausnahmen. `b.nacht` verbindet beide Teile über Mitternacht. Für Serien hängen
-  Haken und Checklisten vom Datum ab. Die gemeinsamen Wege zum Abhaken sind
-  `abhaken()` und `aufgabeAbhaken()`. `task.geplant` verweist auf den zugeordneten Termin.
+  Haken und Checklisten vom Datum ab. `setzeErledigt()` hält die Nachthälften
+  und die verknüpfte Aufgabe beim Abhaken zusammen. `task.geplant` verweist auf
+  den zugeordneten Termin. `rasterVerschieben()` fragt bei einer Serie vor dem
+  Verschieben oder Ändern der Dauer, für welche Termine die Änderung gelten soll.
   `auslassen()` markiert eine einzelne Ausnahme, `einzelVerschieben()` erstellt den
   Ersatztermin. `terminEntfernen()` löst Aufgabenverknüpfungen und entfernt bei
   einem Nachttermin beide Hälften.

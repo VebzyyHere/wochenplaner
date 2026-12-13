@@ -43,6 +43,12 @@ const { chromium, webkit } = require("playwright");
     });
     const alt = await p.evaluate(() => structuredClone(state));
     const vorher = await daten();
+    await p.evaluate(() => toast("Deine Woche steht."));
+    await p.waitForFunction(() => {
+      const hinweis = document.querySelector("#toasts .toast")?.getBoundingClientRect();
+      const gruss = document.querySelector("#agenda .agenda__gruss")?.getBoundingClientRect();
+      return gruss?.height && hinweis?.top >= gruss.bottom;
+    });
     await p.tap("#sucheAuf");
     await p.fill("#suchfeld", "buRo");
     assert.equal(await p.locator(".suchzeile").count(), 1, "Weder fremder Plan noch doppelte Aufgabe");

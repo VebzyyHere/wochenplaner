@@ -5,6 +5,15 @@ jeweils auf den damaligen Stand. Die aktuellen Projekthinweise stehen in [CLAUDE
 
 ---
 
+### v1.70 · Serienenden, Nachtschichten und Tagesansicht
+
+Der Cache heißt `wp-v1.70`. Pläne und Sicherungen behalten ihr bisheriges Datenformat.
+
+- Wer im Wochenraster eine Wiederholung verschiebt oder ihre Dauer ändert, wählt zwischen „Nur diesen Termin“ und „Ganze Serie“. Beim Umwandeln in einen Einzeltermin benennt „Serie auflösen“ die Folgen.
+- Das Enddatum bleibt beim Bearbeiten des letzten Serientermins erhalten. Auch Häkchen einer früheren Checkliste bleiben beim Umbenennen bestehen. Suche und Kalenderexport finden die nächste Wiederholung selbst nach mehreren ausgelassenen Wochen oder Monaten.
+- Bei Nachtschichten gelten Ausnahmen und der Erledigt-Status für beide Hälften. Auch verknüpfte Aufgaben berücksichtigen das. Verschobene Einzeltermine behalten ihren Erledigt-Status. „Rückgängig“ stellt die Häkchen auch beim Zusammenführen wieder her.
+- Die Tagesliste zeigt bei festen Zeiten Beginn und Ende. Doppelte Ortsangaben entfallen. Kurze Bestätigungen lassen auf dem Handy Platz für die persönliche Begrüßung.
+
 ### v1.69 · Freie Zeiten, Suche und einzelne Serientermine
 
 Der Cache heißt `wp-v1.69`. Die vorhandenen Pläne, Sicherungen und persönlichen Inhalte verwenden weiterhin dasselbe Datenformat.
