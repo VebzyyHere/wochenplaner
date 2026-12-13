@@ -493,8 +493,11 @@ async function boot(br, devName) {
     await p.waitForSelector('.setmenu__item');
     await p.click('.setmenu__item:has-text("Bereiche")');
     await p.waitForSelector('#sAreas .arearow button.btn--danger');
+    const anzahlBereiche = await p.evaluate(() => planBereiche().length);
     await p.click('#sAreas .arearow button.btn--danger >> nth=0');
+    await p.click('.sheet__foot button:has-text("Bereich löschen")');
     await p.waitForTimeout(150);
+    ok(await p.evaluate(() => planBereiche().length) === anzahlBereiche - 1, 'P6e2) Genau ein Bereich des zweiten Plans wurde entfernt');
     const hauptAfter = await p.evaluate(() => state.areas.filter(a => !a.kalender).map(a => a.id).join());
     ok(hauptBefore === hauptAfter, 'P6f) Bereich-Loeschen im zweiten Plan laesst „Meine Woche"-Bereiche unberuehrt');
 

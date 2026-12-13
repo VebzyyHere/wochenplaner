@@ -53,6 +53,14 @@ const ok = (bed, txt) => { console.log((bed ? '   OK    ' : '   FEHLER ') + txt)
   ok(a.scope === 'beispiel' && a.eigen, 'a) Beispielwoche liegt unter wochenplaner.beispiel');
   ok(a.sync === false && a.status === 'off', 'a) kein Abgleich (' + a.status + ')');
   ok(a.echt === vorher && vorher.includes('Mein Termin'), 'a) der echte Plan bleibt unveraendert');
+  const wiederDa = await p.evaluate(() => {
+    const ids = state.blocks.map(b => b.id);
+    state.blocks.pop();
+    save(); undoLast();
+    return ids.length > 0 && JSON.stringify(ids) === JSON.stringify(state.blocks.map(b => b.id));
+  });
+  ok(wiederDa, 'a) Die erste Änderung lässt sich auf die vollständige Beispielwoche zurücksetzen');
+  ok(await p.evaluate(() => localStorage.getItem('wochenplaner.local')) === vorher, 'a) Auch Rückgängig bleibt in der Beispielwoche');
 
   console.log('=== b) Inhalt ===');
   const b = await p.evaluate(() => {

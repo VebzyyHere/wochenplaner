@@ -535,7 +535,8 @@ html { background: var(--kopf-flach); }
    margin cancelt das Sheet-Padding (var(--s-5)), damit die Zellen die
    volle Breite bekommen — dieselbe Technik wie .setmenu weiter oben. */
 .monatgrid {
-  display: grid; grid-template-columns: minmax(24px, .8fr) repeat(7, minmax(0, 1fr));
+  display: grid; grid-template-columns: minmax(2.2rem, .9fr) repeat(7, minmax(0, 1fr));
+  isolation: isolate;
   gap: 2px; margin: 0 calc(var(--s-5) * -1); padding: 0 6px;
 }
 .monatgrid__lab {
@@ -555,7 +556,7 @@ html { background: var(--kopf-flach); }
 .monatweek { color: var(--text-muted); }
 .monatweek__pct { font-size: var(--t-xs); color: var(--text-faint); font-variant-numeric: tabular-nums; }
 .monatweek__plus { font-size: var(--t-xs); font-weight: 700; color: var(--text-muted); margin-left: 2px; }
-.monatweek.is-past { opacity: .45; }
+.monatweek.is-past b, .monatcell.is-vergangen b { color: var(--text-faint); font-weight: 500; }
 @media (hover: hover) {
   .monatweek:not(.is-past):hover, .monatcell:not(.monatcell--leer):hover { background: var(--surface-2); }
 }
@@ -574,7 +575,7 @@ html { background: var(--kopf-flach); }
   width: 7px; height: 7px; border-radius: 50%; background: transparent;
   box-shadow: inset 0 0 0 1.4px var(--text-muted);
 }
-.monatcell.is-vergangen { opacity: .45; }
+.monatcell.is-vergangen .monatcell__bar { opacity: .55; }
 /* "Heute" als gefuellter Kreis um die Nummer — Muster .dayswitch__btn.is-today b (~1096). */
 .monatcell.is-today b {
   display: flex; align-items: center; justify-content: center;
@@ -947,21 +948,45 @@ html[data-theme="dark"] .agenda__loading {
 .setmenu__item:hover { background: var(--surface-2); }
 .setmenu__item:active { background: var(--surface-3); }
 .setmenu__txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.setmenu__name { font-size: var(--t-body); font-weight: 600; }
+.setmenu__name { font-size: var(--t-body); font-weight: 600; overflow-wrap: anywhere; }
+.setmenu__icon {
+  display: grid; place-items: center; flex: none; width: 36px; height: 36px;
+  background: var(--surface-2); color: var(--ink); border-radius: 12px;
+}
+.setmenu__item:hover .setmenu__icon { background: var(--surface); }
 .setmenu__kurz {
   font-size: var(--t-sm); color: var(--text-faint);
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  overflow-wrap: anywhere; line-height: 1.35;
 }
 .setmenu__pfeil { flex: none; display: inline-flex; align-items: center; color: var(--text-faint); line-height: 1; }
 .setback {
   display: flex; align-items: center; gap: 6px;
-  background: none; border: none; padding: 4px 0; margin: 0 0 var(--s-4);
-  font-size: var(--t-body); font-weight: 600; color: var(--text-muted);
-  min-height: 40px;
+  background: none; border: none; padding: 4px 0; margin: 0 0 var(--s-2);
+  font-size: var(--t-body); font-weight: 600; color: var(--ink);
+  min-height: 44px;
 }
 .setback:hover { color: var(--text); }
 .setback .ui-icon { flex: none; }
 .sheet__row[hidden], .setmenu[hidden], .setback[hidden] { display: none; }
+#sTheme { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); gap: 10px; }
+#sTheme .chip {
+  display: flex; flex-direction: column; justify-content: center; align-items: center;
+  gap: 8px; padding: 14px 6px; white-space: normal; text-align: center;
+  position: relative; border: 1px solid var(--text-faint); border-radius: 16px;
+  color: var(--text); background: var(--surface);
+}
+#sTheme .chip[aria-pressed=true] {
+  background: var(--surface-2); color: var(--ink);
+  border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink);
+}
+#sTheme .chip[aria-pressed=true]::after {
+  content: ""; position: absolute; top: 10px; right: 12px; width: 5px; height: 9px;
+  transform: rotate(45deg); border: solid currentColor; border-width: 0 2px 2px 0;
+}
+#sTheme .chip .ui-icon { width: 24px; height: 24px; }
+#sTheme .chip:hover { background: var(--surface-2); }
+.sheet__row[data-page=daten] + .sheet__row { border-top: 1px solid var(--border); padding-top: var(--s-4); }
+#sAreas .btn--danger { min-width: 44px; min-height: 44px; padding: 0; font-size: 1.25rem; }
 
 /* Konto in den Einstellungen */
 .acct { border: 1px solid var(--border); border-radius: var(--radius); padding: var(--s-3); }
@@ -1249,10 +1274,10 @@ html[data-theme="dark"] .loosechip {
 }
 .loosechip:hover { filter: brightness(0.97); }
 html[data-theme="dark"] .loosechip:hover { filter: brightness(1.12); }
-.loosechip.is-sug { opacity: .72; }
+.loosechip.is-sug { background: var(--surface); color: var(--text-muted); }
 .loosechip__t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.loosechip.is-done { opacity: .5; text-decoration: line-through; }
-.loosechip__d { flex: none; opacity: .75; font-variant-numeric: tabular-nums; font-weight: 500; }
+.loosechip.is-done { text-decoration: line-through; background: var(--surface-2); color: var(--text-muted); }
+.loosechip__d { flex: none; font-variant-numeric: tabular-nums; font-weight: 500; }
 .loose__hint {
   grid-column: 1 / -1; font-size: var(--t-xs); color: var(--text-faint);
   padding: 2px var(--s-3) 4px calc(var(--gutter, 56px) + 3px);
@@ -1636,11 +1661,11 @@ html[data-theme="dark"] .sheet__foot { box-shadow: 0 -10px 14px -10px oklch(0 0 
 .arealist { display: flex; flex-direction: column; gap: var(--s-2); }
 .arearow { display: flex; align-items: center; gap: var(--s-2); }
 .arearow__swatch {
-  width: 30px; height: 30px; flex: none; border-radius: 8px;
-  background: var(--area-bg-2); border: 1px solid var(--area-line);
+  display: grid; place-items: center; width: 44px; height: 44px; flex: none; border-radius: 8px;
+  background: var(--area-bg); border: 1px solid var(--area-line); color: var(--area-text);
   cursor: pointer;
 }
-.arearow .field { min-height: 36px; }
+.arearow .field { min-height: 44px; min-width: 0; }
 
 /* ============================================================ Toast + banner */
 .toasts {
@@ -2128,9 +2153,6 @@ html[data-theme="dark"] .sheet__foot { box-shadow: 0 -10px 14px -10px oklch(0 0 
   .chip { min-height: 44px; padding: 0 var(--s-3); }
   .field { min-height: 46px; }
   input.field, select.field, textarea.field { font-size: max(1rem, 16px); }
-  .arearow .field { min-height: 44px; }
-  .arearow__swatch { width: 40px; height: 40px; position: relative; }
-  .arearow__swatch::before { content: ""; position: absolute; inset: -2px; }
   .syncbadge { min-height: 44px; min-width: 44px; padding: 0 12px; }
   .setback { min-height: 44px; }
   .task { padding: var(--s-3) var(--s-2); }
@@ -2165,7 +2187,9 @@ html[data-theme="dark"] .sheet__foot { box-shadow: 0 -10px 14px -10px oklch(0 0 
      direkt darüber. */
   .monatcell, .monatweek { position: relative; }
   .monatcell::before, .monatweek::before {
-    content: ""; position: absolute; inset: 50%;
+    /* Die Erweiterung fängt die Lücken auf, darf aber nie die Taste
+       nebendran überdecken, auch nicht bei acht Spalten auf 320 px. */
+    content: ""; position: absolute; inset: 50%; z-index: -1;
     width: 46px; height: 46px; transform: translate(-50%, -50%);
   }
   /* Annehmen und Verwerfen sind der Kern der Schleife — die dürfen nicht
@@ -2186,7 +2210,6 @@ html[data-theme="dark"] .sheet__foot { box-shadow: 0 -10px 14px -10px oklch(0 0 
   .goalrow__more { min-width: 44px; min-height: 44px; }
   .loosechip { min-height: 44px; }
   .toast__act { padding: 13px 6px; margin: -13px 0; }
-  #inSwap { min-height: 44px; }
 }
 
 /* ============================================================
@@ -2378,7 +2401,7 @@ html[data-theme="dark"] .card { border-color: var(--border); box-shadow: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  *, *::before, *::after { animation-duration: .01ms !important; transition: none !important; }
 }
 
 /* ============================================================
@@ -3691,7 +3714,7 @@ html[data-theme="dark"] .kopf { box-shadow: 0 1px 0 var(--border); }
 .planzeile__wahl[aria-pressed="true"] { border-color: var(--ink); background: var(--tray); box-shadow: var(--hart-klein, none); }
 .planzeile__emoji { font-size: 1.4em; line-height: 1; flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 24px; }
 .planzeile__text { display: flex; flex-direction: column; min-width: 0; }
-.planzeile__text b { font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.planzeile__text b { font-weight: 650; overflow-wrap: anywhere; white-space: normal; }
 .planzeile__text small { color: var(--text-muted); font-size: var(--t-sm); }
 .planzeile .field { flex: 1 1 140px; min-width: 0; }
 .planzeile .planzeile__emojifeld { flex: 0 0 64px; text-align: center; }
@@ -4582,10 +4605,11 @@ input.field[type="time"]::-webkit-calendar-picker-indicator { margin-left: auto;
 [data-theme="dark"] .zeitspur i { background: var(--ink); }
 .nachtkarte {
   display: flex; align-items: center; gap: 12px; padding: 6px 14px; margin: 9px 0;
-  border: 1px solid #ffffff30; border-radius: 20px; background: #30344b; color: #f7f5ff;
+  border: 1px solid #78879e; border-radius: 20px; background: #30344b; color: #f7f5ff;
   text-align: left; font: 500 14px/1.3 var(--font); overflow-wrap: anywhere;
 }
 .wald + .nachtkarte { position: relative; margin: -26px 10px 8px; }
+[data-theme=dark] .nachtkarte { border-color: #9daac0; }
 .nachtkarte b { font: 600 21px/1.3 "Fraunces", Georgia, serif; color: #b4edcb; display: block; }
 .nachtkarte > span:last-child { margin-left: auto; font-size: 24px; }
 #agendaFrog { display: flex; text-align: left; align-items: center; gap: 10px; min-height: 48px; }
@@ -5195,12 +5219,15 @@ input.field[type="time"]::-webkit-calendar-picker-indicator { margin-left: auto;
 #ideeKarte.idee { border-radius:20px; padding:20px 14px; }
 #ideeKarte .idee__meta { font-size:14px; }
 #ideeKarte .idee__wann { line-height:1.55; text-wrap:balance; }
+#ideeHinweis:not(:empty) { margin:0 0 12px; color:var(--text); font-size:15px; line-height:1.4; }
+#ideeWoche { width:100%; min-height:48px; margin-bottom:16px; border-radius:15px; }
 #ideeKarte:has(#ideeZeit:not([hidden])) { padding-bottom:12px; }
 #ideeZeit { margin:10px auto 0; min-height:44px; border:0; border-radius:24px;
   color:var(--text); background:var(--surface); padding-inline:16px; }
 .ideenblatt .sheet__foot:not([hidden]) { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
 .ideenblatt .sheet__foot .btn { min-height:48px; min-width:0; padding:6px; border-radius:15px; }
 #ideeNochmal svg { transform:rotate(-12deg); flex:none; }
+#ideeNochmal[hidden] + #ideePlanen { grid-column:1 / -1; }
 @media (max-width:365px) {
   .ideenblatt .sheet__foot .btn { font-size:14px; gap:4px; }
   #ideeNochmal svg { width:17px; }
@@ -6116,8 +6143,8 @@ function migrate(s) {
   // wird oben aus einer Whitelist neu aufgebaut, jedes fremde Feld darin würde
   // bei jedem Laden verschwinden. Wertbasiert statt über s.version, damit ein
   // fremder oder alter Stand beim nächsten Kontakt genauso sauber ankommt.
-  // task.regeln bekommt hier absichtlich keine Behandlung — migrate() baut
-  // Aufgaben nicht aus einer Whitelist neu auf, also droht dort kein Verlust.
+  // Bei Aufgaben nur verwaiste Bezüge entfernen. Alle anderen Regeln
+  // bleiben wie eingetragen erhalten.
   // Ideenglas (v1.49): area.ideen = [{ t, min }] — eigene Ideen fürs Würfeln,
   // am Bereich, zu dem sie gehören (Geschwister von plan, wie regeln).
   // Wertbasiert gesäubert; ein leeres Glas trägt kein Feld.
@@ -6161,6 +6188,7 @@ function migrate(s) {
       : null;
     a.regeln = (fenster.length || anker) ? { fenster, anker } : null;
   });
+  verwaisteBezuegeLoesen(s);
 
   // b.bis: nur ein echtes Datum, nur an Serien oder ganztägigen Einträgen.
   s.blocks.forEach(b => {
@@ -7190,6 +7218,17 @@ function planStartDatum(planId) {
   const heuteKey = iso(new Date());
   return daten.find(d => d >= heuteKey) || daten[0];
 }
+// Beim Löschen sofort dieselbe Regel wie beim Laden anwenden. Ein
+// unabhängiges Zeitfenster bleibt auch ohne seinen Bezugsbereich gültig.
+function verwaisteBezuegeLoesen(s) {
+  const ids = new Set(s.areas.map(a => a.id));
+  for (const eintrag of [...s.areas, ...s.tasks]) {
+    const r = eintrag?.regeln;
+    if (!r?.anker?.ref || ids.has(r.anker.ref)) continue;
+    eintrag.regeln = r.fenster?.length ? { ...r, anker: null } : null;
+  }
+}
+
 function planSheet() {
   modal((s, close) => {
     s.classList.add("planstudio");
@@ -7239,7 +7278,7 @@ function planSheet() {
             modal((m, zu) => {
               m.innerHTML =
                 "<h2 class='sheet__title'>Link zum Plan</h2>" +
-                "<p style='margin:0 0 10px;font-size:var(--t-sm);color:var(--text-muted);line-height:1.5'>Diesen Link kopieren und weiterschicken:</p>" +
+                "<label for='teilenFeld' class='label'>Link kopieren und weitergeben</label>" +
                 "<input class='field' id='teilenFeld' readonly>";
               const f = m.querySelector("#teilenFeld");
               f.value = link;
@@ -7313,8 +7352,10 @@ function planSheet() {
                 state.blocks = state.blocks.filter(b => !z.ids.has(b.areaId));
                 state.tasks = state.tasks.filter(t => !z.ids.has(t.areaId));
                 state.areas = state.areas.filter(a => !z.ids.has(a.id));
+                verwaisteBezuegeLoesen(state);
                 if (aktiverPlan === p.id) planMerken(null);
-                save(); renderAll(); toastUndo("Plan gelöscht");
+                save(); renderAll(); malen();
+                toastUndo("Plan gelöscht", () => { if (s.isConnected) malen(); });
               }, { push: true });
           };
           row.append(um, del);
@@ -7926,15 +7967,16 @@ function ausblickSheet() {
    Nenner: die wache Zeit dieses Tages mal 65 %. Dieselbe Marke wie in der
    Ampel bei den Wochenzielen; zwei verschiedene Maßstäbe für dieselbe Frage
    wären schlimmer als keiner. */
-function tagesAuslastung(day) {
+function tagesGrenze() {
   let wach = (state.settings.dayEnd - state.settings.dayStart) * 60;
   restSpans().forEach(r => {
     wach -= Math.max(0, Math.min(state.settings.dayEnd * 60, r.end)
                       - Math.max(state.settings.dayStart * 60, r.start));
   });
-  const grenze = Math.max(60, wach) * VERPLANT_GRENZE;
-  let min = 0;
-  state.blocks.forEach(b => { if (onDay(b, day.key, day.i)) min += dauerVon(b); });
+  return Math.max(60, wach) * VERPLANT_GRENZE;
+}
+function tagesAuslastung(day, bloecke = state.blocks, min = 0, grenze = tagesGrenze()) {
+  bloecke.forEach(b => { if (onDay(b, day.key, day.i)) min += dauerVon(b); });
   return { min, grenze, quote: min / grenze };
 }
 
@@ -7949,54 +7991,75 @@ function renderDaySwitch() {
   const wrap = $("#daySwitch");
   kurzkopfZeichnen();
   const altBand = wrap.querySelector(".dayswitch__band");
-  const altScroll = altBand ? altBand.scrollLeft : null;
-  wrap.innerHTML = "";
-  const band = document.createElement("div");
-  band.className = "dayswitch__band";
-  const mon = mondayOf(anchor), monIso = iso(mon);
+  const mon = mondayOf(anchor);
   const todayIso = iso(new Date());
   const fensterTage = einTag && mobilTage === 3 ? sichtbareTage() : null;
   const heuteMo = mondayOf(new Date());
   let start = addDays(heuteMo, -7 * BAND_ZURUECK), ende = addDays(heuteMo, 7 * BAND_VOR);
-  if (iso(mon) < iso(start)) start = mon;
-  if (iso(mon) >= iso(ende)) ende = addDays(mon, 7);
+  // Auch beim Sprung zu einem weit entfernten Termin bleiben es 20 Wochen.
+  if (mon < start || mon >= ende) {
+    start = addDays(mon, -7 * BAND_ZURUECK);
+    ende = addDays(mon, 7 * BAND_VOR);
+  }
+  const gleich = altBand?.firstElementChild?.dataset.tag === iso(start);
+  const altScroll = gleich ? altBand.scrollLeft : null;
+  const band = gleich ? altBand : document.createElement("div");
+  if (!gleich) band.className = "dayswitch__band";
 
-  for (let d = start; iso(d) < iso(ende); d = addDays(d, 1)) {
+  // Einzeltage einmal summieren. Nur Serien und mehrtägige Ganztagstermine
+  // müssen für jeden Tag auf Gültigkeit und Ausnahmen geprüft werden.
+  const einzel = new Map(), mehrere = [], grenze = tagesGrenze();
+  for (const b of state.blocks) {
+    if (istSerie(b) || (b.ganztag && b.bis)) mehrere.push(b);
+    else einzel.set(b.date, (einzel.get(b.date) || 0) + dauerVon(b));
+  }
+  let index = 0;
+  const danach = addDays(mon, 7);
+
+  for (let d = start; d < ende; d = addDays(d, 1), index++) {
     const i = (d.getDay() + 6) % 7;
     const key = iso(d);
-    const woche = iso(mondayOf(d)) === monIso;
+    const woche = d >= mon && d < danach;
     const frei = istFrei(key);
-    const last = tagesAuslastung({ key, i });
+    const last = tagesAuslastung({ key, i }, mehrere, einzel.get(key) || 0, grenze);
     const heute = key === todayIso;
 
-    const b = document.createElement("button");
-    b.type = "button";
+    const b = gleich ? band.children[index] : document.createElement("button");
     const imFenster = woche && fensterTage && fensterTage.includes(i);
-    b.className = "dayswitch__btn" + (woche ? " is-woche" : "")
+    const klassen = "dayswitch__btn" + (woche ? " is-woche" : "")
       + (imFenster ? " is-im-fenster" : "")
       + (frei ? " is-frei" : "") + (last.quote > 1 ? " is-voll" : "") + (heute ? " is-today" : "");
-    b.dataset.tag = key;
-    b.setAttribute("aria-pressed", String(woche && i === selectedDayIdx));
+    if (b.className !== klassen) b.className = klassen;
+    const gewaehlt = woche && i === selectedDayIdx;
+    if (b.getAttribute("aria-pressed") !== String(gewaehlt)) b.setAttribute("aria-pressed", String(gewaehlt));
     // Ein Tab-Stopp für das ganze Band (der gewählte Tag), Pfeiltasten wandern.
-    b.tabIndex = woche && i === selectedDayIdx ? 0 : -1;
-    b.style.setProperty("--last", Math.round(clamp(last.quote, 0, 1) * 100) + "%");
-    b.innerHTML = "<span>" + DAY_SHORT[i] + "</span><b>" + d.getDate() + "</b><i></i>";
+    if (!gleich || b.tabIndex !== (gewaehlt ? 0 : -1)) b.tabIndex = gewaehlt ? 0 : -1;
+    const balken = Math.round(clamp(last.quote, 0, 1) * 100) + "%";
+    if (b.style.getPropertyValue("--last") !== balken) b.style.setProperty("--last", balken);
 
     // Ein Balken allein sagt niemandem etwas, der ihn nicht sieht.
     const wieVoll = frei ? "freigehalten"
       : last.min < 15 ? "nichts geplant"
       : fmtDur(last.min) + " geplant" + (last.quote > 1 ? " — das wird eng" : "");
-    b.title = DAY_LONG[i] + ", " + d.getDate() + "." + (d.getMonth() + 1) + ". · " + wieVoll;
-    b.setAttribute("aria-label", b.title);
+    const titel = DAY_LONG[i] + ", " + d.getDate() + "." + (d.getMonth() + 1) + ". · " + wieVoll;
+    if (b.title !== titel) {
+      b.title = titel;
+      b.setAttribute("aria-label", titel);
+    }
+    if (gleich) continue;
 
+    b.type = "button";
+    b.dataset.tag = key;
+    b.innerHTML = "<span>" + DAY_SHORT[i] + "</span><b>" + d.getDate() + "</b><i></i>";
     const tag = new Date(d);
     b.onclick = () => {
       selectedDayIdx = i;
-      if (woche) { renderGrid(); renderLoose(); renderDaySwitch(); renderAgenda(); renderEnergy(); }
+      if (b.classList.contains("is-woche")) { renderGrid(); renderLoose(); renderDaySwitch(); renderAgenda(); renderEnergy(); }
       else { anchor = tag; renderAll(); }
     };
     band.appendChild(b);
   }
+  if (gleich) { bandAusrichten(altScroll); return; }
   band.addEventListener("keydown", e => {
     const schritt = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
     if (!schritt || !e.target.classList.contains("dayswitch__btn")) return;
@@ -8006,7 +8069,7 @@ function renderDaySwitch() {
     e.target.tabIndex = -1; ziel.tabIndex = 0; ziel.focus({ preventScroll: true });
     ziel.scrollIntoView({ block: "nearest", inline: "nearest" });
   });
-  wrap.appendChild(band);
+  wrap.replaceChildren(band);
 
 
   let ruhe = null;
@@ -10125,13 +10188,14 @@ function renderSugBar() {
   const bar = $("#sugBar");
   // v1.56: in einem anderen Plan sind die Vorschläge von „Meine Woche" unsichtbar —
   // die Leiste darf sie dort weder zählen noch übernehmen.
-  const aktiv = hasSuggestions() && state.blocks.some(b => b.sug && imPlan(b)) && (mview === "plan" || mview === "heute");
-  document.body.dataset.sugbar = aktiv ? "1" : "0";
+  const n = mview === "plan" || mview === "heute" ? sugBlockeDieserWoche().length : 0;
+  const aktiv = n > 0;
+  const sichtbar = aktiv ? "1" : "0";
+  if (document.body.dataset.sugbar !== sichtbar) document.body.dataset.sugbar = sichtbar;
+  const beschriftung = n + (n === 1 ? " Vorschlag" : " Vorschläge");
+  if (aktiv ? bar.firstElementChild?.textContent === beschriftung : !bar.firstChild) return;
   bar.innerHTML = "";
   if (!aktiv) { if (typeof fussbereichMessen === "function") fussbereichMessen(); return; }
-
-  const keys = new Set(weekDays().map(d => d.key));
-  const n = state.blocks.filter(b => b.sug && imPlan(b) && keys.has(b.date)).length;
 
   // Stufe B2: das Label ist ein echter Weg, kein bloßer Text mehr — Tipp
   // darauf springt zum frühesten offenen Vorschlag, auch wenn er in einer
@@ -10139,7 +10203,7 @@ function renderSugBar() {
   // den Montag der Zielwoche, dann rendern).
   const text = document.createElement("button");
   text.type = "button"; text.className = "sugbar__text";
-  text.textContent = n + (n === 1 ? " Vorschlag" : " Vorschläge");
+  text.textContent = beschriftung;
   text.setAttribute("aria-label", "Vorschläge im Plan ansehen");
   text.onclick = () => springZumFruehestenVorschlag();
 
@@ -10180,8 +10244,14 @@ function fussbereichMessen() {
   // solange sie unten steht (sugbarPlatzieren()).
   const unten = window.matchMedia(QUER_Q).matches ? sicherUnten() : hoehe("tabbar");
   const sug = document.body.dataset.sugoben === "1" ? 0 : hoehe("sugBar");
-  document.body.style.setProperty("--fussleiste", unten + "px");
-  document.body.style.setProperty("--fuss-oben", (unten + sug) + "px");
+  massSetzen("--fussleiste", unten);
+  massSetzen("--fuss-oben", unten + sug);
+}
+
+// Unveränderte Maße nicht erneut auf den gesamten Inhalt vererben.
+function massSetzen(name, wert) {
+  const style = document.body.style, px = wert + "px";
+  if (style.getPropertyValue(name) !== px) style.setProperty(name, px);
 }
 
 /* env(safe-area-inset-bottom) in Pixeln — CSS kennt den Wert, JS nicht
@@ -10200,7 +10270,7 @@ function sicherUnten() {
 /* v1.32: Höhe des Glas-Kopfs, über dem der Inhalt am Telefon liegt. */
 function kopfhoeheMessen() {
   if (!isMobile) { document.body.style.removeProperty("--kopf-h"); return; }
-  document.body.style.setProperty("--kopf-h", $("#kopf").getBoundingClientRect().height + "px");
+  massSetzen("--kopf-h", $("#kopf").getBoundingClientRect().height);
 }
 
 /* v1.32: Telefon quer und breit genug — die Vorschlagsleiste wandert in
@@ -10584,9 +10654,10 @@ function wochenBilanz() {
 
 function bilanzSatz(bz) {
   if (bz.mitZiel && bz.geschafft === bz.mitZiel) return "Jedes Wochenziel geschafft. Legendär.";
-  if (bz.mitZiel && bz.geschafft * 2 >= bz.mitZiel) return "Mehr als die Hälfte der Ziele geschafft. Läuft.";
+  if (bz.mitZiel && bz.geschafft * 2 === bz.mitZiel) return "Die Hälfte der Ziele geschafft. Weiter so.";
+  if (bz.mitZiel && bz.geschafft * 2 > bz.mitZiel) return "Mehr als die Hälfte der Ziele geschafft. Läuft.";
   if (bz.haken === 1) return "Der erste Haken ist gesetzt. Weiter so.";
-  if (bz.haken) return "Jeder Haken zählt – " + bz.haken + " sind es schon.";
+  if (bz.haken) return "Jeder Haken zählt. Bleib dran.";
   return "Frische Woche. Alles ist drin.";
 }
 
@@ -10608,11 +10679,27 @@ function oklchRgb(L, C, h, alpha) {
 
 async function wochenkarteZeichnen() {
   const B = 1080, H = 1350, SCHRIFT = '"Gabarito", ui-rounded, system-ui, sans-serif';
-  if (document.fonts && document.fonts.load) {
-    try { await Promise.all([document.fonts.load('800 160px "Gabarito"'), document.fonts.load('600 40px "Gabarito"')]); } catch (e) {}
-  }
   const bz = wochenBilanz();
   const mon = mondayOf(anchor), so = addDays(mon, 6);
+  const pk = planInfo(aktiverPlan);
+  const kartenTitel = aktiverPlan ? ((pk.emoji ? pk.emoji + " " : "") + pk.name) : "Wochenplaner";
+  const root = document.documentElement, dunkel = root.dataset.theme === "dark";
+  const farbe = name => getComputedStyle(root).getPropertyValue("--" + name).trim();
+  const papier = farbe("bg"), text = farbe("text"), akzent = farbe("ink");
+  const leise = farbe("text-muted"), spur = farbe("surface-3");
+
+  // Dasselbe lokale Panorama wie in „Heute“. Der Export funktioniert
+  // offline und auch dann, wenn der Browser das SVG nicht lesen kann.
+  const bild = new Image();
+  const svg = waldPanorama(root.dataset.licht, dunkel).replace("<svg ", '<svg width="1080" height="360" ');
+  const panorama = new Promise(resolve => {
+    bild.onload = () => resolve(bild);
+    bild.onerror = () => resolve(null);
+    bild.src = "data:image/svg+xml," + encodeURIComponent(svg);
+  });
+  if (document.fonts?.load) {
+    try { await Promise.all([document.fonts.load('600 112px "Fraunces"'), document.fonts.load('600 40px "Gabarito"')]); } catch (e) {}
+  }
   const c = document.createElement("canvas");
   c.width = B; c.height = H;
   const x = c.getContext("2d");
@@ -10628,79 +10715,69 @@ async function wochenkarteZeichnen() {
     x.fill();
   };
 
-  // Grund: ruhiges Salbei, dazu große weiche Farbflecken in den Tönen der Woche.
-  x.fillStyle = oklchRgb(0.975, 0.018, 150); x.fillRect(0, 0, B, H);
-  const toene = bz.bereiche.length ? bz.bereiche.map(b => b.hue) : [150, 280, 30];
-  [[B * 0.92, 120, 330], [80, H * 0.62, 260], [B * 0.78, H * 0.94, 300]].forEach(([cx, cy, r], i) => {
-    x.fillStyle = oklchRgb(0.82, 0.12, toene[i % toene.length], 0.35);
-    x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2); x.fill();
-  });
-
-  // Marke
-  const pk = planInfo(aktiverPlan);
-  const kartenTitel = aktiverPlan ? ((pk.emoji ? pk.emoji + " " : "") + pk.name) : "Wochenplaner";
-  const gruen = oklchRgb(0.36, 0.08, 150);
-  pille(80, 80, 64, 64, gruen);
-  x.strokeStyle = "#ffffff"; x.lineWidth = 6; x.lineCap = "round";
-  [[98, 124, 108], [112, 124, 96], [126, 124, 112]].forEach(([sx, y1, y2]) => { x.beginPath(); x.moveTo(sx, y1); x.lineTo(sx, y2); x.stroke(); });
-  x.fillStyle = oklchRgb(0.25, 0.03, 150); schrift(700, 38); x.textBaseline = "middle";
-  x.fillText(kuerzen(kartenTitel, B - 240), 164, 114);
-
-  // Woche
-  x.textBaseline = "alphabetic";
-  x.fillStyle = oklchRgb(0.22, 0.04, 150); schrift(800, 170);
-  x.fillText("KW " + isoWeek(mon), 76, 370);
-  x.fillStyle = oklchRgb(0.45, 0.03, 150); schrift(600, 46);
-  const monat = m => MONTHS[m.getMonth()];
-  x.fillText(mon.getDate() + ". " + (mon.getMonth() === so.getMonth() ? "" : monat(mon) + " ") + "– " + so.getDate() + ". " + monat(so) + " " + so.getFullYear(), 82, 440);
-
-  // Die Zahl der Woche
-  const zahl = bz.ist > 0 ? bz.ist : bz.geplant;
-  x.fillStyle = gruen; schrift(800, 128);
-  const zahlText = fmtDur(zahl);
-  x.fillText(zahlText, 76, 610);
-  const zb = x.measureText(zahlText).width;
-  x.fillStyle = oklchRgb(0.35, 0.04, 150); schrift(650, 44);
-  x.fillText(bz.ist > 0 ? "wirklich gemacht" : "eingeplant", 76 + zb + 24, 606);
-  x.fillStyle = oklchRgb(0.3, 0.03, 150); schrift(600, 42);
-  x.fillText(kuerzen(bilanzSatz(bz), B - 160), 80, 690);
-
-  // Bereiche
-  let y = 800;
-  // Vier Zeilen passen über den Fuß; der Rest wird genannt, nicht gequetscht.
-  const zeilen = bz.bereiche.slice(0, 4);
-  if (!zeilen.length) {
-    x.fillStyle = oklchRgb(0.45, 0.03, 150); schrift(600, 40);
-    x.fillText("Noch keine Wochenziele – die nächste Woche wartet.", 80, y);
+  const landschaft = await panorama;
+  if (landschaft) {
+    x.drawImage(landschaft, 0, H - 360, B, 360);
+    const verlauf = x.createLinearGradient(0, H - 360, 0, H - 288);
+    // Nur die Deckkraft des Himmels ändern, damit keine dunkle Kante entsteht.
+    x.globalCompositeOperation = "destination-out";
+    verlauf.addColorStop(0, "black"); verlauf.addColorStop(1, "transparent");
+    x.fillStyle = verlauf; x.fillRect(0, H - 360, B, 72);
   }
-  zeilen.forEach(bb => {
-    const voll = bb.ziel > 0 ? bb.ziel : Math.max(bb.plan, bb.ist, 1);
-    const anteil = Math.max(0, Math.min(1, bb.ist / voll));
-    x.fillStyle = oklchRgb(0.62, 0.15, bb.hue);
-    x.beginPath(); x.arc(92, y - 14, 12, 0, Math.PI * 2); x.fill();
-    x.fillStyle = oklchRgb(0.25, 0.03, 150); schrift(700, 40);
-    x.fillText(kuerzen(bb.name, 560), 120, y);
-    x.fillStyle = oklchRgb(0.45, 0.03, 150); schrift(600, 36);
-    const wert = fmtDur(bb.ist) + (bb.ziel > 0 ? " / " + fmtDur(bb.ziel) : "") + (bb.ziel > 0 && bb.ist >= bb.ziel ? " · geschafft" : "");
-    x.textAlign = "right"; x.fillText(wert, B - 80, y); x.textAlign = "left";
-    pille(80, y + 22, B - 160, 24, oklchRgb(0.9, 0.015, 150));
-    if (anteil > 0) pille(80, y + 22, Math.max(24, (B - 160) * anteil), 24, oklchRgb(0.66, 0.15, bb.hue));
-    y += 104;
-  });
-  if (bz.bereiche.length > 4) {
-    x.fillStyle = oklchRgb(0.5, 0.03, 150); schrift(600, 32);
-    const rest = bz.bereiche.length - 4;
-    x.fillText("+ " + rest + (rest === 1 ? " weiterer Bereich" : " weitere Bereiche"), 80, y - 10);
-  }
+  x.globalCompositeOperation = "destination-over";
+  x.fillStyle = papier; x.fillRect(0, 0, B, H);
+  x.globalCompositeOperation = "source-over";
+  const rechts = (wert, y) => {
+    x.textAlign = "right"; x.fillText(wert, B - 76, y); x.textAlign = "left";
+  };
+  x.fillStyle = akzent; schrift(700, 40);
+  x.fillText(kuerzen(kartenTitel, 730), 76, 96);
+  rechts("KW " + isoWeek(mon), 96);
+  const start = mon.getDate() + "."
+    + (mon.getMonth() === so.getMonth() ? "" : " " + MONTHS[mon.getMonth()])
+    + (mon.getFullYear() === so.getFullYear() ? "" : " " + mon.getFullYear());
+  const datum = start + " – " + so.getDate() + ". " + MONTHS[so.getMonth()] + " " + so.getFullYear();
+  x.fillStyle = leise; schrift(500, 35); x.fillText(datum, 76, 158, B - 152);
 
-  // Fuß
-  x.fillStyle = oklchRgb(0.35, 0.04, 150); schrift(700, 40);
-  x.fillText(bz.haken === 1 ? "1 Termin abgehakt" : bz.haken + " Termine abgehakt", 80, H - 90);
-  x.fillStyle = oklchRgb(0.55, 0.03, 150); schrift(600, 30);
-  x.textAlign = "right"; x.fillText("geplant mit dem Wochenplaner", B - 80, H - 92); x.textAlign = "left";
+  const zahl = fmtDur(bz.ist || bz.geplant);
+  const art = bz.ist ? "geschafft" : "eingeplant";
+  const haken = bz.haken === 1 ? "1 Termin abgehakt" : bz.haken + " Termine abgehakt";
+  x.fillStyle = text; x.font = '600 112px "Fraunces", Georgia, serif';
+  const breite = Math.min(625, x.measureText(zahl).width);
+  x.fillText(zahl, 72, 318, breite);
+  x.fillStyle = akzent; schrift(600, 48); x.fillText(art, 96 + breite, 316);
+  x.fillStyle = leise; schrift(500, 40); x.fillText(bilanzSatz(bz), 76, 390, B - 152);
+
+  // Die rechte Spalte wird vor der linken gemessen, damit auch lange
+  // Bereichsnamen und ein erreichtes Ziel nebeneinander Platz haben.
+  let y = 503;
+  if (!bz.bereiche.length) {
+    x.fillStyle = leise; schrift(500, 38);
+    x.fillText("Diese Woche hat noch keine Wochenziele.", 76, y);
+  }
+  for (const bb of bz.bereiche.slice(0, 4)) {
+    const voll = bb.ziel || Math.max(bb.plan, bb.ist, 1);
+    const anteil = clamp(bb.ist / voll, 0, 1);
+    const ton = oklchRgb(dunkel ? 0.79 : 0.50, 0.13, bb.hue);
+    const fertig = bb.ziel && bb.ist >= bb.ziel;
+    const wert = fmtDur(bb.ist) + (bb.ziel ? " / " + fmtDur(bb.ziel) : "") + (fertig ? " ✓" : "");
+    schrift(600, 36); x.fillStyle = fertig ? akzent : leise;
+    rechts(wert, y);
+    const frei = B - 216 - x.measureText(wert).width;
+    x.fillStyle = ton; x.beginPath(); x.arc(88, y - 14, 11, 0, Math.PI * 2); x.fill();
+    x.fillStyle = text; schrift(600, 40); x.fillText(kuerzen(bb.name, frei), 120, y);
+    pille(76, y + 22, B - 152, 16, spur);
+    if (anteil) pille(76, y + 22, Math.max(16, (B - 152) * anteil), 16, ton);
+    y += 110;
+  }
+  x.fillStyle = leise; schrift(600, 34); x.fillText(haken, 76, 966);
+  const rest = bz.bereiche.length - 4;
+  if (rest > 0) rechts("+ " + rest + (rest === 1 ? " weiterer Bereich" : " weitere Bereiche"), 966);
 
   const blob = await new Promise(res => c.toBlob(res, "image/png"));
-  return { blob, bilanz: bz, dateiname: "wochenplaner-kw" + isoWeek(mon) + ".png" };
+  if (!blob) throw new Error("Kein Kartenbild");
+  const beschreibung = "Wochenkarte KW " + isoWeek(mon) + ", " + datum + ". " + zahl + " " + art + ". " + haken + ". " + bilanzSatz(bz);
+  return { blob, bilanz: bz, beschreibung, dateiname: "wochenplaner-kw" + isoWeek(mon) + ".png" };
 }
 
 function wochenkarteSheet() {
@@ -10710,7 +10787,7 @@ function wochenkarteSheet() {
     modalOnCancel = revoken;
     s.innerHTML =
       "<h2 class='sheet__title'>Deine Woche als Karte</h2>" +
-      "<p class='zusage__intro'>Zum Teilen oder Aufheben. Gezählt wird, was du abgehakt hast.</p>" +
+      "<p class='zusage__intro'>Die Karte zeigt Bereiche und Zeiten. Einzelne Termine und Notizen bleiben privat.</p>" +
       "<div class='wochenkarte' id='wkBild'><span class='wochenkarte__lade'>Karte wird gezeichnet …</span></div>";
     const foot = document.createElement("div");
     foot.className = "sheet__foot";
@@ -10737,25 +10814,32 @@ function wochenkarteSheet() {
     teilen.onclick = async () => {
       if (!karte) return;
       const datei = new File([karte.blob], karte.dateiname, { type: "image/png" });
-      if (navigator.canShare && navigator.canShare({ files: [datei] })) {
-        try { await navigator.share({ files: [datei], title: planInfo(aktiverPlan).name }); }
-        catch (e) { /* abgebrochen: nichts zu tun */ }
-      } else speichern.onclick();
+      try { await navigator.share({ files: [datei], title: planInfo(aktiverPlan).name }); }
+      catch (e) {
+        if (e.name !== "AbortError" && s.isConnected) toast("Teilen geht gerade nicht. Du kannst das Bild speichern.");
+      }
     };
 
     wochenkarteZeichnen().then(k => {
-      if (!s.isConnected || !k || !k.blob) return;
+      if (!s.isConnected) return;
       karte = k;
       url = URL.createObjectURL(k.blob);
       const bild = s.querySelector("#wkBild");
       bild.innerHTML = "";
       const img = document.createElement("img");
-      img.src = url; img.alt = "Wochenkarte KW " + isoWeek(mondayOf(anchor)) + ": " + fmtDur(k.bilanz.ist) + " gemacht, " + k.bilanz.haken + " Termine abgehakt";
+      img.src = url; img.alt = k.beschreibung;
       bild.appendChild(img);
       speichern.disabled = false; teilen.disabled = false;
       // Ohne Teilen-Funktion (die meisten Desktop-Browser) ist Speichern der Weg.
-      const kannTeilen = !!(navigator.canShare && navigator.canShare({ files: [new File([k.blob], k.dateiname, { type: "image/png" })] }));
+      const kannTeilen = !!(navigator.share && navigator.canShare && navigator.canShare({ files: [new File([k.blob], k.dateiname, { type: "image/png" })] }));
       if (!kannTeilen) { teilen.hidden = true; speichern.className = "btn btn--primary"; }
+    }).catch(() => {
+      if (!s.isConnected) return;
+      revoken();
+      const fehler = s.querySelector("#wkBild");
+      fehler.setAttribute("role", "status");
+      fehler.textContent = "Die Karte konnte nicht erstellt werden. Öffne sie bitte noch einmal.";
+      speichern.hidden = teilen.hidden = true;
     });
   });
 }
@@ -11192,10 +11276,8 @@ function goalsSheet() {
     s.innerHTML =
       "<h2 class='sheet__title'>Wochenziele</h2>" +
       "<p style='margin:0 0 16px;color:var(--text-muted);font-size:var(--t-body);line-height:1.6'>" +
-      "Für alles, was keine feste Uhrzeit hat. Trag Stunden pro Woche ein — der Planer " +
-      "rechnet mit, was noch fehlt, und kann den Rest auf die Woche verteilen. " +
-      "0 lassen heißt: kein Ziel. Die <b>Art</b> sagt ihm, wie lang die Blöcke sein " +
-      "dürfen, wie viel Pause danach nötig ist und wann am Tag es am besten passt.</p>" +
+      "Trag deine Stunden pro Woche ein. Bei 0 bleibt der Bereich ohne Ziel. " +
+      "Der Planer kann fehlende Stunden verteilen. Die <b>Art</b> bestimmt Dauer, Pausen und Tageszeit.</p>" +
       "<div id='gAmpel'></div>" +
       "<div class='goallist' id='gList'></div>";
 
@@ -12909,19 +12991,19 @@ const IDEE_BAUKASTEN = {
     ["Einen cremigen Chai-Latte aufschäumen", 15],
     ["Kaffeebohnen frisch mahlen & bewusst kosten", 15],
     ["Einen kalten Hafer-Latte oder Affogato machen", 15],
-    ["Kaffee ans Fenster stellen und 10 Min Wintersonne einfangen", 15]
+    ["Kaffee ans Fenster stellen und 10 Min Wintersonne einfangen", 15, { bis: ABENDS.von }]
   ],
   spaziergang: [
     ["Kurzer Spaziergang ohne Handy in der Tasche", 15],
     ["Kurzer Spaziergang durch eine Straße, die du kaum kennst", 30],
     ["Kleine Runde bis zum nächsten Park oder großen Baum", 30],
     ["Raus vor die Tür mit einem Lieblingssong auf den Ohren", 15],
-    ["Spaziergang in der Nachmittagssonne, ganz ohne Ziel", 30],
+    ["Spaziergang in der Nachmittagssonne, ganz ohne Ziel", 30, { ab: abschnittVon("nm").von, bis: ABENDS.von }],
     ["Kurzer Walk auf der Suche nach schönem Licht", 15],
     ["Einen kleinen Umweg zu Fuß ums Viertel drehen", 30],
-    ["15 Min echte Wintersonne im Gesicht tanken — Jacke an, Handy weg", 15],
+    ["15 Min echte Wintersonne im Gesicht tanken — Jacke an, Handy weg", 15, { bis: ABENDS.von }],
     ["Warmen Kaffee im Thermobecher mitnehmen & frische Winterluft schnappen", 15],
-    ["Kurz rausgehen, solange noch Tageslicht da ist", 15]
+    ["Kurz rausgehen, solange noch Tageslicht da ist", 15, { bis: ABENDS.von }]
   ],
   zeichneMedien: ["Mit Fineliner skizzieren", "Mit Bleistift locker zeichnen"],
   zeichneMotive: [
@@ -12967,8 +13049,8 @@ function ideenGeneriert() {
   if (ideeGenCache) return ideeGenCache;
   const gen = [];
   IDEE_BAUKASTEN.latte.forEach(m => gen.push({ t: "Latte Art: " + m + " im Milchschaum üben", min: 15, fam: "kaffee" }));
-  IDEE_BAUKASTEN.kaffee.forEach(([t, min]) => gen.push({ t, min, fam: "kaffee" }));
-  IDEE_BAUKASTEN.spaziergang.forEach(([t, min]) => gen.push({ t, min, art: "koerper", fam: "raus" }));
+  IDEE_BAUKASTEN.kaffee.forEach(([t, min, zeit]) => gen.push({ t, min, fam: "kaffee", ...zeit }));
+  IDEE_BAUKASTEN.spaziergang.forEach(([t, min, zeit]) => gen.push({ t, min, art: "koerper", fam: "raus", ...zeit }));
   IDEE_BAUKASTEN.zeichneMedien.forEach(med => IDEE_BAUKASTEN.zeichneMotive.forEach(mot =>
     gen.push({ t: med + ": " + mot, min: 15, fam: "kreativ" })));
   IDEE_BAUKASTEN.kreativSolo.forEach(([t, min]) => gen.push({ t, min, fam: "kreativ" }));
@@ -12999,32 +13081,31 @@ function alleIdeen() {
   return alle;
 }
 const IDEE_FRUEH = 9 * 60;
-function ideeFenster() {
+function ideeFenster(area, tage = weekDays()) {
   const liste = [];
-  weekDays().forEach(day => {
-    freeGaps(day, {}, null, {}).forEach(g => {
+  const plan = area?.plan || {};
+  tage.forEach(day => {
+    if (plan.days && !plan.days.includes(day.i)) return;
+    freeGaps(day, plan, area).forEach(g => {
       const start = Math.ceil(g.start / 15) * 15;
       if (g.end - start >= IDEE_MIN) liste.push({ day, start, end: g.end });
     });
   });
   return liste;
 }
-function ideeBereich(idee) {
-  const bereiche = planBereiche();
-  if (idee.areaId && bereiche.some(a => a.id === idee.areaId)) return areaById(idee.areaId);
-  if (idee.areaId && state.areas.some(a => a.id === idee.areaId)) return areaById(idee.areaId);
+function ideeBereich(idee, bereiche = planBereiche()) {
+  if (idee.areaId) return bereiche.find(a => a.id === idee.areaId);
   // "bei": bevorzugter Bereich nach Namen (Uni, Menschen), sonst nach Art.
   const nachName = idee.bei && bereiche.find(x => idee.bei.test(x.name));
   if (nachName) return nachName;
   const art = idee.art || "erholung";
   return bereiche.find(a => a.plan && a.plan.art === art)
-    || bereiche.find(a => a.plan && a.plan.art === "erholung") || bereiche[0] || state.areas[0];
+    || bereiche.find(a => a.plan && a.plan.art === "erholung") || bereiche[0];
 }
-// Abendideen beginnen erst ab ihrer Wunschzeit, alle anderen ab 9 Uhr.
-// Würfeln und Zeitwechsel prüfen dieselben freien Lücken.
+// Bei zeitgebundenen Ideen muss die ganze Dauer zum Tagesabschnitt passen.
 function ideeStart(idee, f) {
   const start = Math.max(f.start, idee.ab || IDEE_FRUEH);
-  return start + idee.min <= f.end ? start : null;
+  return start + idee.min <= Math.min(f.end, idee.bis ?? 1440) ? start : null;
 }
 function ideeZeiten(idee, fenster) {
   const zeiten = [];
@@ -13034,14 +13115,33 @@ function ideeZeiten(idee, fenster) {
   }
   return zeiten;
 }
-/* Würfelt eine Idee, die in eine echte freie Lücke passt (kein Teasern);
-   Anti-Wiederholungs-Gedächtnis verhindert direkte Titel- und Serien-Wiederholungen. */
-function ideeWuerfeln(nicht) {
-  const fenster = ideeFenster();
-  if (!fenster.length) return null;
-  let pool = alleIdeen().filter(i => fenster.some(f => ideeStart(i, f) !== null));
+function passendeIdeen() {
+  // Nur innerhalb dieses Wurfs teilen sich Ideen die Zeitrechnung. Beim
+  // nächsten Tipp können Uhrzeit, Verfügbarkeiten oder Orte anders sein.
+  const tage = weekDays(), bereiche = planBereiche(), luecken = new Map();
+  let standard;
+  function fensterFuer(a) {
+    if (luecken.has(a)) return luecken.get(a);
+    const p = a.plan;
+    // Ohne eigene Regeln oder abweichenden Ort gilt dieselbe Heimwegzeit.
+    const gemeinsam = !a.regeln && !p.ortId && p.from == null && p.to == null
+      && tage.every(d => p.days.includes(d.i));
+    const fenster = (gemeinsam && standard) || ideeFenster(a, tage);
+    if (gemeinsam) standard = fenster;
+    luecken.set(a, fenster);
+    return fenster;
+  }
+  const pool = alleIdeen().filter(i => {
+    const a = ideeBereich(i, bereiche);
+    return a && fensterFuer(a).some(f => ideeStart(i, f) !== null);
+  });
+  return { pool, bereiche, fensterFuer };
+}
+// Titel und Themen nach Möglichkeit nicht sofort wiederholen.
+function ideeWuerfeln(nicht, { pool, bereiche, fensterFuer } = passendeIdeen()) {
   if (!pool.length) return null;
-  if (pool.length > 1 && nicht) pool = pool.filter(i => i.t.toLowerCase() !== nicht.t.toLowerCase());
+  const mehrIdeen = pool.length > 1;
+  if (mehrIdeen && nicht) pool = pool.filter(i => i.t.toLowerCase() !== nicht.t.toLowerCase());
   let kandidaten = pool.filter(i => !ideeVerlauf.includes(i.t.toLowerCase()) && !ideeFamilien.includes(i.fam || ""));
   if (!kandidaten.length) kandidaten = pool.filter(i => !ideeVerlauf.includes(i.t.toLowerCase()));
   if (!kandidaten.length) {
@@ -13056,9 +13156,10 @@ function ideeWuerfeln(nicht) {
   const idee = auswahl[Math.floor(Math.random() * auswahl.length)];
   ideeVerlauf = [idee.t.toLowerCase()].concat(ideeVerlauf).slice(0, IDEE_VERLAUF_MAX);
   if (idee.fam) ideeFamilien = [idee.fam].concat(ideeFamilien).slice(0, 2);
-  const zeiten = ideeZeiten(idee, fenster);
+  const area = ideeBereich(idee, bereiche);
+  const zeiten = ideeZeiten(idee, fensterFuer(area));
   const zeit = zeiten[Math.floor(Math.random() * zeiten.length)];
-  return { idee, ...zeit, area: ideeBereich(idee) };
+  return { idee, ...zeit, area, mehrIdeen, mehrZeiten: zeiten.length > 1 };
 }
 function ideeSheet() {
   let wurf = ideeWuerfeln(null);
@@ -13067,9 +13168,11 @@ function ideeSheet() {
     s.innerHTML = "<div class='ideenblatt__kopf'><h2 class='sheet__title'>Idee für freie Zeit</h2>" +
       "<button type='button' class='btn btn--icon btn--ghost' id='ideeZu' aria-label='Schließen'>" +
         "<svg class='ui-icon' viewBox='0 0 24 24' aria-hidden='true'><path d='M6 6l12 12M6 18 18 6'/></svg></button></div>" +
+      "<p id='ideeHinweis' role='status'></p>" +
       "<div id='ideeKarte'><div id='ideeFeld' aria-live='polite' aria-atomic='true'></div>" +
         "<button type='button' class='btn' id='ideeZeit' hidden>" +
         "<svg class='ui-icon' viewBox='0 0 24 24' aria-hidden='true'><circle cx='12' cy='12' r='9'/><path d='M12 7v5l3 2'/></svg>Andere Zeit</button></div>" +
+      "<button type='button' class='btn btn--primary' id='ideeWoche' hidden></button>" +
       "<div class='ideenglas'>" +
         "<div class='sheet__row' id='ideenglasRow' hidden><span class='label'>Dein Ideenglas</span><div class='chipset' id='ideenglasListe'></div></div>" +
         "<button type='button' class='btn btn--ghost btn--sm' id='ideeNeuAuf' aria-expanded='false'>+ Eigene Idee dazulegen</button>" +
@@ -13104,7 +13207,7 @@ function ideeSheet() {
         c.onclick = () => {
           a.ideen = a.ideen.filter(x => x !== i);
           if (!a.ideen.length) delete a.ideen;
-          save(); glasZeichnen();
+          save(); glasGeaendert();
         };
         glasListe.appendChild(c);
       }));
@@ -13140,7 +13243,7 @@ function ideeSheet() {
       a.ideen = (a.ideen || []).concat([{ t, min: neuMin }]);
       save();
       neuText.value = "";
-      glasZeichnen();
+      glasGeaendert();
       toast("Liegt im Glas");
     };
     glasZeichnen();
@@ -13153,11 +13256,31 @@ function ideeSheet() {
     s.querySelector("#ideeZu").onclick = close;
     const planen = document.createElement("button");
     planen.type = "button"; planen.className = "btn btn--primary"; planen.id = "ideePlanen"; planen.textContent = "Einplanen";
-    const zeichnen = neu => {
+    const woche = s.querySelector("#ideeWoche"), hinweis = s.querySelector("#ideeHinweis");
+    const zeichnen = (neu, meldung = "") => {
+      hinweis.textContent = meldung;
+      woche.hidden = !!wurf;
+      foot.hidden = planen.hidden = !wurf;
+      nochmal.hidden = !wurf?.mehrIdeen;
       if (!wurf) {
         karte.className = "";
-        feld.innerHTML = "<p class='idee__leer'>Diese Woche gibt es kein freies Fenster für eine Idee. Versuch es in einer anderen Woche.</p>";
-        zeit.hidden = true; foot.hidden = true; nochmal.hidden = true; planen.hidden = true;
+        zeit.hidden = true;
+        const mo = mondayOf(anchor), aktuell = mondayOf(new Date());
+        const vorbei = mo < aktuell;
+        const ziel = vorbei ? aktuell : addDays(mo, 7);
+        const wann = tag => tag.getDate() + ". " + MONTHS[tag.getMonth()];
+        const wocheText = istDieseWoche() ? "Diese Woche" : "In der Woche ab " + wann(mo);
+        feld.innerHTML = "<p class='idee__leer'>" + (vorbei ? "Diese Woche ist schon vorbei."
+          : wocheText + " ist kein freies Fenster für eine passende Idee übrig.") + "</p>";
+        woche.textContent = (vorbei ? "Diese Woche" : "Nächste Woche") + " · ab " + wann(ziel);
+        woche.onclick = () => {
+          anchor = ziel;
+          selectedDayIdx = vorbei ? (new Date().getDay() + 6) % 7 : 0;
+          renderAll();
+          wurf = ideeWuerfeln(null);
+          zeichnen(true);
+          if (wurf) planen.focus({ preventScroll: true });
+        };
         return;
       }
       const d = wurf.day.d;
@@ -13165,21 +13288,50 @@ function ideeSheet() {
         + escapeHtml(wurf.area.name) + (wurf.idee.eigen ? " · Aus deinem Glas" : "") + "</span>";
       karte.className = "idee";
       karte.style.setProperty("--h", wurf.area.hue);
-      zeit.hidden = ideeZeiten(wurf.idee, ideeFenster()).length < 2;
+      zeit.hidden = !wurf.mehrZeiten;
       feld.innerHTML = "<div" + (neu ? " class='is-neu'" : "") + ">" + meta
         + "<div class='idee__titel'>" + escapeHtml(wurf.idee.t) + "</div>"
         + "<div class='idee__wann'><b>" + DAY_LONG[wurf.day.i] + ", " + d.getDate() + "." + (d.getMonth() + 1) + ".</b> · "
         + fmtTime(wurf.start) + "–" + fmtTime(wurf.end) + " · " + fmtDur(wurf.idee.min).replace(/ /g, "\u00A0") + "</div></div>";
     };
+    function glasGeaendert() {
+      glasZeichnen();
+      const aktuell = passendeIdeen();
+      if (wurf && aktuell.pool.some(i => i.t === wurf.idee.t && i.areaId === wurf.idee.areaId)) {
+        wurf.mehrIdeen = aktuell.pool.length > 1;
+        nochmal.hidden = !wurf.mehrIdeen;
+      } else {
+        wurf = ideeWuerfeln(null, aktuell);
+        zeichnen(true);
+      }
+    }
     nochmal.onclick = () => { wurf = ideeWuerfeln(wurf && wurf.idee); zeichnen(true); };
-    zeit.onclick = () => {
-      // Bei einem längeren offenen Dialog können Fenster inzwischen belegt sein.
-      const zeiten = ideeZeiten(wurf.idee, ideeFenster());
+    // Nach einer Pause oder einem Abgleich kann der Platz belegt sein.
+    // Eine Ersatzzeit braucht immer einen neuen Tipp auf „Einplanen“.
+    function zeitPruefen(wechsel) {
+      if (!wurf) return false;
+      const area = planBereiche().find(a => a.id === wurf.area.id);
+      const vorhanden = area && (!wurf.idee.eigen ||
+        area.ideen?.some(i => i.t === wurf.idee.t && i.min === wurf.idee.min));
+      const fenster = vorhanden ? ideeFenster(area) : [];
+      // Fällt ein früherer Termin weg, darf das Fenster auch größer sein.
+      // Die gewählte Zeit bleibt dann gültig, obwohl sie nicht am Anfang liegt.
+      if (!wechsel && fenster.some(f => f.day.key === wurf.day.key &&
+          f.start <= wurf.start && f.end >= wurf.end)) return true;
+      const zeiten = ideeZeiten(wurf.idee, fenster);
       const i = zeiten.findIndex(z => z.day.key === wurf.day.key && z.start === wurf.start);
-      wurf = zeiten.length ? { ...wurf, ...zeiten[(i + 1) % zeiten.length] } : null;
-      zeichnen(false);
-    };
+      if (zeiten.length) {
+        wurf = { ...wurf, area, ...zeiten[(i + 1) % zeiten.length], mehrZeiten: zeiten.length > 1 };
+        zeichnen(false, i < 0 ? "Die vorige Zeit passt nicht mehr. Hier ist eine neue für dieselbe Idee." : "");
+      } else {
+        wurf = ideeWuerfeln(null);
+        zeichnen(true, wurf ? "Der vorige Vorschlag passt nicht mehr. Wie wäre es damit?" : "");
+      }
+      return false;
+    }
+    zeit.onclick = () => zeitPruefen(true);
     planen.onclick = () => {
+      if (!zeitPruefen(false)) return;
       const w = wurf;
       close({ sofort: true });
       blockSheet({ id: null, title: w.idee.t, areaId: w.area.id, day: w.day.i, date: w.day.key,
@@ -16461,9 +16613,9 @@ function settingsSheet(startSeite) {
   modal((s, close) => {
     s.innerHTML =
       "<h2 class='sheet__title'>Einstellungen</h2>" +
-      "<div class='sheet__row' data-page='person'><label class='label' for='sName'>Wer plant hier?</label>" +
+      "<div class='sheet__row' data-page='person'><label class='label' for='sName'>Dein Name</label>" +
       "<input class='field' id='sName' placeholder='Dein Name' autocomplete='off'>" +
-      "<div style='font-size:var(--t-sm);color:var(--text-faint);margin-top:6px'>Steht oben in der Leiste. Später kann jeder seinen eigenen Plan haben.</div>" +
+      "<div style='font-size:var(--t-sm);color:var(--text-faint);margin-top:6px'>Mit diesem Namen begrüßt dich dein Wochenplaner.</div>" +
       "<div style='font-size:var(--t-xs);color:var(--text-faint);margin-top:8px'>Psst: Dreimal auf deinen Namen oben oder die Begrüßung in „Heute“ tippen — irgendwo schnurrt hier etwas.</div></div>" +
       "<div class='sheet__row' data-page='zeit'><span class='label'>Wochenstart</span>" +
         "<div style='font-size:var(--t-sm);color:var(--text-muted);line-height:1.55;margin-bottom:12px'>" +
@@ -16493,43 +16645,41 @@ function settingsSheet(startSeite) {
         "<div style='font-size:var(--t-sm);color:var(--text-faint);margin-top:8px;line-height:1.5'>" +
         "An gesetzlichen Feiertagen in Baden-Württemberg schlägt der Planer nichts vor. Von Hand eintragen kannst du dort trotzdem.</div>" +
       "</div>" +
-      "<div class='sheet__row' id='sAcctRow' data-page='konto'><span class='label'>Konto</span><div class='acct' id='sAcct'></div></div>" +
+      "<div class='sheet__row' id='sAcctRow' data-page='konto'><div class='acct' id='sAcct'></div></div>" +
       "<div class='sheet__row' data-page='bereiche'><span class='label'>Pläne</span>" +
         "<button class='btn btn--sm' id='sPlaene' type='button'>Pläne verwalten …</button>" +
         "<div style='font-size:var(--t-sm);color:var(--text-faint);margin-top:8px;line-height:1.5'>Festival, Reise, Lernphase: jeder Plan mit eigenen Bereichen.</div></div>" +
       "<div class='sheet__row' data-page='bereiche'><span class='label' id='sAreasLabel'>Bereiche</span><div class='arealist' id='sAreas'></div>" +
       "<button class='btn btn--sm' id='sAddArea' type='button' style='margin-top:10px'>+ Bereich</button></div>" +
-      "<div class='sheet__row' data-page='orte'><span class='label'>Orte und Fahrzeiten</span>" +
+      "<div class='sheet__row' data-page='orte'>" +
         "<div class='arealist' id='sOrte'></div>" +
         "<div class='chipset' id='sOrtNeu' style='margin-top:10px'></div>" +
         "<div id='sWege' style='margin-top:14px'></div></div>" +
-      "<div class='sheet__row' data-page='ansicht'><span class='label'>Darstellung</span>" +
+      "<div class='sheet__row' data-page='ansicht'>" +
         "<div class='chipset' id='sTheme'></div>" +
         (window.matchMedia("(pointer: fine)").matches
           ? "<button class='btn btn--sm btn--ghost' id='sKuerzel' type='button' style='margin-top:14px'>Tastenkürzel anzeigen</button>"
           : "") +
       "</div>" +
-      "<div class='sheet__row' data-page='daten'><span class='label'>Daten</span>" +
+      "<div class='sheet__row' data-page='daten'><span class='label'>Sicherung</span>" +
       "<div style='display:flex;gap:8px;flex-wrap:wrap'>" +
       "<button class='btn btn--sm' id='sExport' type='button'>Sicherung speichern</button>" +
       "<button class='btn btn--sm' id='sImport' type='button'>Sicherung laden</button>" +
-      "<button class='btn btn--sm btn--danger' id='sReset' type='button'>Alles löschen</button>" +
       "</div><div id='sStore' style='font-size:var(--t-sm);color:var(--text-faint);margin-top:8px'></div>" +
       "<div id='sVorV9' style='margin-top:10px'></div></div>" +
-      "<div class='sheet__row' data-page='daten' style='border-top:1px solid var(--border);padding-top:var(--s-4)'><span class='label'>Aus deinem Kalender</span>" +
+      "<div class='sheet__row' data-page='daten'><span class='label'>Aus deinem Kalender</span>" +
       "<p class='ics-hinweis'>Prüfe Einzeltermine aus einer .ics-Datei direkt auf deinem Gerät. Ganztägige Termine und lokale Uhrzeiten sind möglich. Serien und Zeiten mit Zeitzone oder UTC werden übersprungen.</p>" +
       "<button class='btn btn--sm' id='sKalenderImport' type='button'>Kalenderdatei öffnen</button>" +
       "<input type='file' hidden id='sKalenderDatei' accept='.ics,text/calendar'><p class='field-error' role='status' hidden id='sKalenderFehler'></p>" +
       "<div style='font-size:var(--t-sm);color:var(--text-muted);margin-top:8px;line-height:1.5'>Erst nach deiner Bestätigung werden ausgewählte Termine dem Plan hinzugefügt und bei aktivem Abgleich synchronisiert.</div></div>" +
-      "<div class='sheet__row' data-page='daten' style='border-top:1px solid var(--border);padding-top:var(--s-4)'><span class='label'>In deinen Kalender</span>" +
-      "<p style='margin:0 0 12px;font-size:var(--t-body);color:var(--text-muted);line-height:1.6'>" +
-      "Speichert alle Termine mit fester Uhrzeit als Kalenderdatei (.ics). Google, Apple und " +
-      "Outlook können sie importieren. Serien bleiben Serien, ausgelassene Tage bleiben ausgelassen.</p>" +
+      "<div class='sheet__row' data-page='daten'><span class='label'>In deinen Kalender</span>" +
+      "<p class='ics-hinweis'>Exportiert feste Termine als .ics-Datei für Apple, Google oder Outlook. Serien und Ausnahmen bleiben erhalten.</p>" +
       "<button class='btn btn--sm' id='sKalender' type='button'>Kalenderdatei speichern</button>" +
       "<div style='font-size:var(--t-sm);color:var(--text-faint);margin-top:8px;line-height:1.5'>" +
-      "Ohne grob geplante Zeit und ohne offene Vorschläge. Ein einmaliger Export — " +
-      "spätere Änderungen hier kommen erst mit dem nächsten Export dort an.</div></div>" +
-      "<div class='sheet__row' data-page='app'><span class='label'>Auf den Startbildschirm</span>" +
+      "Ohne grob geplante Zeit und offene Vorschläge. Für spätere Änderungen exportiere erneut.</div></div>" +
+      "<div class='sheet__row' data-page='daten'><span class='label'>Planer zurücksetzen</span>" +
+      "<button class='btn btn--sm btn--danger' id='sReset' type='button'>Alles löschen</button></div>" +
+      "<div class='sheet__row' data-page='app'>" +
       "<p style='margin:0 0 12px;font-size:var(--t-body);color:var(--text-muted);line-height:1.6'>" +
       "Dann startet der Planer ohne Browserleiste, mit eigenem Symbol — und er geht auch " +
       "auf, wenn du gerade kein Netz hast.</p>" +
@@ -16544,21 +16694,21 @@ function settingsSheet(startSeite) {
           li.innerHTML = x;
           ol.appendChild(li);
         });
-        s.querySelector("#sAppStand").textContent = ("serviceWorker" in navigator)
-          ? "Der Plan liegt weiter in deinem Konto — die App holt ihn beim Start ab."
-          : "Dieser Browser unterstützt das Installieren nicht. Ein Lesezeichen tut es auch.";
+        s.querySelector("#sAppStand").textContent = !("serviceWorker" in navigator)
+          ? "Dieser Browser unterstützt das Installieren nicht. Ein Lesezeichen tut es auch."
+          : Sync.active()
+            ? "Lass den Abgleich abschließen und melde dich in der App mit demselben Konto an."
+            : "Ohne Konto bleibt dein Plan im Browser. Speichere unter „Daten und Sicherung“ eine Sicherung, die du bei Bedarf in der App laden kannst.";
       }
     }
 
     const name = s.querySelector("#sName"); name.value = state.profile.name;
-    const f = s.querySelector("#sFrom"); f.value = state.settings.dayStart;
-    const t = s.querySelector("#sTo"); t.value = state.settings.dayEnd;
+    const f = s.querySelector("#sFrom"), t = s.querySelector("#sTo");
     s.querySelector("#sStore").textContent = Store.available
       ? "Wird automatisch in diesem Browser gespeichert."
-      : "Achtung: In dieser Ansicht kann nichts dauerhaft gespeichert werden. Lade die Datei herunter und öffne sie direkt — dann bleibt alles erhalten.";
+      : "Dieser Browser kann Änderungen nicht dauerhaft speichern. Speichere vor dem Schließen eine Sicherung.";
 
     // Schlaf & Ruhe
-    const sl = state.settings.sleep;
     const slOn = s.querySelector("#sSleepOn");
     const slFrom = s.querySelector("#sSleepFrom");
     const slTo = s.querySelector("#sSleepTo");
@@ -16567,17 +16717,18 @@ function settingsSheet(startSeite) {
     const slHint = s.querySelector("#sSleepHint");
 
     const feiertageBox = s.querySelector("#sFeiertage");
-    feiertageBox.checked = state.settings.feiertageFrei !== false;
-    slOn.checked = sl.on;
-    slFrom.value = fmtTime(sl.from);
-    slTo.value = fmtTime(sl.to);
-    slWind.value = sl.wind;
+    const zahl = (feld, bisher) => feld.value === "" ? bisher : clamp(Math.trunc(feld.valueAsNumber), +feld.min, +feld.max);
+    const schlafwerte = () => ({
+      on: slOn.checked,
+      from: slFrom.value ? parseTime(slFrom.value) : state.settings.sleep.from,
+      to: slTo.value ? parseTime(slTo.value) : state.settings.sleep.to,
+      wind: zahl(slWind, state.settings.sleep.wind)
+    });
 
     const paintSleep = () => {
       slBody.style.opacity = slOn.checked ? "1" : ".45";
       [slFrom, slTo, slWind].forEach(f => f.disabled = !slOn.checked);
-      const f = parseTime(slFrom.value), t = parseTime(slTo.value);
-      const w = clamp(parseInt(slWind.value, 10) || 0, 0, 180);
+      const { from: f, to: t, wind: w } = schlafwerte();
       slHint.textContent = slOn.checked
         ? "Ab " + fmtTime((f - w + 1440) % 1440) + " wird nichts mehr eingeplant, wieder ab " +
           fmtTime((t + w) % 1440) + ". Von Hand eintragen kannst du dort trotzdem."
@@ -16585,7 +16736,16 @@ function settingsSheet(startSeite) {
     };
     slOn.onchange = paintSleep;
     [slFrom, slTo, slWind].forEach(f => f.oninput = paintSleep);
-    paintSleep();
+    const zeitLaden = () => {
+      const sl = state.settings.sleep;
+      f.value = state.settings.dayStart; t.value = state.settings.dayEnd;
+      feiertageBox.checked = state.settings.feiertageFrei !== false;
+      slOn.checked = sl.on;
+      slFrom.value = fmtTime(sl.from); slTo.value = fmtTime(sl.to);
+      slWind.value = sl.wind;
+      paintSleep();
+    };
+    zeitLaden();
 
     paintAccount(s.querySelector("#sAcctRow"), s.querySelector("#sAcct"), close);
 
@@ -16599,7 +16759,8 @@ function settingsSheet(startSeite) {
         const sw = document.createElement("button");
         sw.type = "button"; sw.className = "arearow__swatch";
         sw.title = "Farbe wechseln"; sw.setAttribute("aria-label", "Farbe von " + a.name + " wechseln");
-        sw.onclick = () => { a.hue = (a.hue + 40) % 360; save(); paint(); renderAll(); };
+        sw.innerHTML = "<svg class='ui-icon' aria-hidden='true' viewBox='0 0 24 24'><path d='M12 3a9 9 0 1 0 0 18c1.7 0 2.4-1.6 1.6-2.8-1-1.6.1-3.2 1.7-3.2H18c5 0 4-12-6-12Z'/><circle cx='7.5' cy='11' r='.8'/><circle cx='11.5' cy='7.6' r='.8'/><circle cx='16.3' cy='9.5' r='.8'/></svg>";
+        sw.onclick = () => { a.hue = (a.hue + 40) % 360; row.style.setProperty("--h", a.hue); save(); renderAll(); };
         const inp = document.createElement("input");
         inp.className = "field"; inp.value = a.name;
         inp.setAttribute("aria-label", "Name des Bereichs");
@@ -16612,21 +16773,31 @@ function settingsSheet(startSeite) {
           clearTimeout(tippTimer);
           tippTimer = setTimeout(() => { save(); renderAll(); }, 500);
         };
-        inp.onchange = () => { clearTimeout(tippTimer); a.name = inp.value; save(); renderAll(); };
+        inp.onchange = () => {
+          clearTimeout(tippTimer); a.name = inp.value;
+          sw.setAttribute("aria-label", "Farbe von " + a.name + " wechseln");
+          del.setAttribute("aria-label", "Bereich " + a.name + " löschen");
+          save(); renderAll();
+        };
         const del = document.createElement("button");
         del.type = "button"; del.className = "btn btn--sm btn--danger"; del.textContent = "×";
         del.setAttribute("aria-label", "Bereich " + a.name + " löschen");
         del.disabled = planBereiche().length <= 1;
         del.onclick = () => {
-          const pool = planBereiche();
-          const fallback = (pool.find(x => x.id !== a.id) || state.areas.find(x => x.id !== a.id)).id;
-          state.blocks.forEach(b => { if (b.areaId === a.id) b.areaId = fallback; });
-          state.tasks.forEach(x => { if (x.areaId === a.id) x.areaId = fallback; });
-          const gone = a.name;
-          const idx = state.areas.indexOf(a);
-          if (idx !== -1) state.areas.splice(idx, 1);
-          save(); paint(); renderAll();
-          toastUndo("Bereich „" + gone + "“ gelöscht");
+          const ziel = planBereiche().find(x => x.id !== a.id);
+          if (!ziel) return;
+          confirmSheet("Bereich „" + a.name + "“ löschen?",
+            "Termine und Aufgaben wechseln zu „" + ziel.name + "“. Zeitregeln mit Bezug auf „" + a.name + "“ verlieren diesen Bezug.",
+            "Bereich löschen", () => {
+              if (!state.areas.includes(a) || !planBereiche().includes(ziel)) return;
+              for (const x of [...state.blocks, ...state.tasks]) {
+                if (x.areaId === a.id) x.areaId = ziel.id;
+              }
+              state.areas.splice(state.areas.indexOf(a), 1);
+              verwaisteBezuegeLoesen(state);
+              save(); paint(); renderAll();
+              toastUndo("Bereich „" + a.name + "“ gelöscht", aktualisieren);
+            }, { push: true });
         };
         row.append(sw, inp, del);
         areasWrap.appendChild(row);
@@ -16654,7 +16825,11 @@ function settingsSheet(startSeite) {
         let t = null;
         inp.oninput = () => { o.name = inp.value; clearTimeout(t);
                               t = setTimeout(() => { save(); paintWege(); }, 500); };
-        inp.onchange = () => { clearTimeout(t); o.name = inp.value; save(); paintWege(); renderAll(); };
+        inp.onchange = () => {
+          clearTimeout(t); o.name = inp.value;
+          del.setAttribute("aria-label", "Ort " + o.name + " löschen");
+          save(); paintWege(); renderAll();
+        };
         const heim = document.createElement("button");
         heim.className = "btn btn--sm"; heim.type = "button";
         heim.textContent = state.settings.heimOrt === o.id ? "Zuhause ✓" : "als Zuhause";
@@ -16662,14 +16837,15 @@ function settingsSheet(startSeite) {
         heim.onclick = () => { state.settings.heimOrt = o.id; save(); paintOrte(); };
         const del = document.createElement("button");
         del.className = "schritt__weg"; del.type = "button"; del.textContent = "×";
-        del.setAttribute("aria-label", "Ort löschen");
+        del.setAttribute("aria-label", "Ort " + o.name + " löschen");
         del.onclick = () => {
           state.orte = state.orte.filter(x => x.id !== o.id);
-          Object.keys(state.wege).forEach(k => { if (k.includes(o.id)) delete state.wege[k]; });
+          Object.keys(state.wege).forEach(k => { if (k.split(">").includes(o.id)) delete state.wege[k]; });
           state.areas.forEach(a => { if (a.plan.ortId === o.id) a.plan.ortId = null; });
           state.blocks.forEach(b => { if (b.ortId === o.id) delete b.ortId; });
           if (state.settings.heimOrt === o.id) state.settings.heimOrt = (state.orte[0] || {}).id || null;
           save(); paintOrte(); paintWege(); renderAll();
+          toastUndo("Ort „" + o.name + "“ gelöscht", aktualisieren);
         };
         row.append(inp, heim, del);
         orteWrap.appendChild(row);
@@ -16750,6 +16926,8 @@ function settingsSheet(startSeite) {
       if (aktiverPlan) neu.kalender = { id: k.id, name: k.name, emoji: k.emoji };
       state.areas.push(neu);
       save(); paint(); renderAll();
+      const feld = areasWrap.querySelector(".arearow:last-child input");
+      if (feld) { feld.focus(); feld.select(); }
     };
     s.querySelector("#sExport").onclick = exportData;
     kalenderAuswahl(s);
@@ -16792,37 +16970,52 @@ function settingsSheet(startSeite) {
       s.querySelector("#sVorV9").appendChild(b);
     }
 
-    // Hell/Dunkel wohnt jetzt hier statt in der Kopfzeile — dort war kein
-    // Platz mehr, und umgestellt wird es ohnehin einmal und nie wieder.
-    {
-      const wrap = s.querySelector("#sTheme");
-      const paintTheme = () => {
-        wrap.innerHTML = "";
-        [["wald", "Mit Tageszeit"], ["auto", "Wie das Gerät"], ["light", "Hell"], ["dark", "Dunkel"]].forEach(([wert, text]) => {
-          const c = document.createElement("button");
-          c.type = "button"; c.className = "chip";
-          c.setAttribute("aria-pressed", String(state.settings.theme === wert));
-          c.textContent = text;
-          c.onclick = () => { state.settings.theme = wert; save(); applyTheme(); renderAgenda(); paintTheme(); };
-          wrap.appendChild(c);
-        });
+    // Beim Umschalten bleiben Fokus und Position der vier Schalter erhalten.
+    const wrap = s.querySelector("#sTheme");
+    const paintTheme = () => {
+      for (const c of wrap.children) c.setAttribute("aria-pressed", String(c.value === state.settings.theme));
+    };
+    for (const [wert, text, pfad] of [
+      ["wald", "Mit Tageszeit", "M2 17h20M6 21h12M6 13a6 6 0 0 1 12 0M12 2v2M4 5l1.5 1.5M20 5l-1.5 1.5M2 11h1M21 11h1"],
+      ["auto", "Wie das Gerät", "M7 2h10q2 0 2 2v16q0 2-2 2H7q-2 0-2-2V4q0-2 2-2ZM10 18h4"],
+      ["light", "Hell", "M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0ZM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M19 19l-1.5-1.5M5 19l1.5-1.5M19 5l-1.5 1.5"],
+      ["dark", "Dunkel", "M21 13A9 9 0 1 1 11 3a7.5 7.5 0 0 0 10 10Z"]
+    ]) {
+      const c = document.createElement("button");
+      c.type = "button"; c.className = "chip"; c.value = wert;
+      c.innerHTML = "<svg class='ui-icon' aria-hidden='true' viewBox='0 0 24 24'><path d='" + pfad + "'/></svg>" + text;
+      c.onclick = () => {
+        if (state.settings.theme === wert) return;
+        state.settings.theme = wert; save(); applyTheme(); renderAgenda(); paintTheme();
       };
-      paintTheme();
+      wrap.appendChild(c);
     }
+    paintTheme();
 
+    // undoLast ersetzt state. Auch die noch offenen Felder und ihre
+    // Ereignishandler müssen dann auf die wiederhergestellten Objekte zeigen.
+    const aktualisieren = () => {
+      if (!s.isConnected) return;
+      paint(); paintOrte(); paintWege();
+    };
+
+    // Bloßes Blättern soll keine Speicherung oder Synchronisierung starten.
     const uebernehmen = () => {
-      state.profile.name = name.value.trim();
-      const a = clamp(parseInt(f.value, 10) || 0, 0, 12);
-      const b = clamp(parseInt(t.value, 10) || 24, 13, 24);
-      state.settings.dayStart = a; state.settings.dayEnd = b;
-      state.settings.sleep = {
-        on: slOn.checked,
-        from: parseTime(slFrom.value),
-        to: parseTime(slTo.value),
-        wind: clamp(parseInt(slWind.value, 10) || 0, 0, 180)
-      };
-      if (feiertageBox.checked) delete state.settings.feiertageFrei; else state.settings.feiertageFrei = false;
-      save();
+      if (!name.closest("[hidden]") && name.value.trim() !== state.profile.name) {
+        state.profile.name = name.value.trim();
+        name.value = state.profile.name;
+      } else if (!f.closest("[hidden]")) {
+        const alt = state.settings;
+        const start = zahl(f, alt.dayStart), ende = zahl(t, alt.dayEnd), schlaf = schlafwerte();
+        const gleich = start === alt.dayStart && ende === alt.dayEnd &&
+          feiertageBox.checked === (alt.feiertageFrei !== false) &&
+          Object.keys(schlaf).every(k => schlaf[k] === alt.sleep[k]);
+        if (gleich) { zeitLaden(); return; }
+        alt.dayStart = start; alt.dayEnd = ende; alt.sleep = schlaf;
+        if (feiertageBox.checked) delete alt.feiertageFrei; else alt.feiertageFrei = false;
+        zeitLaden();
+      } else return;
+      save(); renderAll();
     };
 
     const foot = document.createElement("div");
@@ -16830,7 +17023,7 @@ function settingsSheet(startSeite) {
     foot.innerHTML = "<span class='spacer'></span>";
     const ok = document.createElement("button");
     ok.className = "btn btn--primary"; ok.type = "button"; ok.textContent = "Fertig";
-    ok.onclick = () => { uebernehmen(); close(); renderAll(); };
+    ok.onclick = () => { uebernehmen(); close(); };
     foot.appendChild(ok);
     s.appendChild(foot);
 
@@ -16860,7 +17053,7 @@ const SETTINGS_SEITEN = [
       const bereiche = planBereiche();
       const mitZiel = bereiche.filter(a => a.plan.goal > 0).length;
       const nPlaene = plaene().length;
-      return bereiche.length + " Bereiche" + (mitZiel ? ", " + mitZiel + " mit Ziel" : "")
+      return bereiche.length + (bereiche.length === 1 ? " Bereich" : " Bereiche") + (mitZiel ? ", " + mitZiel + " mit Ziel" : "")
         + (nPlaene > 1 ? " · " + nPlaene + " Pläne" : "");
     } },
   { id: "orte",     name: "Orte und Fahrzeiten", kurz: () => {
@@ -16916,7 +17109,7 @@ function baueEinstellungsMenue(s, uebernehmen, fertigKnopf, startSeite) {
   {
     const rb = s.querySelector("#sRitual");
     if (rb) {
-      rb.onclick = () => { closeModal(); ritualSheet(); };
+      rb.onclick = () => { uebernehmen(); closeModal(); ritualSheet(); };
       const h = s.querySelector("#sRitualHint");
       const wann = state.rituale[iso(mondayOf(anchor))];
       h.textContent = wann
@@ -16939,7 +17132,8 @@ function baueEinstellungsMenue(s, uebernehmen, fertigKnopf, startSeite) {
   zurueck.className = "setback";
   zurueck.innerHTML = "<svg class='ui-icon' viewBox='0 0 24 24' aria-hidden='true' style='width:16px;height:16px'><path d='m15 6-6 6 6 6'/></svg> Einstellungen";
   zurueck.hidden = true;
-  titel.after(zurueck);
+  titel.before(zurueck);
+  let position = 0, zuletzt = null;
 
   const fokussiereSichtbar = sel => {
     if (!window.matchMedia("(pointer: fine)").matches) return;
@@ -16948,28 +17142,21 @@ function baueEinstellungsMenue(s, uebernehmen, fertigKnopf, startSeite) {
   };
 
   const zeigeMenue = () => {
-    uebernehmen();                       // Eingaben nicht verlieren beim Wechseln
-    s.removeAttribute("aria-label");
-    if (titel) {
-      if (!titel.id) titel.id = "modalTitle";
-      s.setAttribute("aria-labelledby", titel.id);
-    }
+    if (zuletzt) uebernehmen();
     titel.textContent = "Einstellungen";
-    titel.hidden = false;
     zurueck.hidden = true;
     menue.hidden = false;
     fertigKnopf.textContent = "Fertig";
     Object.values(abschnitte).flat().forEach(r => { r.hidden = true; });
     baueListe();
-    s.scrollTop = 0;
-    fokussiereSichtbar(".setmenu__item");
+    s.scrollTop = position;
+    fokussiereSichtbar(zuletzt ? ".setmenu__item[data-ziel='" + zuletzt + "']" : ".setmenu__item");
   };
 
   const zeigeSeite = seite => {
-    uebernehmen();
-    s.removeAttribute("aria-labelledby");
-    s.setAttribute("aria-label", seite.name);
-    titel.hidden = true;
+    position = s.scrollTop;
+    zuletzt = seite.id;
+    titel.textContent = seite.name;
     zurueck.hidden = false;
     menue.hidden = true;
     fertigKnopf.textContent = "Fertig";
@@ -16977,9 +17164,19 @@ function baueEinstellungsMenue(s, uebernehmen, fertigKnopf, startSeite) {
       rows.forEach(r => { r.hidden = id !== seite.id; });
     });
     s.scrollTop = 0;
-    fokussiereSichtbar(".sheet__row[data-page='" + seite.id + "'] input, .sheet__row[data-page='" + seite.id + "'] button, .setback");
+    fokussiereSichtbar(".setback");
   };
 
+  const symbole = {
+    person: "M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM4 21a8 7 0 0 1 16 0",
+    zeit: "M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM12 7v5l3 2",
+    bereiche: "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z",
+    orte: "M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0ZM15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z",
+    ansicht: "M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM12 3v18M15 7v10M18 10v4",
+    konto: "M6 17a4 4 0 1 1 0-8 6 6 0 0 1 11.7-.9A4.5 4.5 0 1 1 18 17M8 16l4-4 4 4M12 12v9",
+    daten: "M3 4h18v5H3zM5 9v11h14V9M10 13h4",
+    app: "M8 9H4v12h16V9h-4M12 15V2M8 6l4-4 4 4"
+  };
   const baueListe = () => {
     menue.innerHTML = "";
     SETTINGS_SEITEN.forEach(seite => {
@@ -16988,7 +17185,9 @@ function baueEinstellungsMenue(s, uebernehmen, fertigKnopf, startSeite) {
       const b = document.createElement("button");
       b.type = "button";
       b.className = "setmenu__item";
+      b.dataset.ziel = seite.id;
       b.innerHTML =
+        "<span class='setmenu__icon'><svg class='ui-icon' viewBox='0 0 24 24' aria-hidden='true'><path d='" + symbole[seite.id] + "'/></svg></span>" +
         "<span class='setmenu__txt'><span class='setmenu__name'>" + escapeHtml(seite.name) + "</span>" +
         "<span class='setmenu__kurz'>" + escapeHtml(seite.kurz()) + "</span></span>" +
         "<span class='setmenu__pfeil' aria-hidden='true'><svg class='ui-icon' viewBox='0 0 24 24' style='width:16px;height:16px'><path d='m9 6 6 6-6 6'/></svg></span>";
@@ -17050,7 +17249,7 @@ function signInSheet(mode) {
   modal((s, close) => {
     const paint = () => {
       s.innerHTML =
-        "<h2 class='sheet__title'>" + (neu ? "Konto anlegen" : "Auf allen Geräten") + "</h2>" +
+        "<h2 class='sheet__title' id='inTitle'>" + (neu ? "Konto anlegen" : "Auf allen Geräten") + "</h2>" +
         "<p style='margin:0 0 18px;color:var(--text-muted);font-size:var(--t-body);line-height:1.6'>" +
         (neu
           ? "Damit steht dein Plan auf Handy, Tablet und Rechner gleich — und er ist gesichert, falls diesem Gerät etwas passiert. Was du bisher hier eingetragen hast, wird übernommen."
@@ -17062,8 +17261,8 @@ function signInSheet(mode) {
         "<input class='field' id='inPass' type='password' autocomplete='" +
           (neu ? "new-password" : "current-password") + "' placeholder='" +
           (neu ? "mindestens sechs Zeichen" : "") + "'></div>" +
-        "<div id='inMsg' style='font-size:var(--t-sm);color:var(--text-muted);min-height:18px;line-height:1.5'></div>" +
-        "<button type='button' id='inSwap' style='background:none;border:none;padding:6px 0;margin-top:4px;" +
+        "<div id='inMsg' role='status' style='font-size:var(--t-sm);color:var(--text-muted);min-height:18px;line-height:1.5'></div>" +
+        "<button type='button' id='inSwap' style='background:none;border:none;padding:6px 0;margin-top:4px;min-height:44px;" +
         "font-size:var(--t-sm);color:var(--text-muted);text-decoration:underline;text-underline-offset:3px'>" +
         (neu ? "Ich habe schon ein Konto" : "Neu hier? Konto anlegen") + "</button>";
 
@@ -19463,6 +19662,10 @@ function beispielFuellen() {
   // Wie im echten Leben ist ein Teil schon bestätigt: die zwei Aufgaben mit der
   // nächsten Frist stehen fest im Plan, nicht nur als Vorschlag (v1.57).
   state.blocks.forEach(b => { if (b.sug && (b.taskId === "bsp-t1" || b.taskId === "bsp-t2")) delete b.sug; });
+  // Erst jetzt ist die Beispielwoche vollständig. Die erste Änderung
+  // muss zu dieser Woche zurückführen, nicht zum leeren Startzustand.
+  stampChanges();
+  lastSavedJson = JSON.stringify(state);
   Store.save(state);
   $("#banner").innerHTML = "<div class='banner banner--beispiel' role='status'><span><b>Beispielwoche</b><span class='banner__lang'>. Deine Daten bleiben unberührt.</span></span> <a class='btn btn--ghost btn--sm' href='" + location.pathname + "'>Zu meinem Plan</a></div>";
 }
@@ -19533,9 +19736,13 @@ function aktualisiereUhr() {
   // Die Agenda hängt an "jetzt" wie die Jetzt-Linie im Raster — läuft
   // sie nicht mit, bleibt "noch 40 Min" stehen und ein vorbeigegangener
   // Eintrag rutscht nie von "läuft" nach "danach".
-  renderGrid(); renderAgenda();
+  // Das Raster ändert sich innerhalb eines Tages nur an der Jetzt-Linie.
+  // Die Wochenliste berechnet zusätzlich, wie viel Zeit heute noch frei ist.
+  if (listeOffen) renderWochenListe();
+  else verschiebeJetztLinie();
+  renderAgenda();
 }
-setInterval(aktualisiereUhr, 60000);
+setInterval(() => { if (!document.hidden) aktualisiereUhr(); }, 60000);
 // Beim Zurückkommen auf den Tab: kurz nachsehen, ob woanders was passiert ist
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) {
@@ -19595,13 +19802,13 @@ if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("sw.js").then(reg => {
       swReg = reg;
-      if (reg.waiting && navigator.serviceWorker.controller) neueFassungAnbieten(reg.waiting);
+      if (reg.waiting && reg.active && navigator.serviceWorker.controller) neueFassungAnbieten(reg.waiting);
       reg.addEventListener("updatefound", () => {
         const neu = reg.installing;
-        if (!neu) return;
+        // WebKit kann bei der ersten Installation schon einen Controller
+        // melden, wenn „installed“ eintrifft. Nur ein Vorgänger ist ein Update.
+        if (!neu || !reg.active || reg.active === neu) return;
         neu.addEventListener("statechange", () => {
-          // Ohne controller ist es die erste Installation — da gibt es
-          // nichts zu melden.
           if (neu.state === "installed" && navigator.serviceWorker.controller)
             neueFassungAnbieten(neu);
         });

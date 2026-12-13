@@ -5,10 +5,10 @@
 // neu im Ordner gesucht statt gepflegt — eine feste Liste wäre nach dem
 // nächsten neuen Prüfskript schon wieder veraltet.
 //
-// test3.js braucht mockserver.js (Port 8899), pwatest.js/pwaupd.js brauchen
+// test3.js braucht mockserver.js (Port 8899), pwatest.js braucht
 // serve.js (Port 8901) — beide werden hier selbst gestartet. Früher stand
 // hier, man solle sie "von Hand vorher" starten: wer das vergaß, bekam die
-// drei abhängigen Skripte trotzdem zum Laufen — gegen tote Ports, fälschlich
+// abhängigen Skripte trotzdem zum Laufen — gegen tote Ports, fälschlich
 // rot statt übersprungen gemeldet. Gestartet wird nur, was der aktuelle Lauf
 // (bzw. --nur) tatsächlich braucht; auf Bereitschaft wird der Port abgefragt,
 // nicht blind gewartet, und beide Server werden danach in jedem Fall wieder
@@ -21,8 +21,8 @@ const { spawn } = require('child_process');
 
 const SELBST = path.basename(__filename);
 const AUSGENOMMEN = new Set([SELBST, 'mockserver.js', 'serve.js']);
-// Diese Skripte fassen index.html/sw.js vorübergehend an oder testen den
-// laufenden Service Worker — sie laufen ganz zum Schluss nacheinander.
+// Die Tests mit Service Worker laufen ganz zum Schluss nacheinander.
+// pwaupd.js betreibt seinen eigenen Server mit wechselnden Antworten.
 const EXKLUSIV = new Set(['pwatest.js', 'pwaupd.js']);
 // Längere Läufe zuerst einreihen, damit kein Nachzügler den Pool aufhält.
 const SCHWER = [
@@ -34,8 +34,7 @@ const SCHWER = [
 // Welches abhängige Skript braucht welchen Server, auf welchem Port.
 const SERVER_FUER = {
   'test3.js':   { datei: 'mockserver.js', port: 8899 },
-  'pwatest.js': { datei: 'serve.js',      port: 8901 },
-  'pwaupd.js':  { datei: 'serve.js',      port: 8901 }
+  'pwatest.js': { datei: 'serve.js',      port: 8901 }
 };
 
 function nurFilter() {

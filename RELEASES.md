@@ -5,6 +5,26 @@ jeweils auf den damaligen Stand. Die aktuellen Projekthinweise stehen in [CLAUDE
 
 ---
 
+### v1.72 · Menüs, Kalender und Wochenkarte
+
+Der Cache heißt `wp-v1.72`. Das Speicherformat bleibt unverändert.
+
+- Die Einstellungen haben pro Seite eine Überschrift und kehren zur gewählten Zeile zurück. Vier Schalter zeigen die Darstellung an. Der Wechsel zwischen Unterseiten löst ohne Änderung keinen Abgleich aus. Leere Zeitfelder behalten ihren bisherigen Wert.
+- Sicherung und Zurücksetzen stehen getrennt. Die Installationshilfe erklärt Gästen die lokale Sicherung. Beim Umschalten zwischen Anmeldung und Registrierung bleibt der Dialog beschriftet.
+- Vor dem Löschen eines Bereichs siehst du, wohin Termine und Aufgaben wechseln. Gelöschte Bereiche blockieren keine Zeitregeln mehr. Beim Löschen eines Orts bleiben die Fahrzeiten anderer Orte erhalten. „Rückgängig“ aktualisiert auch offene Listen.
+- Der Monat zeigt vergangene Tage lesbarer. Die Touchflächen greifen nicht in die Nachbartage. Flexible Termine und die Nachtkarte haben mehr Kontrast.
+- In der Beispielwoche stellt „Rückgängig“ bereits nach der ersten Änderung die vollständige Woche wieder her.
+- Die Wochenkarte übernimmt Tageszeit und Farben. Auch bei langen Bereichsnamen bleiben die Werte sichtbar. Die Bilanz unterscheidet genau die Hälfte von mehr als der Hälfte. Die Datumszeile nennt am Jahreswechsel beide Jahre.
+
+### v1.71 · Ideenwürfel und Kalenderleistung
+
+Der Cache heißt `wp-v1.71`. Pläne und Sicherungen behalten ihr bisheriges Datenformat.
+
+- Der Ideenwürfel berücksichtigt je Bereich die erlaubten Tage, Uhrzeiten, Zeitregeln und Wege. Ideen mit Tageslicht enden spätestens zum Abendabschnitt. Die persönlichen Texte bleiben erhalten.
+- „Einplanen“ prüft den Zeitpunkt erneut. Passt er nach einer Pause oder einer Planänderung nicht mehr, lässt sich eine Alternative bestätigen. Bei einer einzigen passenden Idee entfällt „Neu würfeln“. Ein Tipp führt bei einer vollen Woche zur Folgewoche.
+- Das Tagesband verwendet vorhandene Tasten weiter und summiert Einzeltermine in einem Durchgang. Auch ein Sprung über viele Jahre erzeugt nur 20 Wochen im Band. Im Minutentakt wandert die Zeitlinie, die Kalenderblöcke bleiben stehen.
+- Bei der ersten Installation in WebKit entfällt der irrtümliche Update-Hinweis. Der Update-Test prüft auch den Wechsel des Offline-Caches und ändert dabei keine Projektdateien.
+
 ### v1.70 · Serienenden, Nachtschichten und Tagesansicht
 
 Der Cache heißt `wp-v1.70`. Pläne und Sicherungen behalten ihr bisheriges Datenformat.

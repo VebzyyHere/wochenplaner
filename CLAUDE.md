@@ -74,8 +74,10 @@ Bedienelemente per Touch und Tastatur erreichbar halten und reduzierte Bewegung 
   `auslassen()` markiert eine einzelne Ausnahme, `einzelVerschieben()` erstellt den
   Ersatztermin. `terminEntfernen()` löst Aufgabenverknüpfungen und entfernt bei
   einem Nachttermin beide Hälften.
-- `ideeWuerfeln()` kombiniert `alleIdeen()` mit freien Zeiten aus `ideeFenster()`.
-  „Andere Zeit“ durchsucht mit `ideeZeiten()` die freien Fenster für dieselbe Idee.
+- `passendeIdeen()` kombiniert `alleIdeen()` mit den je Bereich erlaubten Zeiten
+  aus `ideeFenster()`. Nur für einen Wurf teilen sich Bereiche ohne eigene Regeln
+  und ohne abweichenden Ort die Berechnung. „Andere Zeit“ und „Einplanen“ prüfen
+  die freien Fenster für dieselbe Idee erneut.
   Eigene Ideen gehören zu `area.ideen`. Würfeln, „Passt das noch?“, Schnelleingabe
   und Kopieren können einen Entwurf vorbereiten. Der Termin entsteht erst beim Bestätigen.
   Beim Wechsel zwischen Termin und Aufgabe bleiben die Entwürfe im offenen Formular erhalten.
@@ -113,7 +115,7 @@ Bedienelemente per Touch und Tastatur erreichbar halten und reduzierte Bewegung 
 
 Vor einem Commit mit Produktänderungen in `werkzeug/` die vollständige Prüfkette
 mit `node alles.js` erfolgreich abschließen. Für die Sichtprüfung,
-gezielte Tests und den Schutz vor parallelen Änderungen beim PWA-Test siehe
+gezielte Tests und den Ablauf der PWA-Prüfung siehe
 [Prüfanleitung](.claude/skills/verify/SKILL.md).
 
 Eine neue App-Fassung erhält in `sw.js` eine eigene Cache-Kennung `V`, damit installierte
