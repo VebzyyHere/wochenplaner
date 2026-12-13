@@ -97,7 +97,15 @@ function kontrast(rgb1, rgb2) {
     const ctx = await br.newContext({ colorScheme: theme });
     const p = await ctx.newPage();
     await p.goto(F);
+    // Nur „Wie das Gerät“ folgt der emulierten Browserfarbe. Sonst
+    // würden beide Durchläufe dieselbe Tageszeit messen.
+    await p.evaluate(() => { state.settings.theme = 'auto'; applyTheme(); });
     await p.waitForTimeout(200);
+    const ist = await p.getAttribute('html', 'data-theme');
+    if (ist !== theme) {
+      console.log(`  FEHLER Darstellung ${ist} statt ${theme}`);
+      fehler++;
+    }
 
     const werte = await p.evaluate((paare) => {
       // Ueber eine 1x1-Canvas erzwingen wir die Umrechnung von oklch()

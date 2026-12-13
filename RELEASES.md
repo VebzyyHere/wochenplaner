@@ -5,6 +5,14 @@ jeweils auf den damaligen Stand. Die aktuellen Projekthinweise stehen in [CLAUDE
 
 ---
 
+### v1.73 · Statusleiste am iPhone und Tageszeit
+
+Der Cache heißt `wp-v1.73`. Die App-Kennung und das Speicherformat bleiben erhalten.
+
+- Die Home-Bildschirm-App verwendet die normale iOS-Statusleiste. Startet eine ältere Installation noch unter der Systemleiste, hält der Kalenderkopf zusätzlich Platz für den weichen oberen Rand frei. Im Browser bleibt der Abstand unverändert.
+- Der Kopf übernimmt beim Tageswechsel die Farbe des Himmels oder der Tagesansicht. Neben „Heute“ erscheint auf schmalen Geräten eine kürzere Datumsangabe. Für die Sprachausgabe bleibt der volle Name erhalten.
+- „Mit Tageszeit“ ist beim ersten Start und bei fehlender oder ungültiger Einstellung vorausgewählt. Bereits gespeicherte Darstellungen bleiben erhalten, auch „Wie das Gerät“.
+
 ### v1.72 · Menüs, Kalender und Wochenkarte
 
 Der Cache heißt `wp-v1.72`. Das Speicherformat bleibt unverändert.

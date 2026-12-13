@@ -11,7 +11,8 @@
 <!-- Vom Homescreen starten: ohne Browserleiste, mit eigenem Namen. -->
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<!-- iOS soll die Systemleiste oberhalb des Kalenders anordnen. -->
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Wochenplan">
 <!-- Manifest und Symbole liegen als eigene Dateien daneben. Wer die
      Einzeldatei heruntergeladen hat, hat sie nicht — dort wuerden drei
@@ -19,27 +20,36 @@
      eintragen. Das passiert noch beim Lesen des Kopfes, also fruehzeitig
      genug, dass der Browser die App als installierbar erkennt. -->
 <script>
+const STANDARD_DARSTELLUNG = "wald";
+function darstellungOderStandard(wert) {
+  return ["wald", "auto", "light", "dark"].includes(wert) ? wert : STANDARD_DARSTELLUNG;
+}
+function farbmodus(wahl, licht) {
+  if (wahl === "auto") return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  if (wahl === "wald") return licht === "nacht" ? "dark" : "light";
+  return wahl;
+}
+function laeuftAlsApp() {
+  return navigator.standalone === true || window.matchMedia("(display-mode: standalone), (display-mode: minimal-ui)").matches;
+}
 function tageslicht(d = new Date()) {
   const min = d.getHours() * 60 + d.getMinutes();
   return min < 300 || min >= 1290 ? "nacht" : min < 660 ? "morgen" : min < 1080 ? "mittag" : "abend";
 }
 (function () {
+  var root = document.documentElement;
+  var mode = STANDARD_DARSTELLUNG;
   try {
-    var key = location.search.indexOf("beispiel") !== -1 ? "wochenplaner.beispiel" : "wochenplaner.local";
-    var raw = localStorage.getItem(key);
-    var saved = raw ? JSON.parse(raw) : null;
-    var mode = (saved && saved.settings && saved.settings.theme) || "auto";
-    var licht = tageslicht();
-    document.documentElement.dataset.licht = licht;
-    var dark = mode === "auto"
-      ? (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches)
-      : mode === "wald" ? licht === "nacht" : mode === "dark";
-    document.documentElement.dataset.theme = dark ? "dark" : "light";
-    var app = (window.matchMedia && (window.matchMedia("(display-mode: standalone)").matches || window.matchMedia("(display-mode: minimal-ui)").matches)) || navigator.standalone === true;
-    document.documentElement.dataset.app = app ? "1" : "0";
-    var mc = document.getElementById("themeColor");
-    if (mc) mc.content = dark ? "#161e35" : "#faf9f2";
+    if (!location.search.includes("beispiel")) {
+      var saved = JSON.parse(localStorage.getItem("wochenplaner.local"));
+      mode = darstellungOderStandard(saved?.settings?.theme);
+    }
   } catch (e) {}
+  root.dataset.licht = tageslicht();
+  root.dataset.theme = farbmodus(mode, root.dataset.licht);
+  root.dataset.app = laeuftAlsApp() ? "1" : "0";
+  if (navigator.standalone === true) root.dataset.iosApp = "1";
+  document.getElementById("themeColor").content = root.dataset.theme === "dark" ? "#161e35" : "#faf9f2";
   if (location.protocol.indexOf("http") !== 0) return;
   var v = [["manifest", "manifest.json"], ["apple-touch-icon", "apple-touch-icon.png"], ["icon", "icon-192.png"]];
   for (var i = 0; i < v.length; i++) {
@@ -345,10 +355,8 @@ textarea.field { min-height: 72px; padding: 10px var(--s-3); line-height: 1.45; 
 }
 .block__title, .block__time { -webkit-user-select: none; user-select: none; }
 
-/* v1.32: gemeinsamer Kopf aus Banner, Kopfzeile und Tagesstreifen — eine
-   Glasfläche statt dreier einzeln gefärbter Streifen. Am Desktop steht er im
-   Fluss; am Telefon liegt er über dem Inhalt, der darunter durchläuft
-   (s. Responsive). */
+/* Gemeinsamer, deckender Kopf für Banner, Kopfzeile und Tagesstreifen.
+   Am Telefon scrollt der Inhalt darunter. */
 .kopf {
   flex: none; position: relative; z-index: 30;
   background: var(--kopf-flach);
@@ -362,8 +370,7 @@ textarea.field { min-height: 72px; padding: 10px var(--s-3); line-height: 1.45; 
     backdrop-filter: blur(24px) saturate(1.8);
   }
 }
-/* Auch die Leinwand darunter trägt überall die flache Kopffarbe (Browser & PWA),
-   damit iOS 26 / Safari keinen Liquid-Glass-Scroll-Edge-Blur über den Kopf zieht. */
+/* Die Leinwand unter der Systemleiste trägt dieselbe Farbe wie der Kopf. */
 html { background: var(--kopf-flach); }
 .kopf {
   background: var(--kopf-flach);
@@ -4767,7 +4774,8 @@ input.field[type="time"]::-webkit-calendar-picker-indicator { margin-left: auto;
 /* Kompakter Kalenderkopf im Hochformat */
 .kurzkopf,.zeitraum { display: none; }
 @media (min-height:501px) and (max-width:640px) {
-  html[data-theme] { --papier: #fcfbf5; --kopf-flach: var(--papier); --tinte: #183e31; }
+  html[data-theme] { --papier: #fcfbf5; --tinte: #183e31; }
+  html:root[data-theme][data-licht] { --kopf-flach: var(--papier); }
   html[data-theme=dark] { --papier: #151e30; --tinte: #fff6e8; }
   html[data-theme]:has(body[data-mview=heute]:not(.mehrKopf) .wald) { --kopf-flach: #f5f4e3; }
   html[data-theme][data-licht=mittag]:has(body[data-mview=heute]:not(.mehrKopf) .wald) { --kopf-flach: #e3f3ef; }
@@ -4775,6 +4783,13 @@ input.field[type="time"]::-webkit-calendar-picker-indicator { margin-left: auto;
   html[data-theme][data-licht=nacht]:has(body[data-mview=heute]:not(.mehrKopf) .wald) { --kopf-flach: #161e35; --tinte: #fff6e8; }
   html[data-theme=dark]:not([data-licht=nacht]):has(body[data-mview=heute]:not(.mehrKopf) .wald) { --kopf-flach: #bec1bb; --tinte: #162c2b; }
   html[data-theme] #kopf { border: 0; background: var(--kopf-flach); box-shadow: none; color: var(--tinte); padding-top: var(--safe-top); }
+  /* Ältere iPhone-Installationen können noch unter der Systemleiste starten.
+     In diesem Fall reicht der weiche iOS-Rand über den Ausschnitt hinaus.
+     Bei bereits ausgesparter Leiste (Inset 0) bleibt der Kopf kompakt. */
+  html[data-ios-app="1"] #kopf { padding-top: calc(var(--safe-top) + min(40px, var(--safe-top))); }
+  /* Den oberen Geräteabstand übernimmt hier schon der gemeinsame Kopf. */
+  #kopf .banner { padding-top: 10px; }
+  #kopf .banner--beispiel { padding-top: 6px; }
   html[data-theme] .kurzkopf,html[data-theme] body[data-mview=plan] .zeitraum { display: flex; align-items: center; justify-content: space-between; padding: 4px 8px 0 19px; gap: 2px; }
   html[data-theme] .kurzkopf button,html[data-theme] .zeitraum button { box-shadow: none; color: inherit; border: 0; background: none; display: flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 0; gap: 7px; border-radius: 12px; }
   #anzeige { font: 670 16px/1.2 var(--font); text-align: left; margin-right: auto; }
@@ -5911,7 +5926,7 @@ function freshState() {
   return {
     version: 8,
     profile: { id: uid(), name: "" },
-    settings: { dayStart: 7, dayEnd: 22, theme: "auto", sleep: defaultSleep() },
+    settings: { dayStart: 7, dayEnd: 22, theme: STANDARD_DARSTELLUNG, sleep: defaultSleep() },
     settingsAt: 0,
     // Stufe C Punkt C1: die Startbereiche bekommen ihren grob-Standard schon
     // hier passend zur Art gesetzt (a4/a5/a6 = "erholung" → grob:true) —
@@ -5948,7 +5963,8 @@ function migrate(s) {
   // sonst wäre der „unveränderte" Stand schon nicht mehr unverändert.
   Store.backupVorV9(s);
   if (!s.profile) s.profile = { id: uid(), name: "" };
-  if (!s.settings) s.settings = { dayStart: 7, dayEnd: 22, theme: "auto", sleep: defaultSleep() };
+  if (!s.settings) s.settings = { dayStart: 7, dayEnd: 22, sleep: defaultSleep() };
+  s.settings.theme = darstellungOderStandard(s.settings.theme);
   if (!Array.isArray(s.areas) || !s.areas.length) s.areas = DEFAULT_AREAS.map(a => ({ ...a, plan: defaultPlan() }));
   if (!Array.isArray(s.blocks)) s.blocks = [];
   if (!Array.isArray(s.tasks)) s.tasks = [];
@@ -6714,12 +6730,9 @@ function brueckenTipps(ab, tage) {
 
 /* ============================================================ Theme */
 function applyTheme() {
-  const t = state.settings.theme;
-  const sysDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
   const licht = tageslicht();
   document.documentElement.dataset.licht = licht;
-  const dunkel = t === "auto" ? sysDark : t === "wald" ? licht === "nacht" : t === "dark";
-  document.documentElement.dataset.theme = dunkel ? "dark" : "light";
+  document.documentElement.dataset.theme = farbmodus(state.settings.theme, licht);
   // v1.33: installiert (Home-Bildschirm) — flacher Kopf, s. html[data-app].
   document.documentElement.dataset.app = laeuftAlsApp() ? "1" : "0";
   // Vom Homescreen gestartet ist das die Farbe der Statusleiste. Ohne das
@@ -15215,7 +15228,8 @@ function renderAgenda() {
   const dayIdx = selectedDayIdx;
   const heute = dayKey === iso(new Date());
   const licht = tageslicht();
-  if (document.documentElement.dataset.licht !== licht) applyTheme();
+  const root = document.documentElement;
+  if (root.dataset.licht !== licht || root.dataset.theme !== farbmodus(state.settings.theme, licht)) applyTheme();
   const jetzt = new Date().getHours() * 60 + new Date().getMinutes();
 
   const wichtig = state.tasks.find(t => t.frog && !t.done && bereichImPlan(t.areaId));
@@ -15457,7 +15471,9 @@ function renderAgenda() {
     html += "<button type='button' class='btn btn--ghost' id='morgenZeigen'>Morgen ansehen &nbsp; ›</button>";
   }
 
+  const hatteWald = !!box.querySelector(".wald");
   box.innerHTML = html;
+  if (hatteWald !== heute) statusleisteFaerben();
   box.querySelectorAll(".abschlussrow__title").forEach(b => {
     b.onclick = () => b.setAttribute("aria-expanded", String(b.getAttribute("aria-expanded") !== "true"));
   });
@@ -17061,7 +17077,7 @@ const SETTINGS_SEITEN = [
       return n ? n + (n === 1 ? " Ort" : " Orte") : "noch keine Orte";
     } },
   { id: "ansicht",  name: "Darstellung",         kurz: () => (
-      { wald: "Mit Tageszeit", auto: "Wie das Gerät", light: "Hell", dark: "Dunkel" }[state.settings.theme] || "Wie das Gerät") },
+      { wald: "Mit Tageszeit", auto: "Wie das Gerät", light: "Hell", dark: "Dunkel" }[darstellungOderStandard(state.settings.theme)]) },
   { id: "konto",    name: "Konto",               kurz: () => (Sync.active() ? "angemeldet" : "nur dieses Gerät"),
     wennVerfuegbar: () => Sync.configured() },
   { id: "daten",    name: "Daten und Sicherung", kurz: () => (
@@ -17072,13 +17088,6 @@ const SETTINGS_SEITEN = [
   { id: "app",      name: "Auf den Startbildschirm", kurz: () => "wie eine App öffnen",
     wennVerfuegbar: () => !laeuftAlsApp() }
 ];
-
-/* Läuft die Seite schon als eigenständige App? */
-function laeuftAlsApp() {
-  return window.matchMedia("(display-mode: standalone)").matches
-      || window.matchMedia("(display-mode: minimal-ui)").matches
-      || navigator.standalone === true;
-}
 
 /* Die Wege dahin unterscheiden sich pro Gerät, und keiner davon ist
    erratbar. Also einmal aufschreiben, statt es niemandem zu sagen. */
@@ -18126,7 +18135,6 @@ function kurzkopfZeichnen() {
   const woche = mview === "plan" || mview === "ziele";
   const titel = woche ? "KW " + isoWeek(mo)
     : DAY_LONG[selectedDayIdx] + ", " + d.getDate() + ". " + MONTHS[d.getMonth()];
-  $("#anzeige span").textContent = titel;
   const plan = $("#anzeige .kurzPlan");
   plan.hidden = !aktiverPlan;
   if (aktiverPlan) plan.textContent = planInfo(aktiverPlan).emoji || "•";
@@ -18136,6 +18144,11 @@ function kurzkopfZeichnen() {
     return monat.length <= 4 ? monat : monat.slice(0, 3) + ".";
   };
   const eng = currentDayIso() !== iso(new Date()) && window.innerWidth <= 410;
+  // Neben dem Rückweg „Heute“ bleibt das Datum im kompakten Kopf einzeilig.
+  // Die vollständige Bezeichnung steht weiterhin im zugänglichen Namen.
+  const tag = window.innerWidth <= 365 || aktiverPlan ? DAY_SHORT[selectedDayIdx] + "." : DAY_LONG[selectedDayIdx];
+  $("#anzeige span").textContent = !woche && eng
+    ? tag + ", " + d.getDate() + ". " + kurz(d) : titel;
   const zeitraum = mo.getDate() + "." + (wechsel ? " " + kurz(mo) : "")
     + " – " + so.getDate() + ". " + (wechsel || eng ? kurz(so) : MONTHS[so.getMonth()]);
   // Neben „Heute“ passen bei einem Monatswechsel beide Namen nicht immer
