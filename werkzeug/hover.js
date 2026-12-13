@@ -6,8 +6,8 @@
 // generische Regel und faerbte den Knopf beim Hovern fast weiss, waehrend
 // die Schrift weiss blieb (in Dunkel entsprechend umgekehrt). kontrast.js
 // sieht das nicht: es prueft Token-Paare, nicht, welche Regel die Kaskade
-// tatsaechlich liefert. Keine feste Uhr noetig — hier haengt nichts an
-// Datum oder Uhrzeit. Endet mit Exit-Code 1 bei Fehlern.
+// tatsaechlich liefert. „Wie das Gerät“ folgt dem Browser, der Standard
+// „Mit Tageszeit“ muss auch bei entgegengesetztem Gerätedesign stimmen.
 const { chromium } = require('playwright');
 const path = require('path');
 const F = 'file://' + path.resolve(__dirname, '..', 'index.html');
@@ -29,20 +29,23 @@ function kontrast(rgb1, rgb2) {
   const br = await chromium.launch({ executablePath: process.env.WP_CHROMIUM });
   let fehler = 0;
 
-  for (const theme of ['light', 'dark']) {
-    console.log(`\n=== Primaerknopf-Hover (${theme === 'light' ? 'HELL' : 'DUNKEL'}) ===`);
+  for (const [modus, geraet, uhr, theme] of [
+    ['auto', 'light', '10:00', 'light'], ['auto', 'dark', '10:00', 'dark'],
+    ['wald', 'dark', '18:30', 'light'], ['wald', 'light', '22:19', 'dark']
+  ]) {
+    console.log(`\n=== Primaerknopf-Hover (${modus}, ${uhr}, ${theme}) ===`);
     // Bewusst der Standard-Desktop-Kontext (kein Touch): nur dort greift
     // @media (hover: hover) — auf Touch-Profilen ist der fragliche Block
     // gar nicht aktiv, und genau deshalb hat ihn keine der Geraeteproben
     // in audit.js/dev.js je gesehen.
-    const ctx = await br.newContext({ colorScheme: theme });
+    const ctx = await br.newContext({ colorScheme: geraet, timezoneId: 'Europe/Berlin' });
     const p = await ctx.newPage();
+    await p.clock.setFixedTime(new Date('2026-12-13T' + uhr + ':00+01:00'));
     await p.goto(F);
+    if (modus === 'auto') await p.evaluate(() => { state.settings.theme = 'auto'; applyTheme(); });
     await p.waitForTimeout(200);
 
-    // applyTheme() setzt data-theme aus prefers-color-scheme — ohne diese
-    // Kontrolle pruefte der Dunkel-Durchlauf sonst unbemerkt zweimal Hell.
-    const themaIst = await p.evaluate(() => document.documentElement.dataset.theme || 'light');
+    const themaIst = await p.evaluate(() => document.documentElement.dataset.theme);
     if (themaIst !== theme) {
       console.log(`  FEHLER Thema nicht uebernommen: erwartet ${theme}, ist ${themaIst}`);
       fehler++; await ctx.close(); continue;
@@ -94,7 +97,7 @@ function kontrast(rgb1, rgb2) {
       // CLAUDE.md) — der Hover-Zustand bleibt waehrend der Aufnahme aktiv.
       if (zustand === 'Hover') {
         await p.locator('#hoverSonde').screenshot({
-          path: path.join(__dirname, `hover-${theme === 'light' ? 'hell' : 'dunkel'}.png`)
+          path: path.join(__dirname, `hover-${modus === 'wald' ? 'wald-' : ''}${theme === 'light' ? 'hell' : 'dunkel'}.png`)
         });
       }
     }
