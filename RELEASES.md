@@ -5,6 +5,14 @@ jeweils auf den damaligen Stand. Die aktuellen Projekthinweise stehen in [CLAUDE
 
 ---
 
+### v1.75 · Volle Höhe beim Start über das iPhone-App-Symbol
+
+Der Cache heißt `wp-v1.75`. Gespeicherte Pläne und Einstellungen bleiben erhalten.
+
+- Meldet iOS beim Start eine verkürzte Fensterhöhe, nutzt die App die verfügbare Höhe bis zum unteren sicheren Rand. Der Ausgleich ist auf die überlagerte Statusleiste begrenzt. Vorschlagsleiste und Dialoge folgen mit. Bei geöffneter Tastatur zählt der sichtbare Ausschnitt.
+- In der Wochenansicht stehen Kalenderwoche und Datum nach Möglichkeit nebeneinander, weiter weg vom unscharfen oberen Rand. Im WebKit-Test mit 393 × 852 Pixeln bleibt so eine zusätzliche Stunde im Raster sichtbar.
+- Die dunklen Flächen am Morgen und Mittag folgen jetzt dem Waldgrün und Petrol des Banners. Auch „Neuer Eintrag“, Schalter, Schatten und die Fortschrittsanzeige am Desktop verwenden die Farben der Tageszeit. Das Plus ist abends orange und nachts blau.
+
 ### v1.74 · Mehr Platz auf dem iPhone und Farben zum Tageslicht
 
 Der Cache heißt `wp-v1.74`. App-Kennung, gespeicherte Darstellung und Plandaten bleiben erhalten.

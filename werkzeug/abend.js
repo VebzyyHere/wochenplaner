@@ -76,6 +76,7 @@ const { kalender } = require("./bedienung.cjs");
           await new Promise(resolve => setTimeout(resolve, 300));
           const css = s => getComputedStyle(document.querySelector(s));
           return { ...document.documentElement.dataset, plus: css("#tabAdd").backgroundColor,
+            symbol: css("#tabAdd").color, aufAkzent: css(".sugbar__accept").color,
             auswahl: css("#formWahl [aria-pressed=true]").backgroundColor,
             uebernehmen: css(".sugbar__accept").backgroundColor,
             tab: css("#tabbar [aria-current=true]").color, kopf: css("#kopf").backgroundColor,
@@ -83,7 +84,10 @@ const { kalender } = require("./bedienung.cjs");
         }, theme);
         assert.equal(farben.licht, licht, t);
         assert.equal(farben.kopf, farben.himmel, t + " " + theme + " durchgehender Himmel");
-        assert.equal(farben.plus, farben.theme === "dark" ? "rgb(157, 226, 185)" : "rgb(25, 89, 66)", "grünes Plus");
+        assert.equal(farben.plus, farben.tab, t + " " + theme + " Plus in der Bannerfarbe");
+        assert.equal(farben.symbol, farben.aufAkzent, t + " " + theme + " Pluszeichen auf Akzent");
+        if (licht === "morgen") assert.equal(farben.plus,
+          farben.theme === "dark" ? "rgb(157, 226, 185)" : "rgb(25, 89, 66)", "Waldgrün am Morgen");
         assert.equal(farben.auswahl, farben.tab, t + " " + theme + " Tagesform");
         assert.equal(farben.uebernehmen, farben.tab, t + " " + theme + " Vorschlagsleiste");
         const [r, g, b] = farben.tab.match(/[0-9]+/g).map(Number);

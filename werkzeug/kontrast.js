@@ -70,6 +70,14 @@ const PAARE = [
   ['--text-faint', '--surface',   'normal'],
   ['--text-faint', '--surface-2', 'normal'],
   ['--on-ink',     '--ink',       'normal'],
+  ['--on-ink',     '--ink-hover', 'normal'],
+  ['--on-ink',     '--ink-active','normal'],
+  ['--ink',        '--selected',  'normal'],
+  ['--ink',        '--surface-2', 'normal'],
+  ['--auf-hauptakzent', '--hauptakzent', 'normal'],
+  ['--bar-ink',    '--bar-bg',    'normal'],
+  ['--bar-btn',    '--bar-bg',    'normal'],
+  ['--bar-btn-ink','--bar-btn',   'normal'],
   ['--selected-text', '--selected', 'normal'],
   ['--selected-text', '--bg', 'normal'],
   ['--selected-text', '--surface-3', 'normal'],
@@ -92,18 +100,21 @@ function kontrast(rgb1, rgb2) {
   const br = await chromium.launch({ executablePath: process.env.WP_CHROMIUM });
   let fehler = 0;
 
-  for (const theme of ['light', 'dark']) {
-    console.log(`\n=== Kontrast (${theme === 'light' ? 'HELL' : 'DUNKEL'}) ===`);
-    const ctx = await br.newContext({ colorScheme: theme });
+  const zeiten = { morgen: '08:00', mittag: '14:40', abend: '18:30', nacht: '23:45' };
+  for (const [licht, uhr] of Object.entries(zeiten)) for (const theme of ['light', 'dark']) {
+    console.log(`\n=== Kontrast (${licht}, ${theme === 'light' ? 'HELL' : 'DUNKEL'}) ===`);
+    const ctx = await br.newContext({ colorScheme: theme, timezoneId: 'Europe/Berlin' });
     const p = await ctx.newPage();
+    await p.clock.setFixedTime(new Date('2026-12-13T' + uhr + ':00+01:00'));
     await p.goto(F);
     // Nur „Wie das Gerät“ folgt der emulierten Browserfarbe. Sonst
     // würden beide Durchläufe dieselbe Tageszeit messen.
     await p.evaluate(() => { state.settings.theme = 'auto'; applyTheme(); });
     await p.waitForTimeout(200);
     const ist = await p.getAttribute('html', 'data-theme');
-    if (ist !== theme) {
-      console.log(`  FEHLER Darstellung ${ist} statt ${theme}`);
+    const zeit = await p.getAttribute('html', 'data-licht');
+    if (ist !== theme || zeit !== licht) {
+      console.log(`  FEHLER Darstellung ${ist}/${zeit} statt ${theme}/${licht}`);
       fehler++;
     }
 
