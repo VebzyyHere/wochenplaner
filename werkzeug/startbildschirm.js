@@ -58,6 +58,20 @@ const { chromium, webkit, devices } = require("playwright");
       };
       await rand(soll);
       if (app && oben) {
+        const kopf = async () => p.evaluate(() => ["#anzeige", "#settingsBtn", "#kopfPfote"].map(sel => {
+          const r = document.querySelector(sel).getBoundingClientRect();
+          return [r.top, r.height];
+        }));
+        const woche = await kopf();
+        const zeitraum = await p.locator("#zeitraumText").boundingBox();
+        for (const tab of ["ziele", "aufgaben", "heute", "plan"]) {
+          await p.tap('#tabbar [data-view="' + tab + '"]');
+          assert.deepEqual(await kopf(), woche, "Identische Oberkante und Tippflächen in " + tab);
+          if (tab === "ziele") assert.deepEqual(await p.locator("#zeitraumText").boundingBox(), zeitraum);
+          const r = await p.locator("#anzeige span:first-child").boundingBox();
+          assert.ok(r.y >= oben + 28, tab + " außerhalb des weichen Randes");
+        }
+        await p.waitForSelector("#main:not(.is-wechsel) #grid .block");
         const kw = await p.locator("#anzeige span:first-child").boundingBox();
         const datum = await p.locator("#zeitraumText").boundingBox();
         assert.ok(kw.y >= oben + 25 && datum.y >= oben + 25 && kw.x + kw.width < datum.x,

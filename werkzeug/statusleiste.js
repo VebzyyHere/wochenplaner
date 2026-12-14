@@ -85,9 +85,9 @@ const { testServer } = require("./serve");
         assert.ok(werte.hoehe <= werte.zeile + 1, tag + " einzeilig");
         assert.match(await p.getAttribute("#anzeige", "aria-label"), new RegExp(tag));
         const abstand = werte.datum - oben;
-        if (app && oben) assert.ok(abstand >= 20 && abstand <= 24, "Datum mit kleinem Puffer zum iOS-Rand");
+        if (app && oben) assert.ok(abstand >= 29 && abstand <= 32, "Datum auf Höhe des Wochenkopfs");
         else assert.ok(abstand >= 14 && abstand <= 20, "kein zusätzlicher Leerraum");
-        assert.ok(werte.kopf <= oben + 54 && werte.fuss <= Math.max(64, unten + 54), "kompakte Leisten");
+        assert.ok(werte.kopf === oben + (app && oben ? 62 : 48) && werte.fuss <= Math.max(64, unten + 54), "kompakte Leisten");
         assert.ok(werte.tabs.length === 5 && werte.tabs.every(([rand, h, w]) =>
           rand >= unten && rand <= Math.max(12, unten + 2) && h >= 44 && w >= 44), "Tasten am sicheren unteren Rand");
         if (heute && await p.getAttribute("html", "data-licht") === "nacht")

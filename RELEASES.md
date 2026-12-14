@@ -5,6 +5,15 @@ jeweils auf den damaligen Stand. Die aktuellen Projekthinweise stehen in [CLAUDE
 
 ---
 
+### v1.76 · Gemeinsame Kopfzeile, ruhige Wechsel und flexible Serien
+
+Der Cache heißt `wp-v1.76`. Bestehende wöchentliche, zweiwöchentliche und monatliche Serien behalten ihren Rhythmus. Vor der ersten neuen Serienart bitte auf allen Geräten aktualisieren. Ältere Fassungen erkennen die neuen Abstände nicht.
+
+- Die vier Reiter der iPhone-App verwenden den oberen Abstand der Wochenansicht. Die Begrüßung lässt Platz für die Unterlängen der Buchstaben. Der Platz für Raster und untere Navigation bleibt erhalten.
+- „Termin“ und „Aufgabe“ teilen sich ein Blatt. Die Felder beider Entwürfe bleiben beim Wechsel erhalten. Auch die Schnelleingabe füllt das offene Formular aus. Die Wechsel in den Einstellungen, beim Wochenstart und im Kalender berücksichtigen reduzierte Bewegung.
+- Unter „Wiederholen & Details“ stehen jetzt auch täglich, Montag bis Freitag, jährlich und eigene Abstände in Tagen, Wochen, Monaten oder Jahren zur Wahl. Monatstermine können an einem Datum, am Monatsende oder beispielsweise am zweiten oder letzten Dienstag stattfinden. Die Vorschau zeigt bis zu drei Termine.
+- Unter „Änderungen für“ lässt sich ein einzelner Termin, die ganze Serie oder ab einem späteren Termin der verbleibende Teil ändern. Der Planlink enthält auch den ursprünglichen Beginn und ausgelassene Termine. Der Kalenderexport übernimmt die neuen Regeln.
+
 ### v1.75 · Volle Höhe beim Start über das iPhone-App-Symbol
 
 Der Cache heißt `wp-v1.75`. Gespeicherte Pläne und Einstellungen bleiben erhalten.

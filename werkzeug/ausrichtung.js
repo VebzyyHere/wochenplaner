@@ -122,7 +122,7 @@ const pruefeSeite = () => {
       if (sq.width < 2 || sq.height < 2) return;
       // Der Pfeil des zweizeiligen Wochenkopfs gehört zur Kalenderwoche.
       // Für ihn ist deren Textzeile die vertikale Bezugsmitte.
-      const kw = el.matches('body[data-mview=plan] #anzeige') && el.querySelector('span:first-child');
+      const kw = el.matches('body:is([data-mview=plan],[data-mview=ziele]) #anzeige') && el.querySelector('span:first-child');
       const bezug = kw ? (R(kw).top + R(kw).bottom) / 2 : midY;
       const dy = +(((sq.top + sq.bottom) / 2) - bezug).toFixed(1);
       if (Math.abs(dy) > 2.2) {

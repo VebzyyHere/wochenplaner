@@ -89,7 +89,8 @@ Ohne die Variable nimmt Playwright seinen eigenen.
 |---|---|
 | `node check.js` | JavaScript-Syntax beider Script-Blöcke. Zwei Sekunden, fängt Tippfehler ab, bevor der Browser startet |
 | `node statusleiste.js` | iPhone-Kopf und Navigation mit verschiedenen sicheren Rändern, Breite der Nachtkarte, Wechsel zwischen heute und morgen, Tageszeit als Startwert und Erhalt gespeicherter Modi. Auch mit `WP_ENGINE=webkit` ausführbar. |
-| `node startbildschirm.js` | Simuliert den Start vom iPhone-Home-Bildschirm mit gleicher und abweichender dynamischer Höhe sowie einen Browserstart. Prüft Wochenkopf, Raster, Tippflächen, Vorschlagsleiste und Dialog mit und ohne Tastatur. Auch mit `WP_ENGINE=webkit` ausführbar. |
+| `node startbildschirm.js` | Simuliert den Start vom iPhone-Home-Bildschirm mit gleicher und abweichender dynamischer Höhe sowie einen Browserstart. Prüft die Kopfzeilen aller vier Reiter, Raster, Tippflächen, Vorschlagsleiste und Dialog mit und ohne Tastatur. Auch mit `WP_ENGINE=webkit` ausführbar. |
+| `node alltagsserien.js` | Prüft Entwürfe im selben Dialog, Uhrzeiten, individuelle Abstände, Monatsende, Werktagsnächte, einzelne und zukünftige Änderungen, Suche, Export und Abgleich. Einschließlich großer Schrift und Tastatur. Auch mit `WP_ENGINE=webkit` ausführbar. |
 | `node menuewege.js` | Alle Einstellungsseiten, Zeitfelder, Farbwechsel von Auswahl und Schaltern, Bereiche und Orte mit Rückgängig, Touchflächen im Monat, Kontodialog und Wochenkarte am Jahreswechsel. Auch mit `WP_ENGINE=webkit` ausführbar. |
 | `node ideenzeit.js` | 1.000 Würfe mit Zeitfenster und Anfahrt, abgelaufene und gesperrte Vorschläge, eigene Idee, Sonntagabend und Jahreswechsel |
 | `node seriengrenzen.js` | Anfang und Ende in der Tagesliste, letzter Serientermin, Checklisten, Suche und Export mit Ausnahmen, Nachtschicht mit Aufgabe, Rückgängig beim Zusammenführen sowie Verschieben und Daueränderung im Raster |

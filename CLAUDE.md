@@ -66,8 +66,10 @@ Bedienelemente per Touch und Tastatur erreichbar halten und reduzierte Bewegung 
   berücksichtigt Zeitfenster, Abstände zu anderen Bereichen und gesperrte Tage.
   Vorschläge tragen `sug: true`. Agenda und Raster nutzen dafür `acceptOne()` und
   `dropOne()`. `restDesTagesBauen()` lässt bereits vergangene Vorschläge unverändert.
-- `onDay()` entscheidet, ob ein Termin an einem Datum gilt, einschließlich Serienende
-  und Ausnahmen. `b.nacht` verbindet beide Teile über Mitternacht. Für Serien hängen
+- `serienRegel()` liest die bisherigen und die neuen Rhythmen aus `repeat`.
+  `onDay()` entscheidet, ob ein Termin an einem Datum gilt, einschließlich Serienende
+  und Ausnahmen. Beim Aufteilen begrenzt `serienAb` den späteren Abschnitt, während
+  `since` den ursprünglichen Rhythmus bestimmt. `b.nacht` verbindet beide Teile über Mitternacht. Für Serien hängen
   Haken und Checklisten vom Datum ab. `setzeErledigt()` hält die Nachthälften
   und die verknüpfte Aufgabe beim Abhaken zusammen. `task.geplant` verweist auf
   den zugeordneten Termin. `rasterVerschieben()` fragt bei einer Serie vor dem
