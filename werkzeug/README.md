@@ -45,6 +45,7 @@ Der [optionale Git-Hook](hook-einrichten.md) startet nur `check.js` und `kontras
 | Skript | Prüft |
 |---|---|
 | `node vorschau.js` | Lokale Demo, Zurücksetzen der Testaufgabe, Schutz des eigenen Plans, Versionsanzeige und ausgelieferte Dateien. |
+| `node scrollnavigation.js` | Automatisches Ein- und Ausblenden der Navigation in allen Reitern, Platz für Vorschläge, reduzierte Bewegung und Drehung. Touch in Chromium und Mausrad in WebKit. |
 | `node check.js` | JavaScript-Syntax beider Script-Blöcke. Zwei Sekunden, fängt Tippfehler ab, bevor der Browser startet |
 | `node statusleiste.js` | iPhone-Kopf und Navigation mit verschiedenen sicheren Rändern, Breite der Nachtkarte, Wechsel zwischen heute und morgen, Tageszeit als Startwert und Erhalt gespeicherter Modi. Auch mit `WP_ENGINE=webkit` ausführbar. |
 | `node startbildschirm.js` | Simuliert den Start vom iPhone-Home-Bildschirm mit gleicher und abweichender dynamischer Höhe sowie einen Browserstart. Prüft die Kopfzeilen aller vier Reiter, Raster, Tippflächen, Vorschlagsleiste und Dialog mit und ohne Tastatur. Auch mit `WP_ENGINE=webkit` ausführbar. |

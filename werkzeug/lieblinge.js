@@ -148,6 +148,11 @@ const ok = (bed, txt) => { console.log((bed ? '   OK    ' : '   FEHLER ') + txt)
   await basis(t, PLAN);
   await t.evaluate(() => { setView('plan'); document.querySelector('#fabAdd').onclick(); });
   await t.waitForSelector('#bLieblinge .chip');
+  // Während blattFeder verschiebt sich das Blatt um Bruchteile eines Pixels.
+  // Die fertigen Trefferflächen erst nach der Öffnungsanimation messen.
+  await t.locator('#bLieblinge').evaluate(async el => {
+    await Promise.all(el.closest('.sheet').getAnimations().map(a => a.finished));
+  });
   const g = await t.evaluate(() => {
     const sheet = document.querySelector('.sheet');
     const leiste = document.querySelector('#bLieblinge').getBoundingClientRect();

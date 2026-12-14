@@ -12,7 +12,7 @@
    Plan wäre schlimmer als kein Plan.
 */
 
-const V = "wp-v1.77";
+const V = "wp-v1.78";
 const SCHALE = [
   "./",
   "./index.html",

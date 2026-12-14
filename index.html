@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Wochenplaner</title>
 <meta name="description" content="Plane Termine, Aufgaben und Wochenziele in Stunden. Sieh, wie viel Zeit für dich bleibt, auch offline.">
-<meta name="application-version" content="1.77">
+<meta name="application-version" content="1.78">
 <meta property="og:title" content="Wochenplaner">
 <meta property="og:description" content="Plane Termine, Aufgaben und Wochenziele in Stunden. Sieh, wie viel Zeit für dich bleibt, auch offline.">
 <meta property="og:type" content="website">
@@ -5236,9 +5236,20 @@ input.field[type="time"]::-webkit-calendar-picker-indicator { margin-left: auto;
   #grid .dayhead__num { display:grid; place-items:center; }
 }
 
-/* Eine leichte, eingefasste Leiste behält ihren Platz im Layout.
-   Dadurch liegen Termine und Vorschläge immer oberhalb der Tasten. */
+/* Die Navigation gibt beim Lesen ihren Platz bis zum Home-Indikator frei.
+   Der negative Rand erweitert nur den Inhalt. Die Leiste selbst bleibt
+   unten verankert und gleitet per Transform aus dem Bild. */
 @media (max-width:640px) and (min-height:501px) {
+  .app { --leseplatz: max(0px, calc(var(--fussleiste) - var(--safe-bottom))); overflow:clip; }
+  .app.liest #tabbar {
+    margin-top:calc(-1 * var(--leseplatz));
+    transform:translateY(100%); opacity:0; pointer-events:none;
+  }
+  .app.liest > #sugBar { transform:translateY(var(--leseplatz)); }
+  /* Die Bilanz unter den Aufgaben folgt der Leiste synchron, obwohl die
+     Liste schon beim ersten Bild die zusätzliche Höhe bekommt. */
+  #tasksFoot { position:relative; top:0; background:var(--papier); }
+  .app.liest #tasksFoot { top:calc(-1 * var(--leseplatz)); transform:translateY(var(--leseplatz)); }
   html[data-theme] #tabbar {
     /* Der Innenrand zählt zum Abstand vom Home-Indikator. Nur die
        abgerundete Einfassung reicht in diesen Bereich hinein. */
@@ -5276,6 +5287,15 @@ input.field[type="time"]::-webkit-calendar-picker-indicator { margin-left: auto;
     box-shadow:inset 0 1px 1px rgb(255 255 255 / .25), 0 2px 6px oklch(.28 .04 var(--h-ink) / .16);
   }
   @media (prefers-reduced-motion:no-preference) {
+    /* Beim Zurückkehren erst nach der Bewegung das Scrollfenster verkürzen.
+       So braucht es keinen neuen Layoutdurchlauf pro Animationsbild. */
+    .app { --gleiten: .24s cubic-bezier(.22,.8,.25,1); }
+    .app > #sugBar { transition:transform var(--gleiten); }
+    #tasksFoot { transition:transform var(--gleiten), top 0s .24s; }
+    .app #tabbar {
+      transition:transform var(--gleiten), opacity .16s ease-out, margin-top 0s .24s;
+    }
+    .app.liest #tabbar, .app.liest #tasksFoot { transition-delay:0s; }
     #tabbar::after { transition:transform .28s cubic-bezier(.22,.85,.22,1); }
   }
   @media (max-height:680px) {
@@ -19431,7 +19451,64 @@ window.matchMedia(EINTAG_Q).addEventListener("change", e => {
 /* ============================================================ Ansicht am Handy */
 let mview = "plan";
 
+// Nur echte Scrollwege nach einer Geste zählen. Das Raster springt beim
+// Öffnen selbst zum ersten Termin und stellt je Tag eine Position wieder her.
+const navigationZeigen = (() => {
+  const app = $(".app"), main = $("#main"), leiste = $("#tabbar");
+  const bereiche = ".panel, #taskList, #gridWrap, #wochenTage";
+  const positionen = new Map();
+  let quelle = null, weg = 0, impuls = 0;
+  const zeigen = () => {
+    quelle = null;
+    app.classList.remove("liest");
+  };
+  const position = el => clamp(el.scrollTop, 0, Math.max(0, el.scrollHeight - el.clientHeight));
+  function beginnen(e) {
+    if (!kompakt.matches || e.ctrlKey || e.touches?.length > 1) { quelle = null; return; }
+    const el = e.target.closest(bereiche);
+    const fortsetzung = e.type === "wheel" && el === quelle && e.timeStamp - impuls < 300;
+    impuls = e.timeStamp;
+    if (fortsetzung) return;
+    quelle = el;
+    // Bei passiven Rad-Ereignissen kann der Browser schon gescrollt haben.
+    if (el && e.touches) positionen.set(el, position(el));
+    weg = 0;
+  }
+  main.addEventListener("touchstart", beginnen, { passive:true, capture:true });
+  main.addEventListener("wheel", beginnen, { passive:true, capture:true });
+  main.addEventListener("scroll", e => {
+    const el = e.target;
+    if (!kompakt.matches || !el.matches(bereiche)) return;
+    const y = position(el), delta = y - (positionen.get(el) || 0);
+    positionen.set(el, y);
+    if (y <= 4 && el.clientHeight) { app.classList.remove("liest"); weg = 0; return; }
+    if (el !== quelle || blockDragAktiv) return;
+    // iOS federt über beide Enden hinaus. Das Zurückfedern ist kein
+    // Richtungswechsel. Kleine Korrekturen beim Lesen ebenfalls abfangen.
+    if (weg * delta < 0) weg = 0;
+    weg += delta;
+    if (weg <= -10) {
+      app.classList.remove("liest");
+      weg = 0;
+    } else if (weg >= 28 && y >= 32 && !app.classList.contains("liest")) {
+      // Kurze Listen und Sprünge ans Ende nicht durch das Vergrößern des
+      // Scrollfensters zurück nach oben ziehen.
+      if (quelle.scrollHeight - quelle.clientHeight - y >= leiste.offsetHeight - sicherUnten()) {
+        app.classList.add("liest");
+        weg = 0;
+      }
+    }
+  }, { passive:true, capture:true });
+  main.addEventListener("click", () => { quelle = null; }, true);
+  $("#kopf").addEventListener("click", zeigen, true);
+  leiste.addEventListener("focusin", zeigen);
+  document.addEventListener("keydown", zeigen, true);
+  kompakt.addEventListener("change", zeigen);
+  return zeigen;
+})();
+
 function setView(v) {
+  navigationZeigen();
   if (v !== mview && document.body.classList.contains("mehrKopf")) kopfAuf(false);
   if (listeOffen) listeSchliessen();
   mview = v;
@@ -19924,7 +20001,8 @@ $("#syncBadge").onclick = () => {
 
 if ("ResizeObserver" in window) {
   const fussBeobachter = new ResizeObserver(fussbereichMessen);
-  ["tabbar", "sugBar"].forEach(id => fussBeobachter.observe(document.getElementById(id)));
+  // Die Safe Area ändert nur den Innenrand, nicht die Höhe der Tasten.
+  ["tabbar", "sugBar"].forEach(id => fussBeobachter.observe(document.getElementById(id), { box:"border-box" }));
   new ResizeObserver(kopfhoeheMessen).observe(document.getElementById("kopf"));
 }
 sugbarPlatzieren();
