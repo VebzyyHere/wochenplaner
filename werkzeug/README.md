@@ -1,92 +1,50 @@
-# Werkzeug
-
-Die Skripte laden `../index.html` im Browser mit lokalen Testdaten. Für die vollständige
-Prüfkette und die Besonderheiten beim PWA-Test siehe [Prüfanleitung](../.claude/skills/verify/SKILL.md).
+# Wochenplaner prüfen
 
 ## Einrichten
 
-Version 1.48 ergänzt `waage.js`: Wochenwaage (Rechnung je Bereich über die ganze Woche, Rasterkopf bleibt 56 px,
-Legende im Wochen-Blatt nur im Belegt-Gesicht, Telefon ohne Balken im Rasterkopf). Feste Uhr Mi 5.8.2026.
-`lieblinge.js`: „Oft geplant" im neuen Eintrag (Ableitung aus mehrfach Geplantem, Tipp füllt vor, nichts gespeichert
-vor dem Fußknopf, nicht in Bearbeiten/Kopie, iPhone SE). Feste Uhr Mi 5.8.2026.
-`schnell.js`: Schnelleingabe Termine im neuen Eintrag (Leser `terminAusEingabe()`, „Übernehmen" füllt die Felder, Enter übernimmt statt zu speichern, nichts gespeichert vor „Eintragen").
-`fokus.js`: Checkliste am Eintrag (`b.schritte`, migrate, Serie je Tag) und Fokus-Blatt (Laufend-Karte als Tür ohne Mehrhöhe, Ring folgt der Uhr, „Erledigt" über `abhaken()`).
-`wuerfel.js`: Ideen würfeln (nur echte Lücken ab jetzt, 200 Würfe ohne Kollision, nichts gespeichert vor dem
-Fußknopf, volle Woche, iPhone SE; Ideenglas: `area.ideen` speichern, säubern in `migrate()`, Abgleich,
-Herausnehmen). Feste Uhr Mi 5.8.2026.
-Version 1.54 ergänzt dort Abschnitt i: Filter mit Stunden im Wochen-Blatt am Telefon, „x von y Einträgen abgehakt“
-und offene Checklisten-Punkte im Belegt-Gesicht.
-Version 1.55 ergänzt `beispiel.js`: Beispielwoche (`?beispiel`, eigener Speicherplatz, kein Abgleich, echter Plan
-unverändert) und die Eintrags-Karte am Telefon (Bereichsraster, „Dazu“ einzeilig, runde Mulde, Fuß ohne Überlappen).
-Version 1.56 ergänzt `plaene.js`: mehrere Pläne (Vorlage, offener Plan je Gerät, schraffierte Termine anderer Pläne
-bleiben für den Verteiler belegt, Aufgaben/Vorschläge je Plan, Umbenennen/Löschen, migrate/merge, Kopf am Telefon).
-Version 1.58 erweitert `beispiel.js` um f): mehrtägiges Festival als ein Balken im Ganztags-Band, zwei Aufgaben bestätigt.
+Im Projektordner mit Node.js ab 20 starten. Das gilt auch für eine neue Cloud-Umgebung.
 
-Version 1.47 ergänzt `ausblick.js`: Osterformel, zwölf Feiertage Baden-Württemberg, Brückentag-Tipps,
-Monat wischen (echte Touch-Events), Ausblick-Blatt speichert nichts. Feste Uhr Mi 18.11.2026.
-`frist.js`: Feiertage im Verteiler frei (Schalter), Frist an Aufgaben, Platz vor der Frist. Feste Uhr Mo 21.12.2026.
-
-Version 1.46 ergänzt `pruefung.js` (Nutzerprüfung 2026-11): Tagesband-Pille heute+gewählt
-ohne Überlappung und ohne Höhenzuwachs, Umbruch langer Wörter in der Laufend-Karte,
-zugänglicher Name des Wochen-Knopfs, „Kopieren“ im Eintrags-Editor und die
-Schnelleingabe „30 min #Bereich“ für Aufgaben.
-
-Version 1.35 erweitert `freude.js` um Wischen zum Abhaken (Touch-Pointer), die
-Überblendung beim Ansichtswechsel und die Wochenkarte (Bilanz, PNG 1080×1350, Download);
-`iphone.js` prüft den festen Kopf im installierten Modus.
-
-Version 1.34 erweitert `freude.js` um den Ring am Termin (Desktop erst beim Überfahren,
-Telefon immer, Abhaken samt Konfetti) und die eingebettete runde Schrift.
-
-Version 1.33 ergänzt `freude.js`: Begrüßung zu fünf festen Uhrzeiten, Etiketten ohne
-Großbuchstaben, Welle unter dem Schwerpunkt, „frei"-Aufkleber, Konfetti beim Abhaken
-(und keins beim Aufheben oder bei reduzierter Bewegung), einmalige Ziel- und
-Tagesmeldung. `iphone.js` prüft zusätzlich den flachen Kopf im installierten Modus.
-
-Version 1.32 ergänzt `iphone.js`: iPhone 15 Pro hoch und quer mit Safe-Areas, die wie auf
-dem Gerät schon beim Laden gelten (Temp-Kopie mit Stilblock), Glas-Kopf, senkrechte Leiste
-im Querformat, Vorschlagspille in der Kopfzeile, Drehen, aufgeräumter Desktop und
-„Passt das noch?". `fuss.js` misst quer die Tab-Knöpfe statt des Leistenbehälters. Die
-vollständige Kette umfasst 60 Skripte.
-
-Version 1.31 ergänzt `uebersicht.js`: klebende Blocktitel unter dem echten
-Tageskopf (Desktop, Tablet, Telefon), Stunden je Tag im Wochenkopf samt
-Tastaturwahl, die Stufenanzeige der Tagesform, den Kalender-Export
-(`kalenderIcs()`: RRULE, EXDATE, Faltung, Maskierung, Download) und die
-Tastenkürzel `?`, `m`, `w`. Die vollständige Kette umfasst 59 Skripte.
-
-Version 1.28 ergänzt `abschluss.js`: 17 Zusicherungen zu Arbeitsbereichen,
-Tablet-Drehung, Datenerhalt, Touch-Navigation und Speicherwarnungen. Die aktuelle
-vollständige Kette umfasst 57 Skripte. Desktop-Dragtests öffnen vor dem Ziehen
-den Aufgabenbereich über die sichtbare Navigation.
-
-Version 1.27 ergänzt `release.js`: 27 Zusicherungen zu verknüpften
-Aufgaben, erneutem Einplanen, Titeländerungen, Wochenzuordnung, ersten Schritten,
-Migration, Tastaturbedienung und dynamischer Fußleiste. Die Kette umfasste damals
-56 Skripte. Für einen fehlenden Playwright-Browser kann der vorhandene Chrome
-über `$env:WP_CHROMIUM = 'C:\Program Files\Google\Chrome\Application\chrome.exe'`
-verwendet werden. `alles.js` endet auch bei übersprungenen Server-Tests mit Fehler.
-
-```bash
-cd werkzeug
-npm init -y
-npm install --save-dev playwright
+```sh
+npm ci
 npx playwright install chromium
+npm test
 ```
 
-Liegt ein Chromium schon woanders (z.B. in einer Cloud-Umgebung), kann man ihn
-angeben, statt einen zweiten herunterzuladen:
+Auf einem frischen Linux-System lassen sich fehlende Systembibliotheken mit `npx playwright install --with-deps chromium` installieren. Dafür können Administratorrechte nötig sein. Bei vorhandenem Chrome kann die Umgebungsvariable `WP_CHROMIUM` auf dessen ausführbare Datei zeigen.
 
-```bash
-export WP_CHROMIUM=/pfad/zu/chromium     # Windows: $env:WP_CHROMIUM = "..."
+Für die Sichtprüfung öffnet `npm start` einen lokalen Server auf Port 8902.
+Die [Beispielwoche](http://127.0.0.1:8902/?beispiel) ist vom eigenen Plan getrennt und startet bei jedem Laden neu.
+Der Server erhält auch die bisherigen Pfade `/beispiel` und `/app`.
+
+## Tests auswählen
+
+Ab hier laufen die Befehle im Ordner `werkzeug/`.
+
+```sh
+node alles.js --parallel 4
+node alles.js --nur pwa
+node alles.js --nur alltagsserien
+node vorschau.js
 ```
 
-Ohne die Variable nimmt Playwright seinen eigenen.
+`alles.js` findet die Skripte beim Start. Unabhängige Tests laufen parallel, die PWA-Tests am Ende einzeln. Der Testlauf verwaltet die Server für `test3.js` (Port 8899) und `pwatest.js` (Port 8901). Fehler und übersprungene Skripte führen zu Exit-Code 1.
 
-## Nach jeder Änderung
+Für WebKit einmal `npx playwright install webkit` ausführen und für unterstützte Einzeltests `WP_ENGINE=webkit` setzen. Beispiel in PowerShell für den Wechsel der App-Version und den Offline-Start mit abgeschaltetem Server.
 
-| Skript | prüft |
+```powershell
+$env:WP_ENGINE = "webkit"
+node pwaupd.js
+node vorschau.js
+Remove-Item Env:WP_ENGINE
+```
+
+Der [optionale Git-Hook](hook-einrichten.md) startet nur `check.js` und `kontrast.js`. Vor der Veröffentlichung den [vollständigen Prüflauf](../.claude/skills/verify/SKILL.md) ausführen.
+
+## Schnelleinstieg
+
+| Skript | Prüft |
 |---|---|
+| `node vorschau.js` | Lokale Demo, Zurücksetzen der Testaufgabe, Schutz des eigenen Plans, Versionsanzeige und ausgelieferte Dateien. |
 | `node check.js` | JavaScript-Syntax beider Script-Blöcke. Zwei Sekunden, fängt Tippfehler ab, bevor der Browser startet |
 | `node statusleiste.js` | iPhone-Kopf und Navigation mit verschiedenen sicheren Rändern, Breite der Nachtkarte, Wechsel zwischen heute und morgen, Tageszeit als Startwert und Erhalt gespeicherter Modi. Auch mit `WP_ENGINE=webkit` ausführbar. |
 | `node startbildschirm.js` | Simuliert den Start vom iPhone-Home-Bildschirm mit gleicher und abweichender dynamischer Höhe sowie einen Browserstart. Prüft die Kopfzeilen aller vier Reiter, Raster, Tippflächen, Vorschlagsleiste und Dialog mit und ohne Tastatur. Auch mit `WP_ENGINE=webkit` ausführbar. |
@@ -113,27 +71,6 @@ Ohne die Variable nimmt Playwright seinen eigenen.
 Falsch-positive Meldungen in `audit.js`: Häkchen und Farbfelder sind bewusst
 klein und haben ihre Trefferfläche über ein unsichtbares `::before`. Das Skript
 sieht Pseudo-Elemente nicht. Alles andere ist echt.
-
-Vor jedem Commit läuft `node vorcommit.js`: führt `check.js` und `kontrast.js`
-aus, bricht bei Rot ab — bewusst nur diese zwei, die Playwright-Skripte
-brauchen einen Browser und sind für einen Hook zu langsam. Einrichtung als
-Git-Hook: `hook-einrichten.md`.
-
-## Alles auf einmal
-
-```bash
-node alles.js              # jedes *.js in diesem Ordner, außer sich selbst,
-                            # mockserver.js und serve.js (die laufen endlos)
-node alles.js --nur audit  # nur Skripte, deren Name "audit" enthält
-```
-
-Sucht die Skripte bei jedem Lauf neu im Ordner, statt eine Liste zu pflegen,
-die beim nächsten neuen Prüfskript sowieso veraltet wäre. Führt sie nacheinander
-aus, zeigt bei Rot sofort die volle Ausgabe des betroffenen Skripts, und druckt
-am Ende eine Tabelle mit Skript, Ampel (grün/rot/übersprungen) und Dauer.
-Für `test3.js` startet `alles.js` den `mockserver.js` und für `pwatest.js` den
-`serve.js`. Schlägt der Start fehl, erscheinen die betroffenen Skripte als
-übersprungen. Der Gesamtlauf liefert bei Fehlern und übersprungenen Tests den Exit-Code 1.
 
 ## Oberfläche und Bedienung
 
@@ -203,11 +140,8 @@ es nicht gab.
 
 ## Abgleich mit dem Server
 
-```bash
-node mockserver.js &     # baut die Supabase-Endpunkte nach, Port 8899
-node test3.js            # zwei Geräte, ein Konto
-pkill -f mockserver.js
-```
+`node alles.js --nur test3.js` startet den lokalen Supabase-Nachbau und prüft zwei Geräte mit einem Testkonto.
+
 
 `mockserver.js` liefert `../index.html` aus und tauscht dabei die echten
 Supabase-Werte gegen den Nachbau — es wird also **nie** die echte Datenbank
@@ -239,15 +173,6 @@ deshalb der kleine Server.
 python3 icon.py          # braucht Pillow
 ```
 
-Zeichnet `icon-192.png`, `icon-512.png`, `icon-maskable-512.png` und
-`apple-touch-icon.png` neu — vier Spalten, drei gefüllt, eine als Umriss.
-Die Datei ist kurz und leicht zu ändern; das maskierbare Symbol braucht 28 %
-Rand, sonst schneidet Android hinein.
+## Veröffentlichung
 
-## Wenn eine neue Fassung veröffentlicht wird
-
-`V` in `../sw.js` hochzählen. Sonst merkt der Browser nicht, dass es etwas Neues
-gibt — die Seite selbst kommt zwar trotzdem frisch (sie wird immer zuerst aus
-dem Netz geholt), aber der Hinweis „Eine neue Fassung ist da" bleibt aus.
-
-Der ganze Veröffentlichungsweg steht im Projektdokument `sync-einrichten.md`.
+Die [Projekthinweise](../CLAUDE.md) beschreiben die Versionskennung und die Veröffentlichung auf GitHub Pages. Nach der Veröffentlichung App, Manifest, Service Worker und einen Neustart ohne Netz prüfen.

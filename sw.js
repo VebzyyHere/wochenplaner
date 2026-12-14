@@ -12,7 +12,7 @@
    Plan wäre schlimmer als kein Plan.
 */
 
-const V = "wp-v1.76";
+const V = "wp-v1.77";
 const SCHALE = [
   "./",
   "./index.html",
@@ -22,6 +22,7 @@ const SCHALE = [
   "./icon-maskable-512.png",
   "./apple-touch-icon.png"
 ];
+const appDateien = new Set(SCHALE.map(pfad => new URL(pfad, self.registration.scope).href));
 
 self.addEventListener("install", e => {
   e.waitUntil(
@@ -33,7 +34,8 @@ self.addEventListener("install", e => {
 self.addEventListener("activate", e => {
   e.waitUntil((async () => {
     const namen = await caches.keys();
-    await Promise.all(namen.filter(n => n !== V).map(n => caches.delete(n)));
+    // Andere Projekte auf derselben GitHub-Pages-Domain teilen diesen Speicher.
+    await Promise.all(namen.filter(n => /^wp-v\d+\.\d+$/.test(n) && n !== V).map(n => caches.delete(n)));
     await self.clients.claim();
   })());
 });
@@ -48,21 +50,25 @@ self.addEventListener("fetch", e => {
   if (req.method !== "GET") return;
 
   const url = new URL(req.url);
-  if (url.origin !== self.location.origin) return;   // Supabase & Co: unberührt
+  // Auch Planlinks und die Beispielwoche verwenden dieselbe HTML-Datei.
+  url.search = "";
+  url.hash = "";
+  if (!appDateien.has(url.href)) return;
 
   e.respondWith((async () => {
     try {
       const frisch = await fetch(req);
       if (frisch && frisch.ok) {
         const c = await caches.open(V);
-        c.put(req, frisch.clone());
+        await c.put(url.href, frisch.clone()).catch(() => {});
       }
       return frisch;
     } catch (err) {
-      const treffer = await caches.match(req, { ignoreSearch: true });
+      const c = await caches.open(V);
+      const treffer = await c.match(url.href);
       if (treffer) return treffer;
       if (req.mode === "navigate") {
-        const seite = await caches.match("./index.html");
+        const seite = await c.match("./index.html");
         if (seite) return seite;
       }
       throw err;

@@ -11,8 +11,8 @@ Sunny hat ihn für eine bestimmte Person gestaltet. Die Oberfläche, Kommentare 
 - `index.html?beispiel` öffnet den Planer mit Beispieldaten.
   `beispielFuellen()` erstellt die Woche bei jedem Laden neu. Die Demo hat einen eigenen
   Speicherbereich und keinen Kontoabgleich.
-- `werkzeug/README.md` beschreibt die Prüfskripte. `RELEASES.md` und `release/` enthalten
-  die Änderungshistorie. Das aktuelle Verhalten lässt sich in der App und ihren Tests nachvollziehen.
+- [Prüfskripte](werkzeug/README.md) und [Änderungshistorie](RELEASES.md) ergänzen
+  das in der App und ihren Tests nachvollziehbare Verhalten.
 
 ## Gestaltung und Bedienung
 
@@ -110,8 +110,8 @@ Bedienelemente per Touch und Tastatur erreichbar halten und reduzierte Bewegung 
 - `Sync` verwendet Supabase. Der öffentliche Client-Schlüssel ist für den Browser
   vorgesehen. Die Datenbank muss den Zugriff je Konto per Row Level Security begrenzen.
   Private Schlüssel, Sitzungsdaten und echte Pläne gehören weder ins Repo noch in Testdaten.
-- `sw.js` versucht bei eigenen GET-Anfragen zuerst das Netz und greift offline auf
-  den Cache zurück. Fremde Anfragen, insbesondere an Supabase, bleiben außerhalb des Caches.
+- `sw.js` lädt die App-Dateien zuerst über das Netz und greift offline auf den eigenen
+  Cache zurück. Andere Anfragen, insbesondere an Supabase, bleiben außerhalb des Caches.
   Die absolute `id` in `manifest.json` erhält die Identität bereits installierter Apps.
 
 ## Prüfen und veröffentlichen
@@ -121,7 +121,7 @@ mit `node alles.js` erfolgreich abschließen. Für die Sichtprüfung,
 gezielte Tests und den Ablauf der PWA-Prüfung siehe
 [Prüfanleitung](.claude/skills/verify/SKILL.md).
 
-Eine neue App-Fassung erhält in `sw.js` eine eigene Cache-Kennung `V`, damit installierte
-Apps das Update erkennen. Ein Push oder Merge auf `main` veröffentlicht unmittelbar auf
+Bei einer neuen Fassung `application-version` in `index.html` und die Cache-Kennung
+`V` in `sw.js` gemeinsam erhöhen und `RELEASES.md` ergänzen. Ein Push oder Merge auf `main` veröffentlicht auf
 [GitHub Pages](https://vebzyyhere.github.io/wochenplaner/). Bis zur Freigabe zur
 Veröffentlichung bleiben die Änderungen im Arbeitsbranch.

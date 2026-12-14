@@ -1,0 +1,10 @@
+# Auf GitHub Pages nur die installierbare App ausliefern.
+exclude:
+  - werkzeug
+  - node_modules
+  - README.md
+  - RELEASES.md
+  - CLAUDE.md
+  - AGENTS.md
+  - package.json
+  - package-lock.json

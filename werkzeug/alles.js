@@ -1,4 +1,4 @@
-// Kettenläufer: führt alle Prüfskripte in diesem Ordner nacheinander aus.
+// Führt unabhängige Prüfskripte parallel aus und die PWA-Tests einzeln.
 //
 // Ersetzt das bisherige run_all.sh (Bash, schrieb nach /tmp, passte weder
 // zum Projekt noch zu Windows). Die Liste der Skripte wird bei jedem Lauf

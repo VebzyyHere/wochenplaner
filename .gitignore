@@ -6,3 +6,10 @@
 !/icon-512.png
 !/icon-maskable-512.png
 !/apple-touch-icon.png
+
+node_modules/
+*.log
+.env
+.env.*
+/SESSION-UEBERGABE.md
+/werkzeug/.wunsch-tmp/

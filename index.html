@@ -4,7 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Wochenplaner</title>
-<meta name="description" content="Deine Woche in Stunden statt nur in Terminen. Feste Termine, Wochenziele und Erholung in einem Plan.">
+<meta name="description" content="Plane Termine, Aufgaben und Wochenziele in Stunden. Sieh, wie viel Zeit für dich bleibt, auch offline.">
+<meta name="application-version" content="1.77">
+<meta property="og:title" content="Wochenplaner">
+<meta property="og:description" content="Plane Termine, Aufgaben und Wochenziele in Stunden. Sieh, wie viel Zeit für dich bleibt, auch offline.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://vebzyyhere.github.io/wochenplaner/icon-512.png">
 <!-- Farbe der Statusleiste; wird beim Umschalten des Erscheinungsbilds
      aus dem Code nachgezogen. -->
 <meta name="theme-color" id="themeColor" content="#f0f6ee">
@@ -16997,6 +17002,7 @@ function settingsSheet(startSeite) {
       "Ohne grob geplante Zeit und offene Vorschläge. Für spätere Änderungen exportiere erneut.</div></div>" +
       "<div class='sheet__row' data-page='daten'><span class='label'>Planer zurücksetzen</span>" +
       "<button class='btn btn--sm btn--danger' id='sReset' type='button'>Alles löschen</button></div>" +
+      "<div class='sheet__row' data-page='daten'><small id='sVersion' style='color:var(--text-muted)'></small></div>" +
       "<div class='sheet__row' data-page='app'>" +
       "<p style='margin:0 0 12px;font-size:var(--t-body);color:var(--text-muted);line-height:1.6'>" +
       "Dann startet der Planer ohne Browserleiste, mit eigenem Symbol — und er geht auch " +
@@ -17247,6 +17253,8 @@ function settingsSheet(startSeite) {
       const feld = areasWrap.querySelector(".arearow:last-child input");
       if (feld) { feld.focus(); feld.select(); }
     };
+    s.querySelector("#sVersion").textContent = "Wochenplaner · Version " +
+      document.querySelector('meta[name="application-version"]').content;
     s.querySelector("#sExport").onclick = exportData;
     kalenderAuswahl(s);
     s.querySelector("#sKalender").onclick = () => kalenderExport();
@@ -20151,7 +20159,7 @@ function neueFassungAnbieten(worker) {
   });
 }
 
-if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
+if (!BEISPIEL && "serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("sw.js").then(reg => {
       swReg = reg;

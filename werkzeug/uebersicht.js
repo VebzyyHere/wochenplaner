@@ -35,7 +35,7 @@ const UHR = new Date('2026-09-09T10:15:00+02:00');
 const fehler = [];
 const ok = (bed, txt) => { console.log((bed ? '   OK   ' : '   FEHLER ') + txt); if (!bed) fehler.push(txt); };
 
-// Dieselbe Beispielwoche wie release/ansichten.cjs, gekürzt.
+// Kompakte Beispielwoche für die Übersicht.
 const beispiel = () => {
   closeModal(); state = freshState(); migrate(state);
   state.settings.sleep = { on: true, from: 1380, to: 420, wind: 30 };

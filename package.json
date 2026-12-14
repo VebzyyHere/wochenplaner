@@ -1,0 +1,11 @@
+{
+  "name": "wochenplaner",
+  "private": true,
+  "scripts": {
+    "start": "node werkzeug/serve.js 8902",
+    "test": "node werkzeug/alles.js"
+  },
+  "devDependencies": {
+    "playwright": "1.62.1"
+  }
+}

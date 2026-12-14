@@ -1,7 +1,7 @@
 {
   "name": "Wochenplaner",
   "short_name": "Wochenplan",
-  "description": "Deine Woche in Stunden statt nur in Terminen. Feste Termine, Wochenziele und Erholung in einem Plan.",
+  "description": "Plane Termine, Aufgaben und Wochenziele in Stunden. Sieh, wie viel Zeit für dich bleibt, auch offline.",
   "lang": "de",
   "dir": "ltr",
   "start_url": "./",

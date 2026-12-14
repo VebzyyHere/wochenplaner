@@ -27,6 +27,11 @@ const { testServer } = require("./serve");
     const version = sw.match(/const V = "([^"]+)"/)[1];
     const caches = () => p.evaluate(() => window.caches.keys());
     assert.deepEqual(await caches(), [version]);
+    assert.equal(await p.locator('meta[name="application-version"]').getAttribute("content"), version.slice(4));
+    await p.evaluate(async () => {
+      const fremd = await window.caches.open("anderes-projekt");
+      await fremd.put("./index.html", new Response("Fremde Startseite"));
+    });
     assert.equal(await p.title(), "Wochenplaner");
     console.log("Erstinstallation ohne Update-Hinweis OK");
 
@@ -38,12 +43,25 @@ const { testServer } = require("./serve");
     await Promise.all([p.waitForEvent("load"), laden.click()]);
     await p.waitForFunction(() => swReg && navigator.serviceWorker.controller);
     assert.equal(await p.title(), "Wochenplaner NEU");
-    assert.deepEqual(await caches(), [version + "-test"]);
+    assert.equal(await laden.count(), 0);
+    assert.deepEqual((await caches()).sort(), ["anderes-projekt", version + "-test"]);
+    assert.equal(await p.evaluate(async () => {
+      const fremd = await window.caches.open("anderes-projekt");
+      return (await fremd.match("./index.html")).text();
+    }), "Fremde Startseite");
+    // Den echten Testserver abschalten. WebKits Offline-Emulation kann schon
+    // vor dem Aufruf des Service Workers die Navigation abbrechen.
+    await new Promise(resolve => {
+      server.close(resolve);
+      server.closeAllConnections();
+    });
+    await p.goto(new URL("index.html?beispiel", p.url()).href);
+    assert.equal(await p.title(), "Wochenplaner NEU");
     assert.equal(await laden.count(), 0);
     assert.deepEqual(fehler, []);
     console.log("Update über „Jetzt laden“, neuer Titel und Cache-Wechsel OK");
   } finally {
-    server.close();
+    if (server.listening) server.close();
     await br.close();
   }
 })().catch(err => { console.error(err); process.exitCode = 1; });
