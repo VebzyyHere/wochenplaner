@@ -2,6 +2,10 @@
 
 [App öffnen](https://vebzyyhere.github.io/wochenplaner/) · [Beispielwoche](https://vebzyyhere.github.io/wochenplaner/?beispiel)
 
+## v1.79 · Ein neuer Gedanke von der Kaffeekatze
+
+Beim Öffnen wählt die Katze einen zufälligen Spruch. Sie überspringt den vorherigen Startspruch und den zuletzt gelesenen Gedanken. Beim Antippen geht es wie gewohnt der Reihe nach weiter.
+
 ## v1.78 · Mehr Platz beim Scrollen
 
 Auf dem Telefon im Hochformat gleitet die untere Navigation beim Scrollen nach unten aus dem Bild. Ein kurzes Zurückscrollen holt sie wieder hervor. Kalender und Listen nutzen den freien Platz, während die Vorschläge erreichbar bleiben. Bei reduzierter Bewegung erfolgt der Wechsel ohne Animation.

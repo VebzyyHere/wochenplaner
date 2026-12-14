@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Wochenplaner</title>
 <meta name="description" content="Plane Termine, Aufgaben und Wochenziele in Stunden. Sieh, wie viel Zeit für dich bleibt, auch offline.">
-<meta name="application-version" content="1.78">
+<meta name="application-version" content="1.79">
 <meta property="og:title" content="Wochenplaner">
 <meta property="og:description" content="Plane Termine, Aufgaben und Wochenziele in Stunden. Sieh, wie viel Zeit für dich bleibt, auch offline.">
 <meta property="og:type" content="website">
@@ -18849,7 +18849,19 @@ const GEHEIM_SPRUECHE = [
   "Jeden Tag ein kleines bisschen freundlicher zu dir selbst als gestern.",
   "Kopfhörer auf, 150 BPM rein — manchmal spült ein einziger Track den Kopf frei."
 ];
-let geheimSpruchIdx = 0;
+let geheimSpruchIdx = -1;
+function geheimStartspruch() {
+  // Den letzten Einstieg auch nach einem Neustart aussparen. Beim erneuten
+  // Öffnen außerdem den zuletzt angetippten Spruch überspringen.
+  const key = "wochenplaner." + Store.scope + ".katzenstart";
+  let start = -1;
+  try { start = Number(localStorage.getItem(key) ?? -1); } catch {}
+  const auswahl = GEHEIM_SPRUECHE.map((_, i) => i).filter(i => i !== start && i !== geheimSpruchIdx);
+  const idx = auswahl.length ? auswahl[Math.floor(Math.random() * auswahl.length)]
+    : (geheimSpruchIdx + 1) % GEHEIM_SPRUECHE.length;
+  try { localStorage.setItem(key, String(idx)); } catch {}
+  return idx;
+}
 /* Eigene kleine Kaffeekatze. Nur die große Fassung bekommt die ID
    zum Schnurren. So kann die Nachtkarte unter dem Blatt stehen bleiben. */
 function kaffeeKatze(klein = false) {
@@ -19193,7 +19205,8 @@ function geheimSheet() {
   modal((s, close) => {
     s.classList.add("geheim");
     const nm = nutzerName();
-    const spruch = () => GEHEIM_SPRUECHE[geheimSpruchIdx % GEHEIM_SPRUECHE.length];
+    geheimSpruchIdx = geheimStartspruch();
+    const spruch = () => GEHEIM_SPRUECHE[geheimSpruchIdx];
     s.innerHTML =
       "<h2 class='sheet__title'>" + escapeHtml(nm ? "Kleiner Geheimpunkt für " + nm : "Kleiner Geheimpunkt") + "</h2>" +
       "<button type='button' class='geheim__karte' id='geheimKarte'>" +
