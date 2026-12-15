@@ -30,6 +30,15 @@ ebenso die Kaffeekatze, die Pfote und den Dreifachtipp. `geheimSheet()` öffnet 
 Spotify lädt erst auf Wunsch. Der Kurz-Rave entsteht lokal. Beim Wechsel der Tonquelle
 und beim Schließen endet die laufende Wiedergabe.
 
+**Speicherpunkt.** `sternSheet()` öffnet über die Pfote und nachts auch über
+`#seeStern`. Pro Kalendertag gibt es höchstens einen freiwilligen Stern in
+`state.days["stern:JJJJ-MM-TT"]`. Der eigene Schlüssel trennt ihn von der Tagesform
+und hält den Abgleich mit 1.81 kompatibel. Die Löschmarke bleibt bei 1.82
+erhalten. Planlink, Kalenderexport und Druck lassen den Text aus. Die vollständige
+Sicherung enthält ihn. Bei der Anmeldung nur mit ausdrücklicher Auswahl kopieren.
+Unbearbeitete Kopien haben Zeitstempel 0, vorhandene Kontosterne haben Vorrang.
+Die Beispielwoche bleibt flüchtig.
+
 **Navigation.** `setView()` wechselt die Ansicht, `ansichtWechseln()` ergänzt den animierten
 Übergang. `plan` bezeichnet den Reiter „Woche“. `anchor` und `selectedDayIdx` bestimmen
 die ausgewählte Woche und den Tag. Das Ziehen im Tagesband und das Blättern im Kalender lassen die Auswahl stehen.

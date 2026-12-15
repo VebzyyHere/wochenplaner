@@ -2,6 +2,14 @@
 
 [App öffnen](https://vebzyyhere.github.io/wochenplaner/) · [Beispielwoche](https://vebzyyhere.github.io/wochenplaner/?beispiel)
 
+## v1.82 · Sternstunden am See
+
+- Abends leuchtet ein Stern über dem See. Über die Pfote erreichst du den Speicherpunkt jederzeit. Du kannst einen Moment festhalten oder einfach einen Stern setzen. Der kurze Sternenklang spielt nur auf Wunsch.
+- Deine Sterne ergeben ein Sternbild. Tippe auf einen Stern, um den Moment wiederzusehen. Wenn du „Morgen weiter mit“ ausfüllst, erscheint der Hinweis am nächsten Tag unter dem Schwerpunkt.
+- Sterne gehören zur vollständigen Sicherung. Bei der Anmeldung entscheidest du, ob du lokale Sterne ins Konto kopierst. Angemeldet erstellte Sterne werden im Konto abgeglichen. In Planlinks, Kalenderdateien und im Ausdruck bleiben sie unsichtbar.
+- Die Kaffeekatze wechselt ihr Outfit, lässt sich streicheln und kennt neue Sprüche. Am See gibt es je nach Tageszeit und Jahreszeit kleine Veränderungen zu entdecken.
+- In der Monatsansicht wandern kurz Fußspuren entlang der gewählten Woche. Mit reduzierter Bewegung bleiben sie aus. Bei wenig Energie und einem vollen Tag begleitet „Accio Pause!“ die vorhandene Planungshilfe.
+
 ## v1.81 · Ein Planer, der mitdenkt
 
 - „Heute zählt“ steht auf allen Bildschirmgrößen direkt über dem Tagesschwerpunkt. Die Begrüßung hat im Panorama ihre eigene Zeile.

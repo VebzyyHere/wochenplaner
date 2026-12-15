@@ -78,6 +78,7 @@ Der [optionale Git-Hook](hook-einrichten.md) startet nur `check.js` und `kontras
 | `node ansichten.js` | Prüft die direkten Wechsel zwischen Tag, drei Tagen und Liste, die Rückkehr über die Reiter, alle neun Tasten oben und unten, alternative Ideenzeiten, unveränderte Daten im Entwurf und lange Namen bei 150 % Schrift. Läuft auch mit `WP_ENGINE=webkit`. |
 | `node abend.js` | Prüft den kompakten Kalenderkopf, die Tagesform, die Wochenliste und die Rückkehr aus dem Querformat. Kontrolliert die Akzentfarbe in Hell, Dunkel und „Mit Tageszeit“ an den Wechselzeiten sowie den Tagesabschluss am Sonntag und den Blick auf Montag. Mit `WP_ENGINE=webkit` auch in einem installierten Playwright-WebKit ausführbar. |
 | `node eingabe.js` | Prüft bei 320 Pixeln Breite die Datumszeile und den Bereich, den Wechsel zwischen Termin- und Aufgabenentwurf sowie das Speichern der wichtigsten Aufgabe. |
+| `node sternstunden.js` | Prüft Sternbild und Speicherpunkt, Eingabeschutz, Mitternacht, Folgetext, Druck, Planlink, Kalenderexport, Löschung und Rückgängig, Kaffeekatze und Monat. Mit `WP_ENGINE=webkit` auch in WebKit. Die Wischgeste nutzt Chromium. |
 | `node waldlicht.js` | Prüft am Beispiel-Mittwoch die Begrüßung, Aufgabenentwürfe, Zeitkonflikte, alle sieben Trefferflächen im Wochenband, Nachtkarte und Musikwechsel. Die Spotify-Antwort ist simuliert. Mit `WP_ENGINE=webkit` ist alternativ ein installierter Playwright-WebKit nutzbar. |
 | `node kurzrave.js` | Prüft offline in stummgeschaltetem Chromium die 16 Takte bei 200 BPM im Audiopuffer, den Vergleich mit der Hörprobe, Abbruch, Neustart, Ende beim Schließen, WAV-Wiedergabe und die Datei bei abgelehnter Wiedergabe. |
 | `node ausrichtung.js` | Vertikale und horizontale Ausrichtung von KW-Pille, Kopfzeile, einzeiligen Knöpfen/Chips/SVGs und Dialogreihen über Desktop (Hell/Dunkel), Tablet, Handy hoch/quer sowie alle Dialoge. Exit-Code 1 bei Abweichungen |
@@ -167,7 +168,7 @@ es nicht gab.
 
 ## Abgleich mit dem Server
 
-`node alles.js --nur test3.js` startet den lokalen Supabase-Nachbau und prüft konkurrierende Schreibvorgänge von zwei Geräten. Ein drittes Gerät liest den gemeinsamen Stand. Weitere Abrufe dürfen nichts erneut schreiben.
+`node alles.js --nur test3.js` startet den lokalen Supabase-Nachbau und prüft konkurrierende Schreibvorgänge von zwei Geräten. Ein drittes Gerät liest den gemeinsamen Stand. Weitere Abrufe dürfen nichts erneut schreiben. Für Sterne prüft der Test die freiwillige Übernahme, zwei lokale Kopien am selben Tag, den Abgleich nach Änderungen und Löschung sowie den Wechsel des Kontos.
 
 
 `mockserver.js` liefert `../index.html` aus und tauscht dabei die echten

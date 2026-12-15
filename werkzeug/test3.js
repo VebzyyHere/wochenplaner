@@ -31,6 +31,7 @@ const U = 'http://localhost:8899/';
       date: iso(addDays(mon, 0)), repeat: "weekly", start: 360, end: 810, frog: false });
     state.tasks.push({ id: "t1", title: "Hausarbeit", areaId: "a2", done: false, frog: false });
     state.areas.find(a => a.id === "a2").plan.goal = 8;
+    state.days["stern:2026-08-05"] = { moment:"Abend am See", weiter:"Zeichnen" };
     save(); renderAll();
   });
   await h.waitForTimeout(300);
@@ -42,6 +43,8 @@ const U = 'http://localhost:8899/';
   await h.waitForTimeout(400);
   await h.click('#inSwap');                       // auf "Konto anlegen"
   await h.waitForTimeout(200);
+  assert.equal(await h.isChecked("#inSterne"), false);
+  await h.check("#inSterne");
   await h.fill('#inEmail', 'sunny@test.de');
   await h.fill('#inPass', 'geheim123');
   await h.screenshot({ path: 's1-anmelden-handy.png', fullPage: false });
@@ -57,8 +60,28 @@ const U = 'http://localhost:8899/';
   console.log('1) Handy angemeldet, lokaler Plan übernommen:', nachLogin);
   await h.screenshot({ path: 's2-handy-angemeldet.png', fullPage: true });
 
+  // Ein zweites Gerät hat für denselben Tag einen abweichenden lokalen Stern.
+  // Auch zwei Kopien mit identischer Zeit dürfen den Kontostand nicht überschreiben.
+  const gast = await browser.newPage();
+  await gast.goto(U);
+  await gast.waitForFunction(() => syncSettled);
+  await dismiss(gast);
+  const kopie = await gast.evaluate(async () => {
+    state.days["stern:2026-08-05"] = { moment:"Berg", weiter:"" };
+    save();
+    await Sync.signInPassword("sunny@test.de", "geheim123");
+    await Sync.afterSignIn(true);
+    return sternAm("2026-08-05")?.moment;
+  });
+  assert.equal(kopie, "Abend am See");
+  await gast.close();
+
   // ---------- PC: dasselbe Konto, Plan muss ankommen ----------
   await p.goto(U); await p.waitForTimeout(500); await dismiss(p);
+  await p.evaluate(() => {
+    state.days["stern:2026-08-06"] = { moment:"Nur hier", weiter:"" };
+    save();
+  });
   await kalender(p);
   await p.click('#syncBadge');
   await p.waitForTimeout(300);
@@ -74,11 +97,14 @@ const U = 'http://localhost:8899/';
     ziel: state.areas.find(a => a.id === "a2").plan.goal
   }));
   console.log('2) PC sieht den Plan vom Handy:', amPc);
+  assert.deepEqual(await p.evaluate(() => [sternAm("2026-08-05")?.moment, !!sternAm("2026-08-06")]),
+    ["Abend am See", false], "Nur ausdrücklich übernommene Sterne gelangen ins Konto");
   await p.screenshot({ path: 's3-pc-uebernommen.png' });
 
   // ---------- PC ändert, Handy holt ab ----------
   await p.evaluate(() => {
     const mon = mondayOf(anchor);
+    sternAm("2026-08-05").moment = "Mondlicht";
     state.blocks.push({ id: "vom-pc", title: "Vorlesung", areaId: "a2", day: 2,
       date: iso(addDays(mon, 2)), repeat: "none", start: 600, end: 720, frog: false });
     save(); renderAll();
@@ -89,10 +115,12 @@ const U = 'http://localhost:8899/';
   await h.waitForTimeout(1200);
   const handyNachPull = await h.evaluate(() => state.blocks.map(b => b.title).sort());
   console.log('3) Handy holt die PC-Änderung:', handyNachPull);
+  assert.equal(await h.evaluate(() => sternAm("2026-08-05")?.moment), "Mondlicht");
 
   // ---------- Handy löscht, PC darf ihn nicht zurückbringen ----------
   await h.evaluate(() => {
     state.blocks = state.blocks.filter(b => b.id !== "vom-pc");
+    delete state.days["stern:2026-08-05"];
     save();
   });
   await h.waitForTimeout(2200);
@@ -103,6 +131,7 @@ const U = 'http://localhost:8899/';
     grabstein: !!state.tombs["vom-pc"]
   }));
   console.log('4) Gelöschtes bleibt gelöscht:', pcNachLoeschen);
+  assert.equal(await p.evaluate(() => sternTage(state).length), 0);
 
   // ---------- Gleichzeitige Änderung: neuere gewinnt ----------
   await p.evaluate(() => {
@@ -174,6 +203,7 @@ const U = 'http://localhost:8899/';
     aktiv: Sync.active(), speicherplatz: Store.scope, blocks: state.blocks.length
   }));
   console.log('6) Nach dem Abmelden:', nachAbmelden);
+  assert.equal(await p.evaluate(() => sternAm("2026-08-06")?.moment), "Nur hier");
 
   // ---------- Wieder anmelden: Serverstand ist da ----------
   await kalender(p);
@@ -221,6 +251,7 @@ const U = 'http://localhost:8899/';
     speicherplatz: Store.scope
   }));
   console.log('9) Zweiter Nutzer getrennt:', zweiter);
+  assert.equal(await p.evaluate(() => sternTage(state).length), 0, "Zweites Konto erhält keine lokalen Sterne");
 
   // ---------- Offline: Änderung geht nicht verloren ----------
   await pc.setOffline(true);

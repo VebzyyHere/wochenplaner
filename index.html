@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Wochenplaner</title>
 <meta name="description" content="Plane Termine, Aufgaben und Wochenziele in Stunden. Sieh, wie viel Zeit für dich bleibt, auch offline.">
-<meta name="application-version" content="1.81">
+<meta name="application-version" content="1.82">
 <meta property="og:title" content="Wochenplaner">
 <meta property="og:description" content="Plane Termine, Aufgaben und Wochenziele in Stunden. Sieh, wie viel Zeit für dich bleibt, auch offline.">
 <meta property="og:type" content="website">
@@ -4227,7 +4227,7 @@ body:has(#modalRoot > .scrim) .toasts:not(.is-ueber-modal) { z-index: 55; }
   .tabbar, .sugbar, .panelnav, .toasts, .scrim, .wuerfel, .fab, .banner,
   .tagesform, .freischalter, #restTagBtn, .topbar .btn, .syncbadge,
   .dayswitch, .planhead__actions, .taskadd, #goalsEdit, #wochenkarteBtn, #zusageBtn,
-  #planBtn .weeknav__caret { display: none !important; }
+  #sternWeiterlesen, #seeStern, #waldbesuch, #planBtn .weeknav__caret { display: none !important; }
   .block, .goal, .task { -webkit-print-color-adjust: exact; print-color-adjust: exact; break-inside: avoid; }
 }
 /* ============================================================
@@ -5595,6 +5595,81 @@ body[data-sugbar="1"] #sugBar { flex-wrap:nowrap; gap:5px; padding-inline:10px 6
   .sheet.kalender .sheet__foot { padding-block:6px calc(6px + var(--safe-bottom)); }
   .sheet.kalender .monatfeiertage { padding-bottom:14px; }
 }
+.waldleben { pointer-events:none; position:absolute; inset:auto 0 0; height:var(--see); overflow:hidden; border-radius:0 0 18px 18px; }
+.waldleben i { position:absolute; left:var(--x); pointer-events:none; }
+.waldleben .nebel { inset:55% 0 auto; height:19%; opacity:.6; background:radial-gradient(ellipse,#fff9dfbd,transparent 69%); }
+.waldleben .lagerfeuer { position:absolute; bottom:28%; left:27%; width:17px; filter:drop-shadow(0 0 4px #ff962c); }
+.waldleben .glimmen { bottom:calc(30% + var(--i) * 4%); border-radius:50%; width:3px; height:3px; background:#fff6a1; box-shadow:0 0 5px 2px #ffd561a3; }
+#waldbesuch { position:absolute; left:3%; bottom:calc(var(--see) * .32 - 22px); width:44px; height:44px; border:none; background:none; cursor:pointer; padding:0; }
+#waldbesuch::before { content:""; position:absolute; left:13px; top:19px; width:5px; height:5px; background:#ffdf88; border-radius:50%; box-shadow:12px 0 #ffdf88, 0 0 5px #ffbc57, 12px 0 5px #ffbc57; }
+@media (max-height:620px) { #agenda:has(#agendaHero) :is(.waldleben,#waldbesuch) { display:none; } }
+.monatSpuren { pointer-events:none; position:absolute; grid-column:2/-1; inset:auto 0 -3px; height:9px; display:flex; flex-direction:row-reverse; justify-content:space-evenly; }
+.monatSpuren i { width:12px; height:6px; clip-path:polygon(0 10%,40% 0,68% 24%,100% 14%,100% 94%,64% 74%,46% 100%,0 90%); background:linear-gradient(90deg,currentColor 60%,transparent 60% 72%,currentColor 72%); color:var(--ink); border-radius:60% 30% 30% 60%; opacity:0; transform:translateY(var(--y)) rotate(-9deg); }
+.monatSpuren i:nth-child(even) { transform:translateY(var(--y)) rotate(9deg); }
+@media (prefers-reduced-motion:no-preference) {
+  .monatSpuren i { animation:fussAbdruck .85s calc(.11s * var(--i) + .21s) both; }
+  @keyframes fussAbdruck { 0%,100% { opacity:0; } 16%,40% { opacity:.74; } }
+  .waldleben .nebel { animation:seeNebel 12s ease-in-out infinite alternate; }
+  .waldleben .lagerfeuer { animation:glut 1.8s infinite alternate; transform-origin:bottom; }
+  .waldleben .glimmen { animation:uferLicht 5.3s ease-in-out calc(-1.83s * var(--i)) infinite alternate; }
+  .waldleben .meteor { top:3%; left:50%; background:linear-gradient(90deg,transparent,#fff7d1); width:42px; height:1px; opacity:0; animation:sternenflug 1.35s 2s both; }
+  .waldleben .flocke { top:0; width:3px; height:3px; border-radius:50%; background:#fff; animation:schnee 11s linear calc(-1.37s * var(--i)) infinite; }
+  .waldleben .laub { top:30%; width:10px; height:6px; background:#d98230; border-radius:80% 6%; opacity:0; animation:herbstwind 7s ease-in-out calc(.5s + 5s * var(--i)) both; }
+  @keyframes seeNebel { from { transform:translateX(-12%); } to { transform:translateX(12%); } }
+  @keyframes glut { 0%,70% { transform:scaleY(.9); } 35%,100% { transform:scaleY(1.09); } }
+  @keyframes uferLicht { 0% { opacity:.15; transform:translate(-5px,4px); } 60% { opacity:1; } 100% { opacity:.36; transform:translate(6px,-6px); } }
+  @keyframes sternenflug { 0% { opacity:0; transform:translate(65px,0) rotate(161deg); } 24% { opacity:1; } 100% { opacity:0; transform:translate(-66px,42px) rotate(161deg); } }
+  @keyframes schnee { 0% { opacity:0; } 25% { opacity:.72; } 100% { opacity:0; transform:translate(-24px,var(--see)); } }
+  @keyframes herbstwind { 0% { opacity:0; } 30% { opacity:.88; transform:translate(-12px,12px) rotate(75deg); } 70% { transform:translate(15px,36px) rotate(215deg); } 100% { opacity:0; transform:translateY(calc(var(--see) * .55)) rotate(270deg); } }
+}
+
+#katzeSvg { touch-action:pan-y pinch-zoom; user-select:none; }
+.kaffeekatze[data-zeit=mittag]:not(.is-schnurr,.gestreichelt) .katze-brille { display:inline; }
+.kaffeekatze:is([data-zeit=abend],[data-zeit=nacht]) .katze-kaffee { display:none; }
+.kaffeekatze:is(.gestreichelt,[data-zeit=nacht]:not(.is-schnurr)) .katze-augen { display:none; }
+.kaffeekatze:is(.gestreichelt,[data-zeit=nacht]) .katze-grinsen { display:inline; }
+.geheim.is-rave .kaffeekatze .katze-grinsen { display:none; }
+@media (prefers-reduced-motion:no-preference) {
+  .kaffeekatze.heiss .katze-dampf { animation:katzeDampf .8s ease-out 2; }
+}
+/* Speicherpunkt und Sternbild */
+.sternkopf, .sternleiste, .sternOptionen { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.sternkopf { margin-bottom:12px; }
+.sternkopf .sheet__title { margin:0; font-size:clamp(20px,5.6vw,25px); }
+.sternkopf .btn, .sternleiste .btn, .sternOptionen .btn { flex:none; min-height:44px; }
+.sternleiste .btn { font-size:26px; min-width:44px; }
+.sternleiste b { text-align:center; font-variant-numeric:tabular-nums; }
+.sternOptionen:has(#sternHeute[hidden] + #sternEntfernen[hidden]) { display:none; }
+.sternOptionen #sternEntfernen { color:var(--danger); margin-left:auto; }
+.sternblatt .label { display:block; margin:14px 0 5px; font-size:15px; }
+.sternblatt textarea { resize:vertical; }
+.sternblatt .field { font-size:16px; }
+.sternHinweis { font:500 14px/1.45 var(--font); color:var(--text-muted); margin:8px 0; overflow-wrap:anywhere; }
+#sternRuhe { font-size:16px; color:var(--text); margin-top:0; }
+#sternHimmel {
+  height:clamp(162px,24vh,198px); border-radius:20px; overflow:hidden; position:relative;
+  background:radial-gradient(ellipse at 60% 100%, #f7bd91 0, #9d7d95 16%, transparent 52%), linear-gradient(#122341,#344d72 62%,#7a799a);
+}
+#sternHimmel svg { width:100%; height:100%; display:block; }
+#sternHimmel button { position:absolute; transform:translate(-50%,-50%); width:44px; height:44px; cursor:pointer; padding:0; font:22px/1 Georgia,serif; color:#fff4cd; border:0; background:transparent; border-radius:50%; text-shadow:0 0 8px #fff3a7; }
+#sternHimmel button[aria-pressed=true] { box-shadow:inset 0 0 0 1px #fff2ca9c; background:#fff6dd14; font-size:30px; }
+#sternHimmel button:focus-visible { outline:2px solid #fff; outline-offset:-3px; }
+#sternZugang { display:flex; gap:8px; align-items:center; justify-content:center; width:100%; min-height:44px; background:var(--surface-2); color:var(--ink); margin:12px 0 0; }
+#sternWeiterlesen { display:flex; align-items:center; gap:8px; text-align:left; color:var(--ink); background:var(--surface-2); padding:8px 12px; border:0; border-radius:12px; min-height:44px; font:500 15px/1.4 var(--font); overflow-wrap:anywhere; cursor:pointer; }
+#sternWeiterlesen span { flex:1; min-width:0; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; }
+#seeStern { position:absolute; left:63%; bottom:calc(var(--see) * .43 - 22px); width:44px; height:44px; padding:0; border:0; border-radius:50%; background:transparent; color:#ffedaf; cursor:pointer; }
+#seeStern svg { width:28px; height:28px; filter:drop-shadow(0 0 6px #ffda7e); }
+@media (prefers-reduced-motion:no-preference) {
+  #seeStern svg { animation:sternLicht 4.8s ease-in-out infinite alternate; }
+  @keyframes sternLicht { from { opacity:.76; transform:scale(.82); } to { opacity:1; transform:scale(1); } }
+}
+@media (max-height:620px) {
+  #agenda:has(#agendaHero) #seeStern { display:none; }
+}
+@media (max-width:365px) {
+  .sternkopf .btn { padding-inline:7px; }
+  .sternblatt .sheet__foot .btn { padding-inline:6px; font-size:14px; }
+}
 </style>
 </head>
 <body>
@@ -6126,6 +6201,18 @@ function freshState() {
    bleiben unberührt. Gefüllt wird erst unten (beispielFuellen()), wenn der Verteiler steht. */
 const BEISPIEL = /[?&]beispiel(?:[=&]|$)/.test(location.search);
 if (BEISPIEL) Store.setScope("beispiel");
+// Eigener Tagesschlüssel pro Stern. So können ältere Geräte die Daten
+// mitführen, ohne dass ein Wechsel der Tagesform den Stern überschreibt.
+const EINTRAGSLISTEN = ["blocks", "tasks", "areas", "orte"];
+const sternTage = s => Object.keys(s.days || {}).filter(k => k.startsWith("stern:"));
+function sternBereinigen(k, e) {
+  const tag = k.slice(6);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(tag) || iso(new Date(tag + "T12:00:00")) !== tag ||
+      !e || typeof e !== "object" || Array.isArray(e)) return null;
+  const text = v => typeof v === "string" ? v.trim().slice(0, 180) : "";
+  return { moment:text(e.moment), weiter:text(e.weiter), at:Number.isSafeInteger(e.at) && e.at > 0 ? e.at : 0 };
+}
+
 let state = startStand(BEISPIEL ? null : Store.load());
 
 // Nur einen wirklich vorgefundenen Altstand sichern. Die leere Vorlage
@@ -6154,7 +6241,12 @@ function migrate(s, { sichern = true } = {}) {
     // v1.47 Frist: ein ISO-Datum oder nichts (wertbasiert, keine neue s.version).
     if (!(typeof t.frist === "string" && /^\d{4}-\d{2}-\d{2}$/.test(t.frist) && !isNaN(new Date(t.frist + "T12:00:00")))) delete t.frist;
   });
-  if (!s.days) s.days = {};
+  if (!s.days || typeof s.days !== "object" || Array.isArray(s.days)) s.days = {};
+  for (const k of sternTage(s)) {
+    const stern = sternBereinigen(k, s.days[k]);
+    if (stern) s.days[k] = stern;
+    else delete s.days[k];
+  }
   // v2: Wochenziele + bevorzugte Zeitfenster pro Bereich
   s.areas.forEach(a => {
     const d = defaultPlan();
@@ -6500,9 +6592,18 @@ function recHash(r) {
 }
 
 function snapshot(s) {
-  const snap = { blocks: {}, tasks: {}, areas: {}, orte: {}, days: {} };
-  ["blocks", "tasks", "areas", "orte"].forEach(c =>
-    (s[c] || []).forEach(r => { snap[c][r.id] = recHash(r); }));
+  const snap = { days: {}, sternZeiten: {} };
+  for (const k of sternTage(s)) snap.sternZeiten[k] = s.days[k].at || 0;
+  for (const [id, at] of Object.entries(s.tombs || {})) {
+    if (id.startsWith("day:stern:")) {
+      const k = id.slice(4);
+      snap.sternZeiten[k] = Math.max(snap.sternZeiten[k] || 0, at);
+    }
+  }
+  EINTRAGSLISTEN.forEach(c => {
+    snap[c] = {};
+    (s[c] || []).forEach(r => { snap[c][r.id] = recHash(r); });
+  });
   Object.keys(s.days || {}).forEach(k => { snap.days[k] = recHash(s.days[k]); });
   snap.settings = JSON.stringify(s.settings);
   snap.name = s.profile?.name;
@@ -6519,7 +6620,7 @@ let imUndo = false;
 function stampChanges() {
   const now = Date.now();
 
-  ["blocks", "tasks", "areas", "orte"].forEach(c => {
+  EINTRAGSLISTEN.forEach(c => {
     const prev = lastSnap[c] || {};
     const seen = new Set();
     state[c].forEach(r => {
@@ -6536,13 +6637,17 @@ function stampChanges() {
     Object.keys(prev).forEach(id => { if (!seen.has(id)) state.tombs[id] = now; });
   });
 
+  // Auch bei stehender oder nachgehender Uhr haben Setzen, Löschen
+  // und Rückgängig für denselben Stern eine eindeutige Reihenfolge.
+  const zeit = k => k.startsWith("stern:") ? Math.max(now, (lastSnap.sternZeiten[k] || 0) + 1,
+    (state.tombs["day:" + k] || 0) + 1, state.days[k]?.at || 0) : now;
   const prevDays = lastSnap.days || {};
   const seenDays = new Set();
   Object.keys(state.days).forEach(k => {
     seenDays.add(k);
-    if (prevDays[k] !== recHash(state.days[k])) state.days[k].at = now;
+    if (prevDays[k] !== recHash(state.days[k])) state.days[k].at = zeit(k);
   });
-  Object.keys(prevDays).forEach(k => { if (!seenDays.has(k)) state.tombs["day:" + k] = now; });
+  Object.keys(prevDays).forEach(k => { if (!seenDays.has(k)) state.tombs["day:" + k] = zeit(k); });
 
   if (lastSnap.settings !== JSON.stringify(state.settings)) state.settingsAt = now;
   if (lastSnap.name !== state.profile.name) state.profile.at = now;
@@ -7048,6 +7153,12 @@ function schluckeNaechstenClick() {
   document.addEventListener("click", schlucker, { capture: true, once: true });
   setTimeout(() => document.removeEventListener("click", schlucker, { capture: true }), 400);
 }
+// Nur bei einem bewussten Schließversuch nach offenen Eingaben fragen.
+// Ein Blattwechsel, Kontowechsel oder erfolgreicher Abschluss bleibt direkt.
+function blattAbbrechen() {
+  if (openModal?.abbrechen) openModal.abbrechen();
+  else closeModal();
+}
 function modal(builder, opts = {}) {
   document.querySelectorAll(".blatt-abgang").forEach(el => el.remove());
   const wechsel = !!openModal;
@@ -7070,7 +7181,7 @@ function modal(builder, opts = {}) {
     if (!titleEl.id) titleEl.id = "modalTitle";
     sheet.setAttribute("aria-labelledby", titleEl.id);
   }
-  scrim.addEventListener("pointerdown", e => { if (e.target === scrim) { closeModal(); schluckeNaechstenClick(); } });
+  scrim.addEventListener("pointerdown", e => { if (e.target === scrim) { blattAbbrechen(); schluckeNaechstenClick(); } });
   blattZiehenEinrichten(sheet);
   if (window.matchMedia("(pointer: coarse)").matches) {
     sheet.addEventListener("focusin", e => {
@@ -7119,7 +7230,7 @@ function blattZiehenEinrichten(sheet) {
   sheet.addEventListener("touchend", () => {
     if (y0 === null) return;
     y0 = null; x0 = null; sheet.style.transition = "";
-    if (dy > 110) { closeModal(); schluckeNaechstenClick(); }
+    if (dy > 110) { sheet.style.transform = ""; blattAbbrechen(); schluckeNaechstenClick(); }
     else sheet.style.transform = "";
     dy = 0;
   });
@@ -7225,7 +7336,10 @@ function closeModal(opts = {}) {
     if (toasts) toasts.classList.remove("is-ueber-modal");
     zuletztGeschlossen = performance.now();
     setAppInert(false);
-    if (!opts.sofort && modalOpener && modalOpener.isConnected) modalOpener.focus();
+    if (!opts.sofort && modalOpener) {
+      const ziel = modalOpener.isConnected ? modalOpener : modalOpener.id && document.getElementById(modalOpener.id);
+      if (ziel) ziel.focus();
+    }
     modalOpener = null;
     queueMicrotask(() => {
       if (!openModal && zurSuche) zurSuche();
@@ -7251,7 +7365,7 @@ if (window.visualViewport) {
 }
 document.addEventListener("keydown", e => {
   if (e.key !== "Escape") return;
-  if (openModal) closeModal();
+  if (openModal) blattAbbrechen();
   else if (document.body.classList.contains("mehrKopf")) {
     kopfAuf(false);
     $("#anzeige").focus();
@@ -7286,6 +7400,7 @@ function modalPush(builder, opts = {}) {
       $("#modalRoot").appendChild(openModal);
     }
   };
+  if (stashedModal?.abbrechen) scrim.abbrechen = closeThis;
   builder(sheet, closeThis);
   // Wie modal(): ohne aria-labelledby hat auch das aufgesetzte Blatt keinen
   // zugaenglichen Namen fuer AT.
@@ -8514,6 +8629,7 @@ function kalenderMonat(s, kal, titelEl, ausblick, vor, nach) {
       }
     });
     gridEl.innerHTML = html;
+    monatSpuren(gridEl, auswahl);
 
     // v1.47: die Zelle trägt nur einen Punkt — der Name des Feiertags
     // steht darunter, in der Reihenfolge des Monats.
@@ -15759,7 +15875,8 @@ const ENERGY_LOW_TEXTE = [
   "<b>Wenig Energie.</b> Auch ein Glurak macht mal Pause. Sei heute mild zu dir{n} — unten steht, was warten kann.",
   "<b>Wenig Energie.</b> Heute reicht das Nötigste, alte Lasten bleiben draußen. Unten steht, was warten kann.",
   "<b>Wenig Energie.</b> Selbst Evoli entwickelt sich nicht an einem Tag. Unten steht, was warten kann.",
-  "<b>Wenig Energie.</b> Erst ein warmer Kaffee{n} — und psst: 3× auf deine Begrüßung tippen hilft manchmal. Unten steht, was warten kann."
+  "<b>Wenig Energie.</b> Erst ein warmer Kaffee{n} — und psst: 3× auf deine Begrüßung tippen hilft manchmal. Unten steht, was warten kann.",
+  "<b>Accio Pause!</b> Zeitumkehrer sind gerade vergriffen{n}. Was darf bis morgen warten?"
 ];
 
 function currentDayIso() { return iso(addDays(mondayOf(anchor), selectedDayIdx)); }
@@ -15794,6 +15911,62 @@ function lichtPosition(licht, d = new Date()) {
 
 // Pro Lichtstimmung nur das letzte Bild halten, auch bei langer Nutzung.
 const waldBilder = new Map();
+// Eine wechselnde Kleinigkeit pro Lichtstimmung. Alle Motive bleiben im
+// sichtbaren Landschaftsstreifen, ohne eigene Zeile oder Zugriff aufs Netz.
+function waldDetails(kopf, licht, zeit = new Date()) {
+  const tag = zeit.getDate(), monat = zeit.getMonth(), nacht = licht === "nacht";
+  const wochenende = [5,6,0].includes(zeit.getDay());
+  const winter = monat === 11 || monat < 2;
+  const herbst = monat >= 8 && monat < 11;
+  const band = document.createElement("div");
+  band.className = "waldleben";
+  band.setAttribute("aria-hidden", "true");
+  const streuen = (art, anzahl) => {
+    for (let i=0; i<anzahl; i++) {
+      const punkt = document.createElement("i");
+      punkt.className = art;
+      punkt.style.cssText = "--x:" + (6 + ((i*47 + tag*17) % 87)) + "%;--i:" + i;
+      band.append(punkt);
+    }
+  };
+  if (licht === "morgen") streuen("nebel",1);
+  if (winter && tag%3 !== 0) streuen("flocke",9);
+  else if (herbst && !nacht) streuen("laub",2);
+  else if (licht === "abend" || (nacht && !winter)) streuen("glimmen",5);
+  if (nacht && tag%3 === 1 && zeit.getMinutes()%10 === 0) streuen("meteor",1);
+  if (wochenende && (licht === "abend" || nacht)) {
+    band.insertAdjacentHTML("beforeend", '<svg class="lagerfeuer" viewBox="0 0 24 24"><path d="M3 21l17-4M5 17l15 5" stroke="#ad7142" stroke-width="2.6" stroke-linecap="round"/><path fill="#ff954c" d="M12 19C3 18 5 10 8 8Q7 12 10 12Q8 7 14 1Q12 8 16 10L17 6Q24 17 12 19"/><path fill="#fff5a2" d="M12 19Q6 17 12 10Q19 17 12 19"/></svg>');
+  }
+  kopf.append(band);
+  if (nacht && tag%3 === 2) {
+    const besuch = document.createElement("button");
+    besuch.id = "waldbesuch"; besuch.type = "button";
+    besuch.setAttribute("aria-label", "Wer schaut da zwischen den Bäumen hervor?");
+    besuch.onclick = e => {
+      e.stopPropagation();
+      toast("Zwei goldene Augen halten heute Nacht für dich Wache.");
+    };
+    kopf.append(besuch);
+  }
+}
+
+// Spuren am unteren Rand der gewählten Woche. Die Tage sind vom ersten
+// Augenblick an antippbar, auch während die Spur noch wandert.
+function monatSpuren(grid, zeile) {
+  if (zeile < 0 || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const pfad = document.createElement("div");
+  pfad.className = "monatSpuren";
+  pfad.setAttribute("aria-hidden","true");
+  pfad.style.gridRow = (zeile+2) + " / span 1";
+  for (let i=0; i<8; i++) {
+    const schritt = document.createElement("i");
+    schritt.style.cssText = "--i:" + i + ";--y:" + (i%2 ? 2 : -2) + "px";
+    pfad.append(schritt);
+  }
+  pfad.lastChild.addEventListener("animationend", () => pfad.remove(), {once:true});
+  grid.append(pfad);
+}
+
 function waldZeichnen(kopf, licht) {
   const dunkel = document.documentElement.dataset.theme === "dark";
   const key = licht + (dunkel ? "-dunkel" : "");
@@ -15914,10 +16087,15 @@ function fensterBilanz(tag, fenster, gaps) {
   return { bedarf, offen, rest: fenster.end - fenster.start - bedarf };
 }
 
-function plaeneAnpassen(offen, tag) {
+function plaeneAnpassen(bilanz, tag) {
   modal((s, close) => {
     s.innerHTML = "<h2 class='sheet__title'>Flexible Pläne anpassen</h2>";
-    for (const b of offen) {
+    if (bilanz.rest < 0) {
+      const tipp = document.createElement("p");
+      tipp.textContent = "Accio Pause! Was könntest du kürzen oder verschieben?";
+      s.append(tipp);
+    }
+    for (const b of bilanz.offen) {
       const row = document.createElement("div");
       row.className = "flexPlan";
       const name = document.createElement("b");
@@ -15978,6 +16156,11 @@ function renderAgenda() {
     + (wichtig ? "<span class='agenda__frogtext'>" + escapeHtml(wichtig.title) + "</span>" : "<span class='agenda__frogtext'>Schwerpunkt wählen</span>") + terminHinweis
     + "<span aria-hidden='true'>›</span></button>"
     + (wichtig && wichtig.schritt ? "<div class='agenda__step'><b>Erster Schritt:</b> " + escapeHtml(wichtig.schritt) + "</div>" : "");
+
+  const gestern = iso(addDays(new Date(), -1));
+  const anschluss = heute && sternAm(gestern)?.weiter;
+  if (anschluss) html += "<button id='sternWeiterlesen' type='button'>✦ <span><b>Von gestern</b> · " +
+    escapeHtml(anschluss) + "</span> ›</button>";
 
   const laufend = heute
     ? eintraege.find(e => !e.grob && e.block.start <= jetzt && jetzt < e.block.end)
@@ -16213,11 +16396,11 @@ function renderAgenda() {
   box.dataset.tag = dayKey;
   box.innerHTML = html;
   if (fenster) {
-    if ($("#flexZeit")) $("#flexZeit").onclick = () => plaeneAnpassen(bilanz.offen, tag);
+    if ($("#flexZeit")) $("#flexZeit").onclick = () => plaeneAnpassen(bilanz, tag);
     $("#agendaZeit").onclick = () => {
       // Die Uhr kann seit der Anzeige weitergelaufen sein. Nie still auf
       // einen anderen Platz springen oder den gesamten Nachmittag füllen.
-      if (bilanz.rest < 15) { plaeneAnpassen(bilanz.offen, tag); return; }
+      if (bilanz.rest < 15) { plaeneAnpassen(bilanz, tag); return; }
       const ende = fenster.start + Math.min(60, Math.floor(bilanz.rest / 5) * 5);
       if (currentDayIso() !== dayKey ||
           !freeGaps(tag, {}, null).some(f => f.start <= fenster.start && f.end >= ende)) {
@@ -16246,6 +16429,16 @@ function renderAgenda() {
   geheimTippRegistrieren(heute ? kopfEl : box.querySelector(":scope > .agenda__label"));
   if (heute && kopfEl) {
     waldZeichnen(kopfEl, licht);
+    waldDetails(kopfEl, licht);
+    if (anschluss) $("#sternWeiterlesen").onclick = () => sternSheet(gestern);
+    if (licht === "nacht") {
+      const stern = document.createElement("button");
+      stern.id = "seeStern"; stern.type = "button";
+      stern.setAttribute("aria-label", "Speicherpunkt am See öffnen");
+      stern.innerHTML = '<svg aria-hidden="true" viewBox="0 0 36 36"><path fill="currentColor" d="M18 1Q20 15 31 16Q20 19 18 35Q16 19 5 16Q16 15 18 1Z"/><circle fill="#fff" cx="18" cy="16" r="3"/></svg>';
+      stern.onclick = e => { e.stopPropagation(); sternSheet(); };
+      kopfEl.append(stern);
+    }
     if (!kompakt.matches) kopfEl.append(kopfPfote);
     if ($("#waldNacht")) $("#waldNacht").onclick = geheimSheet;
   }
@@ -16471,7 +16664,8 @@ function renderEnergy() {
   $("#energyDay").textContent = DAY_LONG[selectedDayIdx] + ", " + d.getDate() + "." + (d.getMonth() + 1) + ".";
   // v1.32: „Das Wichtigste: …" stand hier ein zweites Mal — dieselbe Karte
   // nennt den Schwerpunkt schon ganz oben („Heute zählt", renderAgenda()).
-  const lowIdx = (d.getDate() + d.getMonth() * 31) % ENERGY_LOW_TEXTE.length;
+  const voll = lvl === "low" && key === iso(new Date()) && tagesAuslastung({key, i:selectedDayIdx}).quote > 1;
+  const lowIdx = voll ? ENERGY_LOW_TEXTE.length-1 : (d.getDate() + d.getMonth() * 31) % (ENERGY_LOW_TEXTE.length-1);
   const nm = nutzerName();
   const lowHtml = ENERGY_LOW_TEXTE[lowIdx].replace("{n}", nm ? ", " + escapeHtml(nm) : "");
   $("#energyHint").innerHTML = lvl === "low" ? lowHtml : ENERGY[lvl || "none"].text;
@@ -18138,6 +18332,9 @@ function signInSheet(mode) {
         "<input class='field' id='inPass' type='password' autocomplete='" +
           (neu ? "new-password" : "current-password") + "' placeholder='" +
           (neu ? "mindestens sechs Zeichen" : "") + "'></div>" +
+        (Store.scope === "local" && sternTage(state).length
+          ? "<label class='sheet__row'><input type='checkbox' id='inSterne'> Lokale Sterne ins Konto kopieren. Vorhandene Tage bleiben erhalten.</label>"
+          : "") +
         "<div id='inMsg' role='status' style='font-size:var(--t-sm);color:var(--text-muted);min-height:18px;line-height:1.5'></div>" +
         "<button type='button' id='inSwap' style='background:none;border:none;padding:6px 0;margin-top:4px;min-height:44px;" +
         "font-size:var(--t-sm);color:var(--text-muted);text-decoration:underline;text-underline-offset:3px'>" +
@@ -18184,7 +18381,7 @@ function signInSheet(mode) {
             }
           } else if (!await Sync.signInPassword(e, p, anfrage.signal)) return;
           close();
-          if (await Sync.afterSignIn()) {
+          if (await Sync.afterSignIn(!!s.querySelector("#inSterne")?.checked)) {
             toast(Sync.status === "ok" ? "Angemeldet — dein Plan ist jetzt überall" : "Angemeldet. Der Abgleich steht noch aus.");
           }
         } catch (err) {
@@ -18548,7 +18745,7 @@ const BACKUP_NAG_DAYS = 14;
 function maybeBackupNag() {
   if (!Store.available || BEISPIEL) return;
   if (Sync.active()) return;
-  const stuff = state.blocks.length + state.tasks.length;
+  const stuff = state.blocks.length + state.tasks.length + sternTage(state).length;
   if (stuff < 8) return;                       // zu wenig, um daran zu hängen
   const now = Date.now();
   const span = BACKUP_NAG_DAYS * 86400000;
@@ -18606,7 +18803,7 @@ function importData() {
           // Sicherung genauso aus wie fuer eine Datei ohne jede erkennbare
           // Wochenplaner-Struktur — obwohl "Ersetzen" direkt daneben steht.
           // hatBereiche unterscheidet die beiden Faelle ehrlich.
-          const keineDaten = !hatBereiche && !(data.blocks || []).length && !(data.tasks || []).length;
+          const keineDaten = !hatBereiche && !(data.blocks || []).length && !(data.tasks || []).length && !sternTage(data).length;
           s.innerHTML =
             "<h2 class='sheet__title'>Sicherung laden</h2>" +
             "<p style='margin:0 0 10px;color:var(--text-muted);font-size:var(--t-body);line-height:1.6'>" +
@@ -18616,6 +18813,7 @@ function importData() {
                 (data.tasks || []).length + " Aufgaben</b>. ") +
             "Aktuell hier: " + state.blocks.length + " Einträge, " + state.tasks.length + " Aufgaben.</p>" +
             "<p style='margin:0 0 4px;color:var(--text-faint);font-size:var(--t-sm);line-height:1.6'>" +
+            (sternTage(data).length || sternTage(state).length ? "Sterne in der Datei: " + sternTage(data).length + " · hier: " + sternTage(state).length + ".<br>" : "") +
             "<b>Zusammenführen</b> behält beides und nimmt bei Unterschieden das Neuere. " +
             "<b>Ersetzen</b> wirft den jetzigen Plan weg — auch auf deinen anderen Geräten.</p>";
           const foot = document.createElement("div");
@@ -18659,7 +18857,7 @@ function mergeStates(mine, theirs) {
     out.tombs[id] = Math.max(out.tombs[id] || 0, theirs.tombs[id] || 0);
   });
 
-  ["blocks", "tasks", "areas", "orte"].forEach(c => {
+  EINTRAGSLISTEN.forEach(c => {
     const byId = new Map();
     (out[c] || []).forEach(r => byId.set(r.id, r));
     (theirs[c] || []).forEach(r => {
@@ -18693,8 +18891,11 @@ function mergeStates(mine, theirs) {
 
   out.days = out.days || {};
   Object.keys(theirs.days || {}).forEach(k => {
-    const m = out.days[k], t = theirs.days[k];
-    if (!m || (t.at || 0) > (m.at || 0)) out.days[k] = t;
+    const m = out.days[k], t = k.startsWith("stern:") ? sternBereinigen(k, theirs.days[k]) : theirs.days[k];
+    if (!t) return;
+    // Unbearbeitete Kopien vom Gerät haben Zeitstempel 0. Auch bei zwei
+    // solchen Kopien bleibt der zuerst im Konto gespeicherte Stern erhalten.
+    if (!m || (t.at || 0) > (m.at || 0) || (k.startsWith("stern:") && !m.at && !t.at)) out.days[k] = t;
   });
   Object.keys(out.days).forEach(k => {
     if ((out.tombs["day:" + k] || 0) > (out.days[k].at || 0)) delete out.days[k];
@@ -18707,9 +18908,10 @@ function mergeStates(mine, theirs) {
   if (!out.profile.at && !out.profile.name && theirs.profile?.name) out.profile.name = theirs.profile.name;
   out.backupAt = Math.max(out.backupAt || 0, theirs.backupAt || 0);
 
-  // Grabsteine älter als ein halbes Jahr wegräumen
+  // Grabsteine nach einem halben Jahr aufräumen. Bei persönlichen Sternen
+  // die reine Datumsmarkierung behalten, auch wenn ein Gerät länger offline ist.
   const cutoff = Date.now() - 180 * 86400000;
-  Object.keys(out.tombs).forEach(id => { if (out.tombs[id] < cutoff) delete out.tombs[id]; });
+  Object.keys(out.tombs).forEach(id => { if (!id.startsWith("day:stern:") && out.tombs[id] < cutoff) delete out.tombs[id]; });
   // Ein „doch nicht erledigt" muss nur so lange bleiben, wie es ein älteres
   // „erledigt" auf einem anderen Gerät überstimmen können muss.
   Object.keys(out.erledigt).forEach(k => {
@@ -18953,9 +19155,9 @@ const Sync = (() => {
         // Wenn alle Einträge schon auf dem Server sind, dessen Reihenfolge
         // übernehmen. Sonst senden A und B nach konkurrierendem Anlegen
         // bei jedem Gerätewechsel dieselben Inhalte in anderer Reihenfolge.
-        for (const k of ["blocks", "tasks", "areas", "orte"]) {
+        for (const k of EINTRAGSLISTEN) {
           if (!Array.isArray(remote[k]) || remote[k].length !== merged[k].length) continue;
-          const position = new Map(remote[k].map((r, i) => [r.id, i]));
+          const position = new Map(remote[k].map((r, i) => [r?.id, i]));
           if (merged[k].every(r => position.has(r.id))) {
             merged[k].sort((a, b) => position.get(a.id) - position.get(b.id));
           }
@@ -19055,6 +19257,22 @@ const Sync = (() => {
     Store.setScope(session.user_id);
     const own = Store.load();
     const basis = own || (adopt && lokal ? mergeStates(state, Store.loadScope("local")) : null);
+    if (adopt && lokal && basis) {
+      // Persönliche Notizen und lokale Löschungen nie ungefragt einem
+      // Konto zuordnen. Das lokale Original bleibt nach Abmeldung verfügbar.
+      if (!own) {
+        for (const k of sternTage(basis)) delete basis.days[k];
+        for (const id of Object.keys(basis.tombs || {})) if (id.startsWith("day:stern:")) delete basis.tombs[id];
+      }
+      if (opts.sterne) {
+        basis.days ||= {};
+        // Niedrigster Zeitstempel. Ein vorhandener Stern im Konto gewinnt
+        // beim ersten Abgleich, auch wenn er noch nicht auf diesem Gerät ist.
+        for (const k of sternTage(state)) {
+          if (!basis.days[k] && !basis.tombs?.["day:" + k]) basis.days[k] = { ...state.days[k], at:0 };
+        }
+      }
+    }
     standWechseln(startStand(basis));
     Store.save(state);
     renderAll();
@@ -19064,7 +19282,7 @@ const Sync = (() => {
 
   return {
     configured, active, signInPassword, signUp, signOut, pull, push, boot,
-    afterSignIn: () => boot({ adopt: true }),
+    afterSignIn: (sterne = false) => boot({ adopt:true, sterne }),
     get status() { return status; },
     get email() { return session && session.email; },
     retryPending, dialogZu
@@ -19512,7 +19730,9 @@ const GEHEIM_PLAYLIST_ID = "77s5XxTYzzIx4piW1nVIbb";
 const GEHEIM_SPOTIFY_URL = "https://open.spotify.com/playlist/" + GEHEIM_PLAYLIST_ID;
 const GEHEIM_SPRUECHE = [
   "Altes darf heute vor der Tür bleiben. Du schuldest niemandem Perfektion.",
-  "Kurze Wintertage, kalte Luft — schon 10 Minuten echtes Licht sind ein Gewinn.",
+  [11,0,1].includes(new Date().getMonth())
+    ? "Kurze Wintertage, kalte Luft — schon 10 Minuten echtes Licht sind ein Gewinn."
+    : "Wenn du magst, geh mit dem Kaffee kurz vor die Tür. Ich bewache derweil den Kalender.",
   "Sich selbst zu verzeihen gehört genau so in den Plan wie alles andere.",
   "Regel 1 für schwere Tage: Erst einen guten Kaffee in Ruhe austrinken.",
   "Miau. Die kleine graue Katze genehmigt dir jetzt offiziell eine Schnurrpause.",
@@ -19520,9 +19740,201 @@ const GEHEIM_SPRUECHE = [
   "Selbst ein Glurak spuckt nicht jeden Tag Feuer. Manchmal reicht ein kleiner Funke.",
   "Kleine Schritte zählen genauso wie große Entwicklungen. Sei lieb zu dir.",
   "Jeden Tag ein kleines bisschen freundlicher zu dir selbst als gestern.",
-  "Kopfhörer auf, 150 BPM rein — manchmal spült ein einziger Track den Kopf frei."
+  "Kopfhörer auf, 150 BPM rein — manchmal spült ein einziger Track den Kopf frei.",
+  "Nachtara hat seine eigene Art, im Dunkeln zu leuchten. Du auch.",
+  "Heute bleibe ich Evoli. Entscheidungen über meine nächste Entwicklung bitte erst nach dem Kaffee.",
+  "Glurak hat für heute genug Feuer gemacht. Die letzte Kerze kriegen wir auch mit einem Streichholz an.",
+  "Für heute ist gespeichert. Du darfst den Controller aus der Hand legen.",
+  "Der schönste Ort zwischen zwei Welten? Mit den Füßen im Wasser und einem Eis in der Hand.",
+  "Du musst heute nicht jede Tür aufschließen. Die Schlüssel passen auch morgen noch.",
+  "Die Eule hat geschrieben. Doppelstunde Ausruhen, Anwesenheit dringend empfohlen.",
+  "Dein Brief aus Hogwarts ist wohl noch unterwegs. Ich hab schon mal Tee aufgesetzt.",
+  "Manchmal braucht man einfach den richtigen Drop.",
+  "Kopf voll? Such dir einen Song aus. Bis zum letzten Beat musst du nirgendwo anders sein.",
+  "Vielleicht warst du heute für jemanden der schönste Teil des Tages und hast es gar nicht bemerkt.",
+  "Du darfst einen schönen Tag haben, auch wenn gestern etwas liegen geblieben ist."
 ];
 let geheimSpruchIdx = -1;
+/* Ein persönlicher Speicherpunkt pro Kalendertag, unabhängig von Plänen
+   und Häkchen. Der Himmel zeigt je sieben Tage mit einem Stern. */
+function sternAm(tag) {
+  return state.days["stern:" + tag];
+}
+
+function sternKlang() {
+  // Vier eigene Töne, nur auf Wunsch. Der bestehende Audiokontext
+  // wird beim Schließen und beim Wechsel der App wieder angehalten.
+  fokusKlangStop();
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) throw new Error();
+    const ctx = fokusKlangCtx ||= new AC();
+    const stimmen = [];
+    const stop = () => {
+      for (const ton of stimmen) { ton.onended = null; ton.stop(); ton.disconnect(); }
+    };
+    fokusKlangStopRef = stop;
+    ctx.resume().catch(() => { if (fokusKlangStopRef === stop) fokusKlangStop(); });
+    [293.66, 440, 659.25, 739.99].forEach((hz, i) => {
+      const t = ctx.currentTime + i * .29;
+      for (const faktor of [1, 2.003]) {
+        const ton = ctx.createOscillator(), laut = ctx.createGain();
+        ton.frequency.value = hz * faktor;
+        laut.gain.setValueAtTime(0, t);
+        laut.gain.linearRampToValueAtTime((faktor === 1 ? .085 : .016) * (1 - i * .1), t + .025);
+        laut.gain.exponentialRampToValueAtTime(.0001, t + (faktor === 1 ? 1.65 : .55));
+        ton.connect(laut).connect(ctx.destination);
+        stimmen.push(ton);
+        if (i === 3 && faktor === 1) ton.onended = () => {
+          if (fokusKlangStopRef === stop) fokusKlangStop();
+        };
+        ton.start(t); ton.stop(t + 1.7);
+      }
+    });
+  } catch { fokusKlangStop(); toast("Der Klang ist auf diesem Gerät nicht verfügbar."); }
+}
+
+function sternSheet(start) {
+  modal((s, close) => {
+    let heute = iso(new Date());
+    const konto = Store.scope;
+    let tag = start || heute;
+    const datum = key => new Date(key + "T12:00:00").toLocaleDateString("de-DE", { day:"numeric", month:"long", year:"numeric" });
+    const punkte = [[12,60],[24,27],[40,48],[55,20],[66,55],[82,32],[89,70]];
+    const titel = key => key === heute ? "Heute" : datum(key);
+    const drin = id => s.querySelector("#" + id);
+    s.classList.add("sternblatt");
+    s.innerHTML = `
+      <div class="sternkopf"><h2 class="sheet__title" id="sternTitel">Speicherpunkt</h2>
+        <button type="button" class="btn btn--ghost btn--sm" id="sternTon" aria-label="Sternenklang abspielen">♫ Klang</button></div>
+      <div id="sternHimmel" role="group" aria-label="Dein Sternbild"></div>
+      <div class="sternleiste">
+        <button id="sternVor" class="btn btn--icon btn--ghost" aria-label="Vorheriger Stern">‹</button>
+        <b id="sternDatum" aria-live="polite"></b>
+        <button id="sternNach" class="btn btn--icon btn--ghost" aria-label="Nächster Stern">›</button>
+      </div>
+      <p class="sternHinweis" id="sternRuhe" role="status"></p>
+      <label class="label" for="sternMoment">Was möchtest du behalten?</label>
+      <textarea class="field" rows="2" maxlength="180" id="sternMoment" placeholder="Ein Satz, wenn du magst."></textarea>
+      <label class="label" for="sternWeiter" id="sternWeiterTitel"></label>
+      <input class="field" id="sternWeiter" maxlength="180" placeholder="Ein kleiner erster Schritt (optional)">
+      <p class="sternHinweis" id="sternSpeicher"></p>
+      <div class="sternOptionen"><button type="button" id="sternHeute" class="btn btn--sm btn--ghost">Zu heute</button>
+        <button type="button" id="sternEntfernen" class="btn btn--sm btn--ghost">Stern löschen</button></div>
+      <div class="sheet__foot"><button id="sternZu" class="btn">Schließen</button><span class="spacer"></span>
+        <button id="sternSetzen" class="btn btn--primary"></button></div>`;
+    const himmel = drin("sternHimmel"), moment = drin("sternMoment"), weiter = drin("sternWeiter");
+    const ton = drin("sternTon");
+    ton.onclick = sternKlang;
+    modalOnCancel = fokusKlangStop;
+    drin("sternSpeicher").textContent = BEISPIEL ? "In der Beispielwoche bleiben Sterne bis zum Neuladen." :
+      Store.scope === "local" ? "Auf diesem Gerät und in der Sicherung. Beim Anmelden kannst du die Sterne ins Konto kopieren." :
+      "Für alle deine Pläne. Sterne werden im Konto abgeglichen und gesichert. Planlinks enthalten sie nicht.";
+    // Die heutige freie Stelle ist immer erreichbar, auch vor dem ersten Eintrag.
+    const reihe = () => [...new Set([heute, ...sternTage(state).map(k => k.slice(6))])].sort();
+    let original;
+    const anders = () => moment.value.trim() !== (original?.moment || "") || weiter.value.trim() !== (original?.weiter || "");
+    const wechseln = key => {
+      if (!key || key === tag) return;
+      if (anders()) {
+        confirmSheet("Eingabe verwerfen?", "Deine Änderungen sind noch nicht gespeichert.", "Verwerfen",
+          () => zeigen(key, true), {push:true});
+      } else zeigen(key, true);
+    };
+    const knoepfe = () => {
+      const fertig = original && !anders();
+      drin("sternZu").hidden = !!fertig;
+      drin("sternSetzen").textContent = fertig ? "Fertig" : original ? "Speichern" : "Stern setzen";
+    };
+    moment.oninput = weiter.oninput = knoepfe;
+    function zeigen(key, fokussieren = false) {
+      tag = key;
+      original = sternAm(tag);
+      const tage = reihe(), pos = tage.indexOf(key);
+      const ende = tage.length - Math.floor((tage.length - pos - 1) / punkte.length) * punkte.length;
+      const seite = tage.slice(Math.max(0, ende - punkte.length), ende);
+      const ort = i => punkte[(i + 3) % punkte.length];
+      // Die Verbindungslinien folgen der räumlichen Reihenfolge der Sterne.
+      const linie = seite.map((d,i) => sternAm(d) && ort(i)).filter(Boolean).sort((a,b) => a[0]-b[0]);
+      const funken = Array.from({length:62}, (_,i) => '<circle cx="' + (i*149%397) + '" cy="' +
+        (i*i*31%151) + '" r="' + (i%3 ? .7 : 1.2) + '" opacity="' + (.24+i%5*.12) + '"/>').join("");
+      himmel.innerHTML = '<svg aria-hidden="true" viewBox="0 0 400 160" preserveAspectRatio="none">' +
+        '<g fill="#fff3cd">' + funken + '</g><path fill="#57618b" opacity=".7" d="M0 94L41 124 78 106 155 139 190 131 263 147 338 110 358 117 400 93V160H0Z"/>' +
+        '<path fill="#182943" d="M0 113Q96 160 204 148T400 110V160H0Z"/>' +
+        '<path fill="#9dabbf" d="M130 149Q200 144 267 149L221 152 249 155H149L174 153Z"/>' +
+        '<polyline fill="none" stroke="#ffe0a2" stroke-opacity=".55" stroke-dasharray="3 4" points="' +
+        linie.map(([x,y]) => x*4 + "," + y*1.6).join(" ") + '"/></svg>';
+      seite.forEach((d,i) => {
+        const b = document.createElement("button"), [x,y] = ort(i);
+        b.type = "button";
+        b.style.left = x + "%"; b.style.top = y + "%";
+        b.setAttribute("aria-label", sternAm(d) ? "Stern vom " + datum(d) : "Vorschau für heute");
+        b.setAttribute("aria-pressed", String(d === key));
+        b.textContent = sternAm(d) ? "✦" : "☆";
+        b.onclick = () => wechseln(d);
+        himmel.append(b);
+      });
+      drin("sternDatum").textContent = titel(key);
+      drin("sternVor").disabled = pos <= 0;
+      drin("sternNach").disabled = pos === tage.length - 1;
+      drin("sternVor").onclick = () => wechseln(tage[pos-1]);
+      drin("sternNach").onclick = () => wechseln(tage[pos+1]);
+      drin("sternHeute").hidden = tag === heute;
+      drin("sternEntfernen").hidden = !original;
+      drin("sternRuhe").textContent = original ? "Speicherpunkt erreicht. Deine Reise geht weiter." :
+        "Auch wenn noch etwas offen ist, darf dein Tag hier enden. Ein Stern reicht, ganz ohne Worte.";
+      moment.value = original?.moment || "";
+      weiter.value = original?.weiter || "";
+      const folge = iso(addDays(new Date(key + "T12:00:00"), 1));
+      drin("sternWeiterTitel").textContent = tag === heute ? "Morgen weiter mit" : "Weiter am " + datum(folge);
+      knoepfe();
+      if (fokussieren) himmel.querySelector('[aria-pressed=true]').focus({ preventScroll:true });
+    }
+    const gueltig = () => {
+      if (konto === Store.scope && sternAm(tag) === original) return true;
+      close(); toast("Die Planerdaten haben sich geändert. Bitte öffne den Speicherpunkt erneut.");
+      return false;
+    };
+    drin("sternHeute").onclick = () => wechseln(heute);
+    s.parentElement.abbrechen = drin("sternZu").onclick = () => {
+      if (!anders()) return close();
+      confirmSheet("Eingabe verwerfen?", "Deine Änderungen sind noch nicht gespeichert.", "Verwerfen", close, {push:true});
+    };
+    drin("sternEntfernen").onclick = () => confirmSheet("Stern löschen?",
+      "Der Moment und der zugehörige erste Schritt werden entfernt.", "Löschen", () => {
+        if (!gueltig()) return;
+        delete state.days["stern:" + tag];
+        save(); renderAgenda(); close();
+        toastUndo("Stern entfernt");
+      }, {push:true});
+    drin("sternSetzen").onclick = () => {
+      if (!gueltig()) return;
+      if (original && !anders()) return close();
+      if (heute !== iso(new Date()) && tag === heute) {
+        confirmSheet("Ein neuer Tag hat begonnen", "Dein Text gehört noch zum " + datum(tag) + ". Für diesen Tag speichern?",
+          "Speichern", speichern, {push:true, positiv:true});
+      } else speichern();
+    };
+    function speichern() {
+      if (!gueltig()) return;
+      heute = iso(new Date());
+      const eintrag = original || {};
+      eintrag.moment = moment.value.trim();
+      eintrag.weiter = weiter.value.trim();
+      if (!original) state.days["stern:" + tag] = eintrag;
+      save();
+      renderAgenda();
+      zeigen(tag, true);
+      s.scrollTop = 0;
+      if (!Store.available || Store.full) drin("sternRuhe").textContent = "Speichern auf diesem Gerät ist gerade nicht möglich.";
+      else if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        himmel.querySelector('[aria-pressed=true]').animate([{filter:"brightness(2)",opacity:.4},{filter:"brightness(1)",opacity:1}], {duration:850});
+      }
+    }
+    zeigen(tag);
+  }, { fokus:"#sternTon" });
+}
+
 function geheimStartspruch() {
   // Den letzten Einstieg auch nach einem Neustart aussparen. Beim erneuten
   // Öffnen außerdem den zuletzt angetippten Spruch überspringen.
@@ -19535,10 +19947,63 @@ function geheimStartspruch() {
   try { localStorage.setItem(key, String(idx)); } catch {}
   return idx;
 }
+function katzenZeit(d = new Date()) {
+  const feier = d.getMonth() === 11 && d.getDate() >= 24 && d.getDate() <= 26;
+  if (feier) return "fest";
+  if (d.getDay() === 5) return "freitag";
+  return tageslicht(d);
+}
+function katzenExtras(art) {
+  if (art === "freitag") return `<g stroke="#252b41" stroke-width="4">
+    <path d="M22 64C11 -10 167 -13 158 65" fill="none" stroke="#262c40" stroke-width="11"/>
+    <path d="M22 64C11 -10 167 -13 158 65" fill="none" stroke="#92bbda" stroke-width="5"/>
+    <g fill="#568a9e"><rect x="11" y="52" width="21" height="37" rx="9" transform="rotate(-8 21 70)"/><rect x="148" y="52" width="21" height="37" rx="9" transform="rotate(8 158 70)"/></g>
+    <path d="M18 61v14m144-14v14" stroke="#cfedf3"/></g>`;
+  if (art === "fest") return `<path d="M30 33Q66 -6 157 6L181 45Q159 29 136 32Z" fill="#c34349"/>
+    <path d="M31 25Q89 8 151 25Q160 34 148 41Q91 24 30 41Q20 36 31 25Z" fill="#fff5dc"/>
+    <circle cx="181" cy="45" r="13" fill="#fff5dc"/>`;
+  if (art === "abend" || art === "nacht") return `<g stroke="#34334d" stroke-width="3">
+    <path d="M26 112Q33 102 49 108Q91 128 144 106Q162 99 167 119L161 140Q90 148 24 141Z" fill="#7883b7"/>
+    <path d="M31 114Q85 138 161 113" stroke="#c3c6ec" stroke-width="6" fill="none"/>
+    <path d="M63 128l2 5 5 2-5 2-2 4-2-4-5-2 5-2ZM115 130l2 4 5 1-5 2-2 4-2-4-4-2 4-1Z" fill="#ffe5a0" stroke="none"/>
+    <path d="M44 120q5-13 18-3l1 7q-20 1-19-4ZM120 119q5-12 18-4l1 6q-18 4-19-2Z" fill="#f3edf0"/></g>`;
+  return "";
+}
+
+function katzeStreicheln(karte) {
+  const katze = karte.querySelector("#katzeSvg");
+  const hinweis = karte.querySelector(".geheim__hinweis");
+  const normal = hinweis.textContent;
+  let start, streicheln = false, tipps = 0;
+  katze.onpointerdown = e => {
+    start = {x:e.clientX, y:e.clientY};
+    streicheln = false;
+  };
+  katze.onpointermove = e => {
+    if (!start || Math.abs(e.clientX-start.x) < 14 || Math.abs(e.clientY-start.y) > 24) return;
+    streicheln = true;
+    katze.classList.add("gestreichelt");
+    hinweis.textContent = "Mrrrr. Diese Pause zählt für uns beide.";
+  };
+  const ende = () => { start = null; katze.classList.remove("gestreichelt"); };
+  katze.onpointercancel = katze.onpointerleave = katze.onpointerup = ende;
+  karte.onclick = e => {
+    if (streicheln && e.detail && katze.contains(e.target)) { streicheln = false; return; }
+    geheimSpruchIdx = (geheimSpruchIdx + 1) % GEHEIM_SPRUECHE.length;
+    karte.querySelector("#geheimSpruch").textContent = GEHEIM_SPRUECHE[geheimSpruchIdx];
+    hinweis.textContent = ++tipps % 7 === 0 ? "Siebenmal getippt. Ich stelle ab jetzt Kaffee in Rechnung." : normal;
+    katze.classList.remove("is-schnurr", "heiss");
+    void katze.offsetWidth;
+    katze.classList.add("is-schnurr");
+    if (e.target.closest(".katze-kaffee")) katze.classList.add("heiss");
+  };
+}
+
 /* Eigene kleine Kaffeekatze. Nur die große Fassung bekommt die ID
    zum Schnurren. So kann die Nachtkarte unter dem Blatt stehen bleiben. */
 function kaffeeKatze(klein = false) {
-  return `<svg class="katze-svg kaffeekatze${klein ? " kaffeekatze--klein" : ""}"${klein ? "" : ' id="katzeSvg"'}
+  const art = katzenZeit();
+  return `<svg data-zeit="${art}" class="katze-svg kaffeekatze${klein ? " kaffeekatze--klein" : ""}"${klein ? "" : ' id="katzeSvg"'}
       viewBox="0 0 202 156" aria-hidden="true" focusable="false">
     <ellipse cx="104" cy="142" rx="76" ry="7" stroke="none" fill="#222b37" opacity=".14"/>
     <g class="katze-schwanz">
@@ -19577,6 +20042,7 @@ function kaffeeKatze(klein = false) {
         <path stroke="#ffb5a2" d="M106 69l7-7m1 11 11-11"/>
       </g>
     </g>
+    <g class="katze-kaffee">
     <g class="katze-dampf" fill="none" stroke-width="3">
       <path d="M68 90c-3-5-12-1-10-13"/><path d="M76 87c1-5-7-6-7-10"/>
     </g>
@@ -19590,6 +20056,8 @@ function kaffeeKatze(klein = false) {
       <path d="M45 133c5-12 31-9 29 3-1 7-23 7-28 4q-3-2-1-7Zm62 1c1-11 26-11 28 1 2 8-22 9-27 4Z"/>
     </g>
     <path stroke-width="2.4" d="M68 111l4 2m-6 3 5 2m39-5 4-2m-4 7 5-2m-61 20v5m8-5v5m57-5v5m7-5v5"/>
+    </g>
+    ${katzenExtras(art)}
     <g fill="#ffca70" stroke="none">
       <path d="M12 38q0 8 8 9-7 1-8 9-1-8-8-9 7-1 8-9Z"/>
       <path d="M174 21q1 13 12 14-10 2-12 14-2-12-12-14 11-1 12-14Z"/>
@@ -19879,14 +20347,14 @@ function geheimSheet() {
     s.classList.add("geheim");
     const nm = nutzerName();
     geheimSpruchIdx = geheimStartspruch();
-    const spruch = () => GEHEIM_SPRUECHE[geheimSpruchIdx];
     s.innerHTML =
       "<h2 class='sheet__title'>" + escapeHtml(nm ? "Kleiner Geheimpunkt für " + nm : "Kleiner Geheimpunkt") + "</h2>" +
       "<button type='button' class='geheim__karte' id='geheimKarte'>" +
         kaffeeKatze() +
-        "<p class='geheim__spruch' id='geheimSpruch' aria-live='polite'>" + escapeHtml(spruch()) + "</p>" +
+        "<p class='geheim__spruch' id='geheimSpruch' aria-live='polite'>" + escapeHtml(GEHEIM_SPRUECHE[geheimSpruchIdx]) + "</p>" +
         "<p class='geheim__hinweis'>Auf die graue Katze tippen für den nächsten Gedanken</p>" +
       "</button>" +
+      "<button type='button' class='btn' id='sternZugang'>✦ &nbsp; Speicherpunkt &amp; Sternbild</button>" +
       "<div class='geheim__eq' aria-hidden='true'>" +
         [0, 1, 2, 3, 4, 5, 6].map(i => "<i style='--bi:" + i + "'></i>").join("") +
       "</div>" +
@@ -19896,14 +20364,8 @@ function geheimSheet() {
       "</div>" +
       "<a class='geheim__link' id='geheimDatei' download='Waldlicht-Espresso-200.wav' hidden>Kurz-Rave als WAV speichern</a>" +
       "<div class='geheim__player' id='geheimPlayer' hidden></div>";
-    s.querySelector("#geheimKarte").onclick = () => {
-      geheimSpruchIdx = (geheimSpruchIdx + 1) % GEHEIM_SPRUECHE.length;
-      s.querySelector("#geheimSpruch").textContent = spruch();
-      const k = s.querySelector("#katzeSvg");
-      k.classList.remove("is-schnurr");
-      void k.offsetWidth;
-      k.classList.add("is-schnurr");
-    };
+    s.querySelector("#sternZugang").onclick = () => sternSheet();
+    katzeStreicheln(s.querySelector("#geheimKarte"));
     const datei = s.querySelector("#geheimDatei");
     const dateiEntfernen = () => {
       if (datei.hasAttribute("href")) URL.revokeObjectURL(datei.href);
