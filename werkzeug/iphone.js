@@ -180,8 +180,8 @@ const beispiel = () => {
     ok(grid.height >= 200, 'Raster ist mindestens 200 px hoch (' + Math.round(grid.height) + ' px, vorher 35 px)');
     const inKopf = await p.evaluate(() => document.getElementById('sugBar').parentElement.classList.contains('topbar') && document.body.dataset.sugoben === '1');
     ok(inKopf, 'Vorschläge stehen als Pille in der Kopfzeile');
-    const sug = await rect(p, '#sugBar'), nav = await rect(p, '.weeknav'), monat = await rect(p, '#monthBtn');
-    ok(sug && schnitt(sug, nav) === 0 && schnitt(sug, monat) === 0 && sug.bottom <= kopf.bottom, 'die Pille überdeckt weder Wochennavigation noch Monatssymbol');
+    const sug = await rect(p, '#sugBar'), nav = await rect(p, '.weeknav'), symbol = await rect(p, '#weekLabel .weeknav__icon');
+    ok(sug && schnitt(sug, nav) === 0 && symbol && schnitt(sug, symbol) === 0 && sug.bottom <= kopf.bottom, 'die Pille überdeckt weder Wochennavigation noch Kalendersymbol');
     const band = await rect(p, '#looseBand');
     ok(!band || band.bottom <= 393 - 21 + 0.5, 'Abendband endet über dem Home-Indikator');
     const fuss = await p.evaluate(() => [getComputedStyle(document.body).getPropertyValue('--fussleiste'), getComputedStyle(document.body).getPropertyValue('--fuss-oben')]);

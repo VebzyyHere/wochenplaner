@@ -98,7 +98,7 @@ const ok = (bed, txt) => { console.log((bed ? '   OK    ' : '   FEHLER ') + txt)
   ok(b.sichtbar && b.segmente === 3, 'b) Balken sichtbar mit 3 Segmenten');
   ok(Math.abs(b.kopfH - 56) < 1, 'b) Rasterkopf bleibt 56 px hoch (ist ' + b.kopfH + ')');
   ok(b.links >= b.h1Rechts && b.rechts <= b.addLinks, 'b) steht zwischen Titel und „+ Eintrag", ohne Ueberlappung');
-  ok(/^7,5 h verplant · [\d,]+ h frei$/.test(b.text), 'b) Text: „' + b.text + '"');
+  ok(/^7,5 h verplant · [\d,]+ h frei im Plan$/.test(b.text), 'b) Text: „' + b.text + '"');
   ok(b.barVersteckt === 'true' && b.namen.every(n => b.label.includes(n)) && b.label.includes('7,5 h verplant'), 'b) aria-label nennt Summe und alle Bereiche');
 
   console.log('=== c) Leere Woche ===');

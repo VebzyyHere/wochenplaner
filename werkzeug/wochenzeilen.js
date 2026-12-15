@@ -45,39 +45,13 @@ const { kalender } = require('./bedienung.cjs');
       vermessen — hier ohne ::before-Kniff nötig, die Zeile ist ohnehin
       deutlich über 44px hoch).
 
-   Ab hier Stufe M3 ("Der Zoom schließt sich"):
-   h) Titel-Tipp (#freizeitTitel, jetzt ein echter <button>, 44px,
-      aria-label "Monatsübersicht öffnen") zoomt raus: schließt das
-      Wochen-Blatt, öffnet monatSheet() im Monat der ZULETZT HIER
-      gezeigten Woche (per ‹ vorher eigens in den Nachbarmonat Juli
-      geblättert — sonst wäre der Unterschied zum Monat von anchor, der
-      die ganze Zeit auf August/3.8. stehen bleibt, gar nicht zu sehen).
+   h) Der Monatsknopf öffnet den zur angezeigten Woche gehörigen Monat.
    i) freizeitSheet(startMontag): öffnet direkt in der übergebenen Woche
       (nicht der von anchor), ‹/› blättern von dort aus weiter, anchor
       bleibt unbewegt.
    j) Das Gesicht übersteht den ganzen Zoom-Rundweg: Belegt wählen →
-      Titel-Tipp (Monat) → KW-Tipp zurück (Woche) → weiterhin Belegt, kein
+      Monatswechsel (Monat) → KW-Tipp zurück (Woche) → weiterhin Belegt, kein
       stiller Rücksprung auf Frei.
-
-   Rot-Beweis: `git stash push -- index.html` gegen HEAD (vor Stufe M2),
-   Skript erneut laufen lassen — a) findet keinen Umschalter/keine
-   Chips, b) findet weder Belegt-Chip noch .wochenzeile (Klick auf ein
-   nicht vorhandenes Element wird darum übersprungen, nicht versucht),
-   d) hat ohne Belegt-Gesicht keine Zeile zum Antippen. Defensiv gegen
-   diesen Fall gebaut (Existenzprüfung vor jedem Klick/Zugriff), damit
-   das Skript beim alten Stand FEHLER-Zeilen schreibt statt an einer
-   nicht abgefangenen Exception zu zerschellen (Stil wie monat.js).
-   `git stash pop` stellt den Stand danach wieder her.
-
-   Stufe M3 (h–j): eigener Rot-Beweis gegen den NEUEN HEAD (68b0541 — M1/M2
-   schon enthalten, nur M3 fehlt noch). `git stash push -- index.html`,
-   Skript erneut laufen lassen: h) #freizeitTitel ist noch ein <h2>, kein
-   <button> — der Klick darauf tut nichts, das Monatsblatt bleibt zu; i)
-   freizeitSheet() kennt noch keinen Startparameter, öffnet immer bei
-   anchor statt bei der übergebenen Woche; j) ist ohne h)/i) hinfällig —
-   der KW-Tipp auf die aktuelle Woche springt im Monatsblatt noch in den
-   Plan statt zurück ins Wochen-Blatt, das Gesicht hat also gar keinen
-   Rundweg zu überstehen. `git stash pop` stellt den Stand danach wieder her.
 
    Stil wie freiwoche.js/monat.js: eine Chromium-Seite (iPhone SE),
    deutsche Ausgabe, Exit 1 bei Fehlern.
@@ -178,7 +152,7 @@ async function fixtureAufbauen(p) {
     };
   });
   console.log('   ' + JSON.stringify(a1));
-  ok(a1.titel === 'Frei diese Woche', 'a) Titel "Frei diese Woche" beim Öffnen (war ' + JSON.stringify(a1.titel) + ')');
+  ok(a1.titel === 'KW 32 3.–9. August 2026', 'a) Titel "KW 32 3.–9. August 2026" beim Öffnen (war ' + JSON.stringify(a1.titel) + ')');
   ok(a1.chipTexte.length === 2 && a1.chipTexte[0] === 'Frei' && a1.chipTexte[1] === 'Belegt',
     'a) zwei Chips "Frei"/"Belegt" (' + JSON.stringify(a1.chipTexte) + ')');
   ok(a1.chipPressed[0] === 'true' && a1.chipPressed[1] === 'false',
@@ -204,7 +178,7 @@ async function fixtureAufbauen(p) {
       titel: document.querySelector('.sheet__title').textContent,
       freizeitrowsVersteckt: document.getElementById('freizeitListe').hidden
     }));
-    ok(b1.titel === 'Diese Woche', 'b) Titel "Diese Woche" (ohne "Frei") (war ' + JSON.stringify(b1.titel) + ')');
+    ok(b1.titel === 'KW 32 3.–9. August 2026', 'b) Titel "KW 32 3.–9. August 2026" (ohne "Frei") (war ' + JSON.stringify(b1.titel) + ')');
     ok(b1.freizeitrowsVersteckt === true, 'b) das Frei-Gesicht (#freizeitListe) ist jetzt versteckt');
 
     // ---- Montag: nur die Arbeit-Serie -- exakt positioniertes Segment.
@@ -364,7 +338,7 @@ async function fixtureAufbauen(p) {
       chipPressedBelegt: document.querySelectorAll('#gesichtUmschalter .chip')[1].getAttribute('aria-pressed')
     }));
     console.log('   nach ›: ' + JSON.stringify(nachNext));
-    ok(nachNext.titel === 'Nächste Woche', 'e) Titel folgt derselben Relativ-Logik im Belegt-Gesicht (' + JSON.stringify(nachNext.titel) + ')');
+    ok(nachNext.titel === 'KW 33 10.–16. August 2026', 'e) Titel bleibt datiert im Belegt-Gesicht (' + JSON.stringify(nachNext.titel) + ')');
     ok(nachNext.zeigtBelegt, 'e) Belegt-Gesicht bleibt nach ›  aktiv (kein Rücksprung auf Frei)');
     ok(nachNext.chipPressedBelegt === 'true', 'e) "Belegt"-Chip bleibt aria-pressed=true');
 
@@ -386,7 +360,7 @@ async function fixtureAufbauen(p) {
       };
     });
     console.log('   zurück auf Frei: ' + JSON.stringify(zurueckFrei));
-    ok(zurueckFrei.titel === 'Frei diese Woche', 'e) Titel wieder wortgleich "Frei diese Woche" (' + JSON.stringify(zurueckFrei.titel) + ')');
+    ok(zurueckFrei.titel === 'KW 32 3.–9. August 2026', 'e) Titel wieder wortgleich "KW 32 3.–9. August 2026" (' + JSON.stringify(zurueckFrei.titel) + ')');
     ok(zurueckFrei.anzahl === 7, 'e) weiterhin sieben .freizeitrow-Zeilen (' + zurueckFrei.anzahl + ')');
     ok(!!zurueckFrei.moKlasse && zurueckFrei.moKlasse.includes('is-vorbei'), 'e) Montag ist weiterhin "vorbei" (' + zurueckFrei.moKlasse + ')');
     ok(!!zurueckFrei.miKlasse && zurueckFrei.miKlasse.includes('is-heute'), 'e) Mittwoch ist weiterhin "· heute" (' + zurueckFrei.miKlasse + ')');
@@ -456,9 +430,9 @@ async function fixtureAufbauen(p) {
     ok(d1.mview === 'plan', 'd) body[data-mview] ist "plan" (war ' + JSON.stringify(d1.mview) + ')');
   }
 
-  /* ---- h) Titel-Tipp zoomt raus: Monatsblatt im Monat der zuletzt ------
+  /* ---- h) Monatswechsel zoomt raus: Monatsblatt im Monat der zuletzt ------
      gezeigten Woche (Stufe M3.1) -------------------------------------- */
-  console.log('\n=== h) Titel-Tipp zoomt raus: Monatsblatt im Monat der zuletzt gezeigten Woche ===');
+  console.log('\n=== h) Monatswechsel zoomt raus: Monatsblatt im Monat der zuletzt gezeigten Woche ===');
   await fixtureAufbauen(p);
   // Block f) davor lässt bewusst "Belegt" aktiv (prüft dort die Persistenz)
   // — h)/i) drehen sich um den Zoom-Mechanismus, nicht ums Gesicht, darum
@@ -469,16 +443,13 @@ async function fixtureAufbauen(p) {
   await p.click('#weekLabel');
   await p.waitForTimeout(300);
   const h0 = await p.evaluate(() => {
-    const el = document.getElementById('freizeitTitel');
-    return { tag: el.tagName, ariaLabel: el.getAttribute('aria-label'),
-      // offsetHeight statt getBoundingClientRect(): 300 ms nach dem Oeffnen federt das Blatt noch
-      // (translateY mit krummem Wert), das Rechteck misst dann mal 43,99999 px statt 44.
-      hoehe: el.offsetHeight };
+    const el = document.getElementById('monthBtn');
+    return { tag: el.tagName, ariaLabel: el.textContent, hoehe: el.offsetHeight };
   });
-  ok(h0.tag === 'BUTTON', 'h) #freizeitTitel ist ein echter <button> (' + h0.tag + ')');
-  ok(h0.ariaLabel === 'Monatsübersicht öffnen', 'h) aria-label "Monatsübersicht öffnen" (war ' + JSON.stringify(h0.ariaLabel) + ')');
-  ok(h0.hoehe >= 44, 'h) #freizeitTitel erreicht die 44px-Trefferfläche (' + Math.round(h0.hoehe) + 'px)');
-
+  ok(h0.tag === 'BUTTON', 'h) Der Monatswechsel ist ein echter Knopf');
+  ok(h0.ariaLabel === 'Monat', 'h) Die Ansicht heißt Monat');
+  ok(h0.hoehe >= 44, 'h) Der Monatswechsel erreicht 44px');
+  ok(await p.locator('h2#freizeitTitel').count() === 1, 'h) Der Titel ist eine Überschrift');
   // Erst in einen Nachbarmonat blättern (Juli) — sonst wäre "Monat der
   // zuletzt gezeigten Woche" von "Monat von anchor" nicht zu unterscheiden,
   // beide wären ja August. anchor bleibt die ganze Zeit auf Montag 3.8. stehen.
@@ -486,9 +457,9 @@ async function fixtureAufbauen(p) {
   ok(prevDaH, 'h) #freizeitPrev existiert');
   if (prevDaH) { await p.click('#freizeitPrev'); await p.waitForTimeout(150); }
   const titelVorZoom = await p.evaluate(() => document.querySelector('.sheet__title').textContent);
-  ok(titelVorZoom === 'Frei letzte Woche', 'h) eine Woche zurück (Juli-Woche): "Frei letzte Woche" (war ' + JSON.stringify(titelVorZoom) + ')');
+  ok(titelVorZoom === 'KW 31 27. Jul – 2. Aug 2026', 'h) eine Woche zurück (Juli-Woche): "KW 31 27. Jul – 2. Aug 2026" (war ' + JSON.stringify(titelVorZoom) + ')');
 
-  await p.click('#freizeitTitel');
+  await p.click('#monthBtn');
   await p.waitForTimeout(300);
   const h1 = await p.evaluate(() => ({
     wochenBlattWeg: !document.getElementById('freizeitTitel'),
@@ -520,7 +491,7 @@ async function fixtureAufbauen(p) {
     anchorIso: iso(anchor)
   }));
   console.log('   ' + JSON.stringify(i1) + '  (erwartete KW: ' + kwStart + ')');
-  ok(i1.titel === 'Frei in KW ' + kwStart + ' (6.–12. Juli)',
+  ok(i1.titel === 'KW ' + kwStart + ' 6.–12. Juli 2026',
     'i) öffnet wortgleich in der übergebenen Woche (KW ' + kwStart + '), nicht in der Woche von anchor (war ' + JSON.stringify(i1.titel) + ')');
   ok(i1.anchorIso === i0, 'i) anchor bleibt beim Öffnen mit Startparameter unbewegt (' + i0 + ' === ' + i1.anchorIso + ')');
 
@@ -530,12 +501,12 @@ async function fixtureAufbauen(p) {
     titel: document.querySelector('.sheet__title').textContent,
     anchorIso: iso(anchor)
   }));
-  ok(i2.titel === 'Frei in KW ' + (kwStart + 1) + ' (13.–19. Juli)',
+  ok(i2.titel === 'KW ' + (kwStart + 1) + ' 13.–19. Juli 2026',
     'i) › blättert von der ÜBERGEBENEN Woche aus eine weiter, nicht von anchor (war ' + JSON.stringify(i2.titel) + ')');
   ok(i2.anchorIso === i0, 'i) anchor bleibt auch nach › unbewegt (' + i0 + ' === ' + i2.anchorIso + ')');
 
   /* ---- j) Gesicht übersteht den Zoom-Rundweg (Stufe M3) ----------------- */
-  console.log('\n=== j) Gesicht (Belegt) übersteht Belegt -> Titel-Tipp -> Monat -> KW-Tipp zurück -> immer noch Belegt ===');
+  console.log('\n=== j) Gesicht (Belegt) übersteht Belegt -> Monatswechsel -> Monat -> KW-Tipp zurück -> immer noch Belegt ===');
   await fixtureAufbauen(p);
   await kalender(p);
   await p.click('#weekLabel');
@@ -548,9 +519,9 @@ async function fixtureAufbauen(p) {
   ok(j0 === 'true', 'j) "Belegt" ist aktiv, bevor der Rundweg losgeht (' + j0 + ')');
 
   const freizeitTitelDaJ = await p.locator('#freizeitTitel').count() > 0;
-  if (freizeitTitelDaJ) { await p.click('#freizeitTitel'); await p.waitForTimeout(300); } // Titel-Tipp -> Monat
+  if (freizeitTitelDaJ) { await p.click('#monthBtn'); await p.waitForTimeout(300); } // Monatswechsel -> Monat
   const monatOffenJ = await p.evaluate(() => !!document.getElementById('monatTitel'));
-  ok(monatOffenJ, 'j) Monatsblatt ist nach dem Titel-Tipp offen');
+  ok(monatOffenJ, 'j) Monatsblatt ist nach dem Monatswechsel offen');
 
   if (monatOffenJ) {
     const kw32DaJ = await p.locator('.monatweek[data-monday="2026-08-03"]').count() > 0;

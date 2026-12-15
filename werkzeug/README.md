@@ -5,6 +5,7 @@
 Im Projektordner mit Node.js ab 20 starten. Das gilt auch für eine neue Cloud-Umgebung.
 
 ```sh
+node werkzeug/pruefbestand.js
 npm ci
 npx playwright install chromium
 npm test
@@ -44,7 +45,19 @@ Der [optionale Git-Hook](hook-einrichten.md) startet nur `check.js` und `kontras
 
 | Skript | Prüft |
 |---|---|
+| `node abschluss.js` | Arbeitsbereiche, Speicherfehler, Wochenwechsel und Sommerzeit. |
+| `node nutzerablauf.js` | Weg von der Aufgabe über den Vorschlag zum Termin, auch bei fehlerhaften Eingaben. |
+| `node release.js` | Aufgaben bearbeiten, gespeicherte Daten erhalten und Dialoge auf kleinen Bildschirmen bedienen. |
+| `node vorcommit.js` | Kurzprüfung mit `check.js` und `kontrast.js` vor einem Commit. |
 | `node vorschau.js` | Lokale Demo, Zurücksetzen der Testaufgabe, Schutz des eigenen Plans, Versionsanzeige und ausgelieferte Dateien. |
+| `node pruefbestand.js` | Fehlende Skripte erkennen, auch wenn sie in einer frischen Arbeitskopie bei der automatischen Suche fehlen. |
+| `node kalenderwege.js` | Prüft die Beispielwoche mit 320, 390, 1101 und 1440 Pixeln, Feiertage über der Fußzeile, gemeinsamen Kalenderdialog, KW-Markierung, Monats- und Jahresgrenzen, Tageswahl, Kürzel, Abbruch der Wochenplanung, Suchrückwege, Zeitmarken und Restzeit. Läuft auch mit `WP_ENGINE=webkit`. |
+| `node zeitfenster.js` | Fokussee, Abfahrtszeit, Sammelaktionen und Rückgängig, mobile Zeitmarke, Wochenziele, Aufgaben im freien Zeitraum und flexible Abendpläne. |
+| `node tagesverlauf.js` | Lichtverlauf und Uhr im Raster, Tastatur im Tagesband, Entwurf im freien Zeitfenster, Fokus beim Minutenwechsel und Wochenstart. |
+| `node vorschlagszeiten.js` | Zeitfenster für ungefähre Vorschläge, zusammenhängende Dauer, Alternativen nach Planänderungen und mehrtägige Ganztagstermine. |
+| `node seriencheckliste.js` | Abgehakte Schritte an mehreren Tagen im Fokus, im Formular, nach dem Laden, bei Rückgängig und beim Aufteilen einer Serie. |
+| `node rastertasten.js` | Tastaturaktionen für Vorschläge und Löschen im Raster, einschließlich Serien, Nachthälften und verknüpfter Aufgaben. |
+| `node kontowechsel.js` | Verzögerte Kontoantworten, Geräteabgleich, Entwürfe, Offlineänderungen, Rückgängig, alte Sicherungen und Tagesbeginn um Mitternacht. |
 | `node scrollnavigation.js` | Automatisches Ein- und Ausblenden der Navigation in allen Reitern, Platz für Vorschläge, reduzierte Bewegung und Drehung. Touch in Chromium und Mausrad in WebKit. |
 | `node check.js` | JavaScript-Syntax beider Script-Blöcke. Zwei Sekunden, fängt Tippfehler ab, bevor der Browser startet |
 | `node statusleiste.js` | iPhone-Kopf und Navigation mit verschiedenen sicheren Rändern, Breite der Nachtkarte, Wechsel zwischen heute und morgen, Tageszeit als Startwert und Erhalt gespeicherter Modi. Auch mit `WP_ENGINE=webkit` ausführbar. |
@@ -77,6 +90,13 @@ sieht Pseudo-Elemente nicht. Alles andere ist echt.
 
 | Skript | prüft |
 |---|---|
+| `node beispiel.js` | Eigene Daten und Speicher der Beispielwoche getrennt halten, Eintragskarte bedienen. |
+| `node fokus.js` | Schritte in einer Checkliste erfassen, ändern und im Fokus bearbeiten. |
+| `node freude.js` | Begrüßung mit und ohne Namen zu verschiedenen Tageszeiten. |
+| `node iphone.js` | Simulierte iPhone-Abstände, Glasdarstellung und die Frage „Passt das noch?“. |
+| `node plaene.js` | Zwischen Hauptplan und weiteren Plänen wechseln. |
+| `node pruefung.js` | Tagesband, lange Titel und zugängliche Beschriftung der Woche. |
+| `node uebersicht.js` | Titel langer Einträge beim Scrollen sichtbar halten. |
 | `node sicht.js` | Bilder von allen vier Ansichten auf iPhone SE und 13, hell, dunkel und quer (`s-*.png`) |
 | `node diag7.js` | Wie viele Stunden vom Tag sichtbar sind, je Gerät. Zeigt die Aufteilung Kopfzeile / Tagwechsler / Raster / Band / Leiste |
 | `node woche.js` | Der Auslastungsbalken im Tagwechsler: Füllung je Tag, Warnfarbe über der Marke, bewegt sich beim Verteilen |
@@ -94,12 +114,12 @@ sieht Pseudo-Elemente nicht. Alles andere ist echt.
 | `node doppeltipp.js` | Der hastige Doppeltipp auf „Woche anlegen" (iPhone SE, Samstagabend-Uhr): „Das wird eng" öffnet sich unter dem Finger, sein Fuß liegt an derselben Stelle — die 300-ms-Schonfrist in `verteilenMitGate()` muss Tipp 2 folgenlos machen, egal ob er „Ziele anpassen" oder den Scrim träfe; danach bedient sich das Blatt normal (rohe `p.mouse`-Klicks für den Doppeltipp, Klicks mit Trefferprüfung warten die Frist von selbst ab) |
 | `node haken.js` | Abhaken hängt am Paar Eintrag+Datum (`hakenKey`), nicht am Weg über den abgehakt wurde und nicht an der Serie; 44×44-Trefferfläche des Häkchens |
 | `node abbrechen.js` | Ziele-Editor: Abbrechen, Escape oder Klick auf den Hintergrund stellen nicht nur Art-/Grob-/Ort-Chips zurück, sondern jedes getippte Feld (Zahl, Haken, Tage, Von/Bis) — über eine Sicherung von `a.plan`/`a.regeln` beim Öffnen; „Speichern" übernimmt weiterhin alles |
-| `node vorschlagzeilen.js` | Vorschläge als Geisterzeilen in der Heute-Agenda: eigene Sektion unter „Danach", Einzel-Übernehmen/-Verwerfen über dieselben `acceptOne()`/`dropOne()` wie im Raster (Feldgleichheit beider Wege), Leerzustand „Noch nichts fest", das Leisten-Label springt zum frühesten Vorschlag, 44px-Trefferflächen, AA-Kontrast der gedämpften Zeile in Hell und Dunkel, Tastaturweg (Tab + Enter/Leertaste öffnet das Vorschlags-Blatt) |
-| `node blattzu.js` | Ghost-Click-Schutz der Blätter: Scrim schließt auf pointerdown, der Folge-Klick desselben Tipps wird einmalig verschluckt — erneuter Tipp auf `#monthBtn`/`#weekLabel` toggelt sauber zu, ein Tipp daneben öffnet nichts Fremdes, Escape bleibt schluckerfrei, normaler Gebrauch nach 400 ms unverändert. Läuft mit **echten Touch-Events** auf dem iPhone-15-Pro-Profil — mit Maus-Klicks reproduziert die Fehlerklasse nicht |
+| `node vorschlagzeilen.js` | Vorschläge als Geisterzeilen in der Heute-Agenda: eigene Sektion unter „Danach", Einzel-Übernehmen/-Verwerfen über dieselben `acceptOne()`/`dropOne()` wie im Raster (Feldgleichheit beider Wege), Leerzustand „Noch nichts fest", die Übersicht führt zum ersten Vorschlag der angezeigten Woche, 44px-Trefferflächen, AA-Kontrast der gedämpften Zeile in Hell und Dunkel, Tastaturweg (Tab + Enter/Leertaste öffnet das Vorschlags-Blatt) |
+| `node blattzu.js` | Ghost-Click-Schutz der Blätter: Scrim schließt auf pointerdown, der Folge-Klick desselben Tipps wird einmalig verschluckt — erneuter Tipp auf `#weekLabel` bei geöffneter Woche oder geöffnetem Monat toggelt sauber zu, ein Tipp daneben öffnet nichts Fremdes, Escape bleibt schluckerfrei, normaler Gebrauch nach 400 ms unverändert. Läuft mit **echten Touch-Events** auf dem iPhone-15-Pro-Profil — mit Maus-Klicks reproduziert die Fehlerklasse nicht |
 | `node streifenwisch.js` | Der wischbare Tagesstreifen (echte CDP-Touch-Gesten, 393×852): Wisch wechselt den Tag inkl. nahtlosem Wochenübergang (`anchor`+Idx+Label in einem Zug), Tap bleibt Tap (TAP_SLOP), Pfeile funktionieren weiter, vertikales Scrollen wird nicht gekapert; Formatwerte ab 360/390 px (Pfeile 34 px, Lücken 3 px, ✓/× sichtbar 40 px, `--hourh` 60) und der Beweis, dass das 320-px-SE-Format byte-identisch bleibt |
-| `node monat.js` | Die Monatsübersicht (`#monthBtn`): Kalenderraster mit KW-Rinne inkl. Monatsränder und 53-Wochen-Jahreswechsel, Serienprojektion (auch zweiwöchentliche Parität), „heute"-Kreis/„freigehalten"-Ring/Auslastungsstriche, Tages-Tipp in den Plan, KW-Tipp ins Wochen-Blatt, „+"-Vorausplanen durchs Gate mit distanzabhängigem Toast, Titel bei 320 px einzeilig (Jahr per `.sr`-Technik weiterhin im Dialognamen), `anchor` bleibt beim bloßen Blättern unberührt |
+| `node monat.js` | Die Monatsübersicht im Kalender (`#weekLabel` → `#monthBtn`): Kalenderraster mit KW-Rinne inkl. Monatsränder und 53-Wochen-Jahreswechsel, Serienprojektion (auch zweiwöchentliche Parität), „heute"-Kreis/„freigehalten"-Ring/Auslastungsstriche, Tages-Tipp in den Plan, KW-Tipp ins Wochen-Blatt, ausdrückliche Wochenplanung mit Kapazitätsprüfung und passender Rückmeldung, Titel samt Jahr bei 320 px einzeilig, `anchor` bleibt beim bloßen Blättern unberührt |
 | `node zielfrage.js` | Die verschmolzene Wann-Frage der Ziele-Karte: genau eine Mo–So-Reihe und ein Zeitpaar, Saat = Schnittmenge aus `plan.days`/`from`/`to` und Alt-`fenster`, Speichern schreibt das Trio und räumt das Fenster (Anker bleibt), unverändertes Speichern ändert die Verteilung nicht, ein zeitlich unvereinbares Alt-Fenster wird als Konfliktzeile benannt (nie stillschweigend aufgeweitet — `p.to` fällt nie auf null), der Einschränkungs-Chip liest das Trio, die Einmal-Umlegung gefensterter Bereiche wird als Summe+Fenstertreue gemessen, das Aufgaben-Blatt behält seinen Fenster-Block |
-| `node wochenzeilen.js` | Das zweigesichtige Wochen-Blatt: Frei/Belegt-Umschalter (Frei = Voreinstellung, `freiwoche.js` prüft dieses Gesicht unverändert), Belegt = sieben Zeilen mit Segmentleiste (exakt gefüllt, grob gestrichelt, Vorschläge gedämpft), Klartext mit „+N"-Kappung und Maskierung, Zeilen-Tipp in den Tag (setzt `anchor` genau dort), Titel-Tipp öffnet den Monat der gezeigten Woche, Gesicht überlebt Wochenblättern und Zoom-Rundweg |
+| `node wochenzeilen.js` | Wochenansicht im Kalender mit Frei/Belegt-Umschalter (Frei = Voreinstellung, `freiwoche.js` prüft dieses Gesicht unverändert), Belegt = sieben Zeilen mit Segmentleiste (exakt gefüllt, grob gestrichelt, Vorschläge gedämpft), Klartext mit „+N"-Kappung und Maskierung, Zeilen-Tipp in den Tag (setzt `anchor` genau dort), Wechsel zum Monat der gezeigten Woche und zurück bei gleicher Auswahl von Frei oder Belegt |
 | `node nachtraster.js` | Über-Mitternacht-Termine (`22:00–06:00`) im Standardraster `7–22` (iPhone + Desktop), Aktualisierung von `#looseBand` beim Tageswechsel, schmale `.dayhead__energy`-Balken und Aufgabenliste am Telefon ohne Quer-Overflow oder verwaisten Umbruch-Strich |
 | `node szenarien.js` | Multi-Persona-iPhone-Durchspiel (`390×844` + `320×568` SE, Hell & Dunkel): ungekürztes Header-Datum, ruhige „Heute“-Ansicht, Toast oben, bündiges „+“, 3-Tage-Ansicht mit `#looseBand` oben und durchgehendem Festival-Balken, automatische `#bSperrt`-Sperre (Gegenprobe eintägig), Schlafpuffer nach Nacht-Terminen bis `14:00` und 0 Quer-Überlauf |
 
@@ -107,6 +127,12 @@ sieht Pseudo-Elemente nicht. Alles andere ist echt.
 
 | Skript | prüft |
 |---|---|
+| `node ausblick.js` | Osterdatum, Feiertage in Baden-Württemberg, Brückentage und Monatswechsel. |
+| `node frist.js` | Fristen beim Verteilen einhalten und Feiertage freihalten. |
+| `node lieblinge.js` | Häufig geplante Einträge erkennen und beim Anlegen anbieten. |
+| `node schnell.js` | Tag, Uhrzeit, Dauer und Wiederholung in der Termineingabe erkennen. |
+| `node waage.js` | Wochenzeiten je Bereich aus festen Einträgen und Serien berechnen. |
+| `node wuerfel.js` | Ideen nur für geeignete freie Zeitfenster anbieten. |
 | `node realtest.js` | **Verteiler-Kennzahlen** mit der Eingabe aus der Produktanalyse: Übergänge ohne Lücke, längste Strecke ohne Pause, Spanne zwischen vollstem und leerstem Tag. Die Zielwerte stehen am Ende der Ausgabe |
 | `node rt.js` | Wochenritual: Rückblick, Abhaken einzeln und in einem Rutsch, Ziele, Verteilen, Migration v7 → v8 |
 | `node rt2.js` | Zusammenführen beim Abgleich (wer gewinnt bei gleichzeitiger Änderung) und das Ritual am iPhone SE |
@@ -123,12 +149,12 @@ sieht Pseudo-Elemente nicht. Alles andere ist echt.
 | `node netz.js` | Das Sicherheitsnetz vor der v9-Migration: `Store.backupVorV9()`/`hasVorV9()`/`loadVorV9()` sichern den unveränderten v8-Stand genau einmal und lassen ihn sich wiederherstellen |
 | `node rueckblick.js` | Wochenrückblick: geplant gegen tatsächlich je Bereich mit Wochenziel, Mehrwochen-Angebot zur Zielanpassung ab drei von vier Wochen unter der Marke |
 | `node schleife.js` | „Die Schleife schließt sich": Grund/Ort in der Agenda, Anker-Chips im Wochenstart, Tagesabschluss ab Feierabend, abgeschaltete Vorschlagstypen überleben `migrate()` |
-| `node stufe5.js` | Einwegskript zur Verifikation von Abhaken & Verschieben ohne Umweg, nicht Teil der Standardsuite |
+| `node stufe5.js` | Direktes Abhaken und Verschieben im regulären Testlauf. |
 | `node restdestag.js` | Der Rest-des-Tages-Knopf in „Heute": Sichtbarkeit nur unter allen Bedingungen zugleich (heutiger Tag, schon Belegtes, offene Minuten, vor Feierabend, `istFrei()`), Vorschläge erst ab der festgenagelten Uhrzeit, feste Termine und Serien bleiben unverändert, ein bereits vergangener eigener Vorschlag von heute bleibt Feld für Feld unangetastet, ohne Antippen passiert nichts |
 | `node feedback.js` | Nutzer-Feedback 2026-11 im Eintrags-Editor und Aufgabenblatt: ganztägig (grob mit Dauer 0, zählt nicht als verplante Zeit, Band-Zeile „Ganztags", ICS `VALUE=DATE`), Notizen an Termin und Aufgabe (Agenda zeigt die erste Zeile, ICS `DESCRIPTION`), frei getippter Ort ohne Anlegen (`b.ort`, gemerkter Name wird `ortId`, „Als Ort merken"), Abschnitt „morgens", Termine über Mitternacht als verbundenes Blockpaar (`b.nacht`: anlegen, ändern, kürzen, löschen, Sonntag→Montag-Serie, ICS als ein Termin), `migrate()` idempotent; feste Uhr Mi 2026-08-05 10:00 |
 | `node importfuzz.js` | Fuzzing des einzigen Wegs, auf dem fremde Daten in den Zustand kommen (`importData()`), über den echten Weg Dateiauswahl → `FileReader` → `JSON.parse()` → `migrate()`: Oberfläche bleibt bedienbar, keine Konsolenfehler, bestehender Zustand bleibt byte-identisch außer bei ausdrücklichem „Ersetzen" |
 | `node zeitrand.js` | Die Zeitrechnung an ihren Rändern: Sommerzeitwechsel bleiben ein lückenloser Wochenanker (2026–2030), zweiwöchentliche Parität über mehrere Jahre, Jahresgrenze und echte 53-Wochen-Jahre, die beim Herbstwechsel doppelt vorkommende lokale Stunde verschiebt „Heute" nicht |
-| `node freiwoche.js` | „Frei diese Woche": `#weekLabel` öffnet ein Blatt, das `freeGaps()` endlich zeigt — sieben Zeilen in Worten statt eines Rasters, aus dem man Lücken erst heraussuchen muss. Seit der v1.22-Runde zusätzlich: der lokale ‹ ›-Wochen-Umschalter im Blatt (der globale `anchor` bleibt unberührt), Titel relativ zu heute, „vorbei"/„· heute" nur in der echten aktuellen Woche |
+| `node freiwoche.js` | Freie Zeit im Kalender mit sieben Tageszeilen, KW und Zeitraum. Blättern lässt `anchor` unverändert. „Vorbei“ und „heute“ gehören zur laufenden Woche. |
 | `node kapazitaet.js` | Die Kapazität rechnet in der laufenden Woche **ab jetzt**: vergangene Tage zählen weder in `wach` noch in `fest`, der laufende Block nur mit Restanteil; zukünftige/vergangene Wochen wie bisher. „Das wird eng"-Gate an allen drei Verteil-Einstiegen (Ziele, Heute-Leerzustand, Erststart-Assistent), „Nächste Woche planen" als Ausweg im Gate und in Ritual-Schritt 3, Anzeige ohne NaN im `wach = 0`-Randfall |
 | `node grobstandard.js` | Die Erholungs-Startbereiche a4–a6 (Hobby, Freizeit & Pausen, Menschen) starten mit `plan.grob = true` und bekommen grobe Vorschläge (`teil` + `dauer` statt Uhrzeit); `migrate()` bleibt idempotent, ein selbst angelegter neuer Bereich startet weiterhin exakt |
 | `node steine.js` | Stundensteine (v1.42): Ziele als Steinreihe aus den vorhandenen Werten (abgehakt massiv, eingeplant Ring, vorgeschlagen blass, offen Mulde, grob gestrichelt, Überplanung außerhalb der Schiene mit „+x"), 80-h-Ziel bricht um ohne Überlauf, Fallen einmal je Öffnen und nie bei „Bewegung reduzieren", Bearbeiten-Blatt: Stein tippen/±½ synchron mit dem Zahlenfeld, Abbrechen stellt zurück, „Passt das noch?" als Steinzeile (Mulden = Luft, verdrängt = Rest) ohne zu speichern, kurze Rastervorschläge ohne halb abgeschnittene Zeile, Aufgaben-Haken in derselben Farbe wie der fallende Stein (Bereichsfarbe, ohne Bereich Jade) |
@@ -141,7 +167,7 @@ es nicht gab.
 
 ## Abgleich mit dem Server
 
-`node alles.js --nur test3.js` startet den lokalen Supabase-Nachbau und prüft zwei Geräte mit einem Testkonto.
+`node alles.js --nur test3.js` startet den lokalen Supabase-Nachbau und prüft konkurrierende Schreibvorgänge von zwei Geräten. Ein drittes Gerät liest den gemeinsamen Stand. Weitere Abrufe dürfen nichts erneut schreiben.
 
 
 `mockserver.js` liefert `../index.html` aus und tauscht dabei die echten
@@ -157,7 +183,7 @@ Offline-Test.
 ## App-Verpackung
 
 ```bash
-node alles.js --nur pwatest   # Manifest, Service Worker, Zwischenspeicher, Offline-Start
+node alles.js --nur pwatest.js   # Manifest, Service Worker, Zwischenspeicher, Offline-Start
 node pwaupd.js           # Ablauf beim Erscheinen einer neuen Fassung
 ```
 

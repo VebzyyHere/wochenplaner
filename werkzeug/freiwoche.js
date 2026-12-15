@@ -1,6 +1,6 @@
 const { kalender } = require('./bedienung.cjs');
 /* ============================================================
-   Pruefskript "Frei diese Woche" (Auftrag A) — #weekLabel oeffnet ein
+   Pruefskript "Freie Zeit im Kalender" (Auftrag A) — #weekLabel oeffnet ein
    Blatt, das freeGaps() (3024) endlich zeigt: sieben Zeilen in Worten
    statt eines Rasters, aus dem man Luecken heraussuchen muss.
 
@@ -85,7 +85,7 @@ async function basiswocheAufbauen(p) {
 
   /* ---- a) Antippen oeffnet, ohne Antippen erscheint nichts ------------ */
   await kalender(p);
-  console.log('\n--- a) #weekLabel oeffnet "Frei diese Woche" ---');
+  console.log('\n--- a) #weekLabel oeffnet "KW 33 10.–16. August 2026" ---');
   const vorAntippen = await p.evaluate(() => !!document.querySelector('.sheet'));
   ok(!vorAntippen, 'vor dem Antippen ist kein Blatt offen');
 
@@ -100,7 +100,7 @@ async function basiswocheAufbauen(p) {
   await p.click('#weekLabel');
   await p.waitForTimeout(300);
   const titel = await p.evaluate(() => (document.querySelector('.sheet__title') || {}).textContent);
-  ok(titel === 'Frei diese Woche', 'Blatt "Frei diese Woche" ist nach dem Antippen offen (Titel: ' + JSON.stringify(titel) + ')');
+  ok(titel === 'KW 33 10.–16. August 2026', 'Blatt "KW 33 10.–16. August 2026" ist nach dem Antippen offen (Titel: ' + JSON.stringify(titel) + ')');
 
   // Tastatur: Escape schliesst, Fokus kehrt zum Knopf zurueck (modal()
   // erledigt das generisch, hier nur die eigene Anbindung geprueft).
@@ -254,7 +254,7 @@ async function basiswocheAufbauen(p) {
     const foot = document.querySelector('.sheet__foot');
     const rows = [...document.querySelectorAll('.freizeitrow')].map(el => {
       const r = el.getBoundingClientRect();
-      return { top: Math.round(r.top), bottom: Math.round(r.bottom) };
+      return { top: Math.round(r.top), bottom: Math.round(r.bottom), hoehe: el.offsetHeight };
     });
     return {
       fensterHoehe: window.innerHeight,
@@ -267,6 +267,7 @@ async function basiswocheAufbauen(p) {
   ok(!sichtbarkeit.sheetScrollt, 'das Blatt selbst braucht keinen internen Scrollbalken');
   ok(sichtbarkeit.rows.length === 7, 'sieben Zeilen im DOM (' + sichtbarkeit.rows.length + ')');
   sichtbarkeit.rows.forEach((r, i) => {
+    ok(r.hoehe >= 44, 'Tageszeile ' + (i + 1) + ' hat mindestens 44px Höhe');
     ok(r.top >= 0 && r.bottom <= sichtbarkeit.fensterHoehe,
       'Zeile ' + (i + 1) + ' (' + DAY_KURZ(i) + ') liegt ohne Scrollen im Bild (top=' + r.top + ' bottom=' + r.bottom + ' Fenster=' + sichtbarkeit.fensterHoehe + ')');
   });
@@ -313,7 +314,7 @@ async function basiswocheAufbauen(p) {
     };
   });
   console.log('   nach "vor": ' + JSON.stringify(nachVor));
-  ok(nachVor.titel === 'Frei nächste Woche', 'i) Titel wechselt auf "Frei nächste Woche" (' + nachVor.titel + ')');
+  ok(nachVor.titel === 'KW 34 17.–23. August 2026', 'i) Titel wechselt auf "KW 34 17.–23. August 2026" (' + nachVor.titel + ')');
   ok(nachVor.montagText === erwartungFolgewoche.text,
     'i) Montag der Folgewoche zeigt dieselbe Zeile wie freizeitZeile() direkt (' +
     JSON.stringify(nachVor.montagText) + ' === ' + JSON.stringify(erwartungFolgewoche.text) + ')');
@@ -331,23 +332,23 @@ async function basiswocheAufbauen(p) {
     zeilenzahl: document.querySelectorAll('.freizeitrow').length
   }));
   console.log('   zurueck: ' + JSON.stringify(zurueck));
-  ok(zurueck.titel === 'Frei diese Woche', 'i) zurueck: Titel wieder "Frei diese Woche" (' + zurueck.titel + ')');
+  ok(zurueck.titel === 'KW 33 10.–16. August 2026', 'i) zurueck: Titel wieder "KW 33 10.–16. August 2026" (' + zurueck.titel + ')');
   ok(zurueck.montagKlasse.includes('is-vorbei'), 'i) zurueck: Ausgangszustand -- Montag wieder "vorbei" wie am Anfang (' + zurueck.montagKlasse + ')');
   ok(zurueck.zeilenzahl === 7, 'i) zurueck: weiterhin sieben Zeilen (' + zurueck.zeilenzahl + ')');
 
-  // Zwei Wochen zurueck: "Frei letzte Woche" gilt nur fuer -1, sonst "Frei in KW N".
+  // Über den Monatsrand zurück.
   await p.click('#freizeitPrev'); await p.waitForTimeout(150);
   const letzte = await p.evaluate(() => document.querySelector('.sheet__title').textContent);
   await p.click('#freizeitPrev'); await p.waitForTimeout(150);
   const zweiZurueck = await p.evaluate(() => document.querySelector('.sheet__title').textContent);
   console.log('   eine Woche zurueck: ' + JSON.stringify(letzte) + '  zwei Wochen zurueck: ' + JSON.stringify(zweiZurueck));
-  ok(letzte === 'Frei letzte Woche', 'i) genau eine Woche zurueck heisst es "Frei letzte Woche" (' + letzte + ')');
-  ok(/^Frei in KW \d+ \(/.test(zweiZurueck), 'i) zwei Wochen zurueck steht die KW-Form mit Datumsbereich (' + zweiZurueck + ')');
+  ok(letzte === 'KW 32 3.–9. August 2026', 'i) genau eine Woche zurueck heisst es "KW 32 3.–9. August 2026" (' + letzte + ')');
+  ok(zweiZurueck === 'KW 31 27. Jul – 2. Aug 2026', 'i) zwei Wochen zurueck steht die KW-Form mit Datumsbereich (' + zweiZurueck + ')');
   // Wieder zwei Klicks vor, um den Ausgangszustand fuer die Screenshots unten herzustellen.
   await p.click('#freizeitNext'); await p.waitForTimeout(100);
   await p.click('#freizeitNext'); await p.waitForTimeout(150);
   const wiederDa = await p.evaluate(() => document.querySelector('.sheet__title').textContent);
-  ok(wiederDa === 'Frei diese Woche', 'i) zwei Klicks vor bringen wieder "Frei diese Woche" (' + wiederDa + ')');
+  ok(wiederDa === 'KW 33 10.–16. August 2026', 'i) zwei Klicks vor bringen wieder "KW 33 10.–16. August 2026" (' + wiederDa + ')');
 
   // Trefferflaechen der lokalen Pfeile: >= 44 x 44 (iPhone SE, pointer:coarse).
   const pfeile = await p.evaluate(() => {

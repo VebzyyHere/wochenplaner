@@ -80,12 +80,20 @@ const server = http.createServer(async (req, res) => {
     if (!uid) return json(res, 401, { msg: 'no' });
     if (req.method === 'GET') {
       const d = plans.get(uid);
-      return json(res, 200, d ? [{ data: d }] : []);
+      return json(res, 200, d ? [d] : []);
     }
-    if (req.method === 'POST') {
+    if (req.method === 'POST' || req.method === 'PATCH') {
       const d = JSON.parse(await body(req) || '{}');
-      plans.set(uid, d.data);
-      return json(res, 201, {});
+      const alt = plans.get(uid);
+      if (req.method === 'POST') {
+        if (d.user_id !== uid) return json(res, 403, {});
+        if (alt) return json(res, 409, {});
+      } else {
+        if (url.searchParams.get('user_id') !== 'eq.' + uid) return json(res, 403, {});
+        if (!alt || url.searchParams.get('updated_at') !== 'eq.' + alt.updated_at) return json(res, 200, []);
+      }
+      plans.set(uid, { data: d.data, updated_at: d.updated_at });
+      return json(res, 200, [{ updated_at: d.updated_at }]);
     }
   }
 

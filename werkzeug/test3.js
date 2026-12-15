@@ -1,3 +1,4 @@
+const assert = require('node:assert/strict');
 const { kalender } = require('./bedienung.cjs');
 const { chromium } = require('playwright');
 
@@ -119,6 +120,53 @@ const U = 'http://localhost:8899/';
   const konflikt = await p.evaluate(() => state.blocks.find(b => b.id === "fix1").title);
   console.log('5) Bei Konflikt gewinnt die spätere Änderung:', konflikt);
 
+  assert.equal(konflikt, "Arbeit (Handy, später)");
+  assert.ok(pcNachLoeschen.grabstein && !pcNachLoeschen.titel.includes("Vorlesung"));
+
+  // Beide Geräte lesen dieselbe Revision, bevor der erste PATCH starten darf.
+  let anzahl = 0, freigeben;
+  const bereit = new Promise(resolve => { freigeben = resolve; });
+  const muster = "**/rest/v1/plans?*";
+  const warten = async route => {
+    if (route.request().method() === "PATCH" && ++anzahl <= 2) {
+      if (anzahl === 2) freigeben();
+      await bereit;
+    }
+    await route.continue();
+  };
+  await h.route(muster, warten);
+  await p.route(muster, warten);
+  const frist = setTimeout(freigeben, 6000);
+  await Promise.all([h, p].map((pg, i) => pg.evaluate(async id => {
+    state.tasks.push({ id, title: id, done: false, areaId: "a1" });
+    save();
+    await Sync.pull();
+  }, "gleich" + i)));
+  clearTimeout(frist);
+  assert.equal(anzahl, 3, "Ein veralteter Schreibversuch wird genau einmal wiederholt");
+  const frisch = await browser.newPage();
+  await frisch.goto(U);
+  await dismiss(frisch);
+  await frisch.evaluate(async () => {
+    await Sync.signInPassword("sunny@test.de", "geheim123");
+    await Sync.afterSignIn();
+  });
+  for (const pg of [frisch, h, p]) {
+    if (pg !== frisch) await pg.evaluate(() => Sync.pull());
+    assert.deepEqual(await pg.evaluate(() => [Sync.status, ...state.tasks.map(t => t.id).sort()]),
+      ["ok", "gleich0", "gleich1", "t1"]);
+  }
+  const reihenfolge = pg => pg.evaluate(() => state.tasks.map(t => t.id));
+  const gemeinsam = await reihenfolge(frisch);
+  for (const pg of [h, p, h, p]) {
+    await pg.evaluate(() => Sync.pull());
+    assert.deepEqual(await reihenfolge(pg), gemeinsam, "Beide Geräte zeigen die gleiche Reihenfolge");
+  }
+  assert.equal(anzahl, 3, "Keine weiteren Schreibzugriffe nach der Zusammenführung");
+  await h.unroute(muster, warten);
+  await p.unroute(muster, warten);
+  await frisch.close();
+
   // ---------- Abmelden: lokaler Plan kommt zurück ----------
   await p.evaluate(() => Sync.signOut());
   await p.waitForTimeout(800);
@@ -192,5 +240,7 @@ const U = 'http://localhost:8899/';
 
   console.log('\n=== Fehler ==='); console.log(errors.length ? errors : 'keine');
   await browser.close();
-  process.exit(0);
-})();
+  assert.equal(zweiter.fremdeBloecke, 0);
+  assert.equal(nachOffline, "ok");
+  assert.deepEqual(errors.filter(e => e.includes("PAGEERROR")), []);
+})().catch(e => { console.error(e); process.exit(1); });

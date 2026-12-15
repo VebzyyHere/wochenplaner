@@ -1,6 +1,5 @@
-/* Prüfskript Stufe 5 (Abhaken & Verschieben ohne Umweg) — Einwegskript,
-   Stil wie agenda.js. Nicht Teil der Standardsuite, nur zur Verifikation
-   dieser Änderung.
+/* Prüfskript Stufe 5 (Abhaken & Verschieben ohne Umweg).
+   Der Standardlauf über alles.js schließt dieses Skript ein.
    Uhrzeit UND Datum sind über page.clock.setFixedTime() auf Mittwoch, 10 Uhr
    genagelt (wie in agenda.js) — sonst kollidiert der Testblock je nach
    Startzeit mit dem festen "Arbeit"-Termin aus dem Erststart-Assistenten

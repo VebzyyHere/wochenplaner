@@ -1,7 +1,7 @@
 const { kalender } = require('./bedienung.cjs');
 /* ============================================================
    Prüfskript Monatsübersicht (Stufe M1) — monatSheet() (Auslöser
-   #monthBtn in der Topbar) beantwortet "wann ist noch Luft" als Karte
+   Woche und Monat im Kalender) beantwortet "wann ist noch Luft" als Karte
    der Wochen: ein 6×7-Raster (KW-Rinne + Mo-So), Zellen zeigen NUR
    Auslastung/"freigehalten"/"heute" — kein Informationskalender.
 
@@ -22,7 +22,7 @@ const { kalender } = require('./bedienung.cjs');
       grobem Block zählt trotzdem im Strich mit (dauerVon()).
    d) Tages-Tipp: anchor auf die Woche des Tages, selectedDayIdx, Ansicht
       "plan" (body[data-mview]), Blatt zu.
-   e) KW-"+" auf einer leeren Zukunftswoche: bei knapper Kapazität "Das
+   e) KW-Planung auf einer leeren Zukunftswoche: bei knapper Kapazität "Das
       wird eng" statt still zu verteilen, sonst entstehen Vorschläge genau
       in dieser Woche. planeNaechsteWoche()-Regression: ein direkter
       Aufruf verhält sich wie vor der Stufe (Vorschläge/Toast), jetzt
@@ -42,58 +42,20 @@ const { kalender } = require('./bedienung.cjs');
 
    Ab hier Stufe M3 ("Der Zoom schließt sich") — dieselbe feste Uhr:
    i) Monatstitel bei 320px einzeilig in allen zwölf Monatsnamen (Stufe
-      M3.4), jeweils MIT sichtbarem "Heute"-Knopf (der Bug trat nur dann
-      auf — er nimmt der Titelzeile die Breite); Titelhöhe ≤ 1,5
-      Zeilenhöhen. Bei 375px ist die Jahreszahl (.monat__jahr) wieder
-      sichtbar — die 320px-Lösung blendet sie nicht generell aus.
-   j) KW-Tipp auf die aktuelle Woche (Stufe M3.2): öffnet jetzt das
-      Wochen-Blatt (freizeitSheet()) in genau dieser Woche statt in den
+      M3.4). Auch Jahreszahl und Heute-Knopf müssen sichtbar sein.
+   j) KW-Tipp auf die aktuelle Woche (Stufe M3.2): öffnet jetzt die Wochenansicht in genau dieser Woche statt in den
       Plan zu springen; #freizeitTitel nennt die richtige Woche, der
       globale anchor bleibt unbewegt — auch wenn er beim Öffnen auf einer
       anderen Woche stand (Kerninvariante dieser Stufe).
    k) KW-Tipp auf eine vergangene Woche (Stufe M3.2): dieselbe Umzielung;
       zusätzlich der frühere disabled-Zustand weg (Rückblick möglich),
       aria-label "KW 31 ansehen", weiterhin optisch gedimmt (is-past).
-   l) "+" auf eine künftige Woche bleibt wie bisher (Regression) — und der
+   l) Künftige Wochen öffnen erst die Übersicht (Regression) — und der
       Erfolgs-Toast unterscheidet jetzt nach Distanz zur echten Heute-Woche
       (Stufe M3.3): KW33 (+1 Woche) bleibt wörtlich "…nächste Woche…",
       KW34 (+2 Wochen, dieselbe Zielwoche wie in e1 oben) heißt "…KW 34…".
 
-   ACHTUNG KW-ZEILEN — Abweichung vom Auftragstext, hier bewusst:
-   Der Auftrag nannte "KW-Zeilen 32–36" für August 2026. Nachgerechnet
-   (isoWeek() direkt im Browser ausgeführt, nicht nur von Hand) gilt:
-   Jul27–Aug2 IST die Woche, die den 1.8. enthält, und ISO-Woche 31 (Do
-   30.7. ist Tag 211, (211-1)/7=30, Woche 31) — nicht 32. Aug31–Sep6 ist
-   Woche 36. Ein Raster "32–36" ließe den 1./2.8. komplett aus dem
-   Kalender fallen — im Widerspruch zum selben Auftragssatz "Tagesnummern
-   stimmen an beiden Monatsrändern", der gerade Randüberstand an BEIDEN
-   Enden voraussetzt. monatMontage() (index.html) baut darum nach dem
-   Standard-Kalenderraster: jede Woche, die mindestens einen Tag des
-   Monats trägt — das ergibt 31–36 (sechs Zeilen), und genau das prüft
-   Abschnitt a) unten. Siehe Bericht für die Herleitung.
-
-   Rot-Beweis: `git stash push -- index.html` gegen HEAD (vor Stufe M1),
-   Skript erneut laufen lassen — d) und e) schlagen fehl, weil es weder
-   #monthBtn noch monatSheet() gibt (kein Klickziel, kein Blatt, keine
-   Selektoren treffen). a)/b)/c)/f)/g) fallen ebenfalls, weil das Raster
-   selbst fehlt. h) bleibt grün (nichts zu prüfen, wenn nichts da ist) —
-   deshalb hängt der Rot-Beweis an d)/e), wie im Auftrag verlangt.
-   `git stash pop` stellt den Stand danach wieder her.
-
-   Stufe M3 (i–l): eigener Rot-Beweis gegen den NEUEN HEAD (68b0541 — M1/M2
-   sind darin schon enthalten, nur M3 fehlt noch). `git stash push --
-   index.html`, Skript erneut laufen lassen:
-     i) der Titel bricht bei vier der zwölf Monate weiterhin um (kein
-        .monat__jahr zum Ausblenden vorhanden); der 375px-Zusatzcheck
-        findet .monat__jahr gar nicht erst.
-     j) die aktuelle Woche springt weiterhin in den Plan statt ins
-        Wochen-Blatt (#freizeitTitel bleibt weg, anchor bewegt sich doch).
-     k) KW31 ist weiterhin disabled — die aria-/is-past-Zusicherungen
-        schlagen fehl, der Klick selbst bleibt darum aus (kein Hänger an
-        einem nicht-anklickbaren Knopf; s. "Defensiv" unten).
-     l) der Toast heißt für KW34 (+2 Wochen) weiterhin wörtlich "…nächste
-        Woche…", nicht "…KW 34…" (KW33/+1 bleibt ohnehin unverändert grün).
-   `git stash pop` stellt den Stand danach wieder her.
+   August 2026 umfasst KW 31 bis 36 einschließlich der beiden Randwochen.
 
    Stil wie freiwoche.js/serie.js: eine Chromium-Seite (iPhone SE),
    deutsche Ausgabe, Exit 1 bei Fehlern. Defensiv gegen den Rot-Fall
@@ -177,17 +139,11 @@ async function fixtureAufbauen(p) {
   await fixtureAufbauen(p);
   await p.waitForTimeout(200);
 
-  /* ---- Öffnen über den echten Weg (#monthBtn) -------------------------- */
-  console.log('\n=== Öffnen: #monthBtn ===');
-  const monthBtnDa = await p.locator('#monthBtn').count() > 0;
-  ok(monthBtnDa, '#monthBtn existiert in der Topbar');
-  if (monthBtnDa) {
-    const label = await p.evaluate(() => document.getElementById('monthBtn').getAttribute('aria-label'));
-    ok(!!label, '#monthBtn hat ein aria-label (' + JSON.stringify(label) + ')');
-    await kalender(p);
-    await p.click('#monthBtn');
-    await p.waitForTimeout(300);
-  }
+  await kalender(p);
+  ok(await p.locator('#langkopf #monthBtn').count() === 0, 'Kein getrennter Monatsknopf in der Kopfzeile');
+  await p.click('#weekLabel');
+  ok(await p.getByRole('button', {name:'Monat',exact:true}).isVisible(), 'Monat ist im Kalender erreichbar');
+  await p.click('#monthBtn');
   const offenNachKlick = await p.evaluate(() => !!document.querySelector('.sheet'));
   ok(offenNachKlick, 'ein Blatt ist nach dem Klick offen');
   const titelNachOeffnen = offenNachKlick
@@ -324,20 +280,28 @@ async function fixtureAufbauen(p) {
     ok(d1.mview === 'plan', 'd) body[data-mview] ist "plan" (war ' + JSON.stringify(d1.mview) + ')');
   }
 
-  /* ---- e) KW-"+" (Vorausplanen aus dem Monatsblatt) + Gate-Regression --- */
-  console.log('\n=== e) KW-"+": KW34 (offen) und KW35 (eng) ===');
+  /* ---- e) KW-Planung (Vorausplanen aus dem Monatsblatt) + Gate-Regression --- */
+  console.log('\n=== e) KW-Planung: KW34 (offen) und KW35 (eng) ===');
 
   // e1) KW34 -- Kapazität reicht, Vorschläge entstehen still, kein Gate.
   await fixtureAufbauen(p);
   await p.evaluate(() => { if (typeof monatSheet === 'function') monatSheet(); });
   await p.waitForTimeout(250);
+  async function zukunft(datum) {
+    const stand = () => p.evaluate(() => JSON.stringify([state, iso(mondayOf(anchor)), selectedDayIdx]));
+    const vorher = await stand();
+    await p.click('.monatweek[data-monday="' + datum + '"]');
+    ok(await p.isVisible('#freizeitTitel') && await p.isVisible('#kwPlanen') && vorher === await stand(),
+      'KW ' + datum + ' öffnet die Übersicht ohne Änderung von Plan oder Auswahl');
+    await p.click('#kwPlanen');
+  }
   const kw34Vorhanden = await p.locator('.monatweek[data-monday="2026-08-17"]').count() > 0;
   ok(kw34Vorhanden, 'e) KW34-Knopf existiert im Raster');
   if (kw34Vorhanden) {
-    const hatPlus = await p.evaluate(() =>
-      !!document.querySelector('.monatweek[data-monday="2026-08-17"] .monatweek__plus'));
-    ok(hatPlus, 'e) KW34 trägt das "+"-Zeichen (künftige Woche)');
-    await p.click('.monatweek[data-monday="2026-08-17"]');
+    const hatPfeil = await p.evaluate(() =>
+      document.querySelector('.monatweek[data-monday="2026-08-17"] .monatweek__plus').textContent === '›');
+    ok(hatPfeil, 'e) KW34 trägt den Ansichtspfeil (künftige Woche)');
+    await zukunft('2026-08-17');
   }
   await p.waitForTimeout(300);
   const e1 = await p.evaluate(() => ({
@@ -367,7 +331,7 @@ async function fixtureAufbauen(p) {
   await p.waitForTimeout(250);
   const kw35Vorhanden = await p.locator('.monatweek[data-monday="2026-08-24"]').count() > 0;
   ok(kw35Vorhanden, 'e) KW35-Knopf existiert im Raster');
-  if (kw35Vorhanden) await p.click('.monatweek[data-monday="2026-08-24"]');
+  if (kw35Vorhanden) await zukunft('2026-08-24');
   await p.waitForTimeout(300);
   const e2 = await p.evaluate(() => ({
     modalTitel: (document.querySelector('.sheet .sheet__title') || {}).textContent || null,
@@ -459,15 +423,15 @@ async function fixtureAufbauen(p) {
       const zurueck = await p.evaluate(() => document.getElementById('monatTitel').textContent);
       ok(zurueck === 'Dezember 2026', 'f) zurück über die Jahresgrenze: wieder Dezember 2026 (war ' + JSON.stringify(zurueck) + ')');
     }
-    const heuteSichtbar = await p.evaluate(() => !document.getElementById('monatHeute').hidden);
+    const heuteSichtbar = await p.evaluate(() => !document.getElementById('kalenderHeute').hidden);
     ok(heuteSichtbar, 'f) "Heute"-Knopf ist sichtbar, solange man nicht im echten aktuellen Monat steht');
-    const heuteDa = await p.locator('#monatHeute').count() > 0;
-    if (heuteDa) await p.click('#monatHeute');
+    const heuteDa = await p.locator('#kalenderHeute').count() > 0;
+    if (heuteDa) await p.click('#kalenderHeute');
     await p.waitForTimeout(150);
     const nachHeute = await p.evaluate(() => document.getElementById('monatTitel').textContent);
     ok(nachHeute === 'August 2026', 'f) "Heute"-Knopf springt zurück zu August 2026 (war ' + JSON.stringify(nachHeute) + ')');
-    const heuteVerstecktJetzt = await p.evaluate(() => document.getElementById('monatHeute').hidden);
-    ok(heuteVerstecktJetzt, 'f) "Heute"-Knopf ist wieder versteckt, sobald man dort steht');
+    const heuteInaktiv = await p.isDisabled('#kalenderHeute');
+    ok(heuteInaktiv, 'f) "Heute"-Knopf ist wieder inaktiv, sobald man dort steht');
   }
 
   const nachBlaettern = await p.evaluate(() => ({
@@ -530,10 +494,10 @@ async function fixtureAufbauen(p) {
     await p.click('#monatNext'); await p.waitForTimeout(70);
     const r = await p.evaluate(() => {
       const el = document.getElementById('monatTitel');
-      const heuteBtn = document.getElementById('monatHeute');
+      const heuteBtn = document.getElementById('kalenderHeute');
       const rect = el.getBoundingClientRect();
       return {
-        titel: el.textContent, hoehe: rect.height,
+        titel: el.textContent, hoehe: rect.height, jahr: el.querySelector(".monat__jahr").getBoundingClientRect().width,
         lineHeight: parseFloat(getComputedStyle(el).lineHeight),
         heuteSichtbar: !heuteBtn.hidden
       };
@@ -544,12 +508,12 @@ async function fixtureAufbauen(p) {
   const zwoelfNamen = new Set(i1.map(r => r.titel.replace(/\s*\d{4}$/, '')));
   ok(zwoelfNamen.size === 12, 'i) alle zwölf Monatsnamen durchlaufen (' + JSON.stringify([...zwoelfNamen]) + ')');
   ok(i1.every(r => r.heuteSichtbar), 'i) "Heute"-Knopf ist bei jedem der zwölf Monate sichtbar (Voraussetzung des Bugs)');
+  ok(i1.every(r => r.jahr > 20), "i) Jahr ist auch bei 320 Pixeln sichtbar");
   const zuHoch = i1.filter(r => r.hoehe > r.lineHeight * 1.5);
   ok(zuHoch.length === 0,
     'i) Titel bleibt bei 320px in allen zwölf Monaten einzeilig, Höhe ≤ 1,5 Zeilenhöhen (Ausreißer: ' + JSON.stringify(zuHoch) + ')');
 
-  // Zusatzcheck bei 375px: die Jahreszahl darf dort nicht verschwinden --
-  // die 320px-Lösung ist eine punktuelle Ausblendung, keine generelle.
+  // Jahreszahl ebenfalls bei 375px prüfen.
   const ctx375 = await br.newContext({ viewport: { width: 375, height: 812 }, timezoneId: 'Europe/Berlin' });
   const p375 = await ctx375.newPage();
   await p375.clock.setFixedTime(new Date(UHR));
@@ -600,10 +564,10 @@ async function fixtureAufbauen(p) {
     anchorIso: iso(anchor)
   }));
   console.log('   ' + JSON.stringify(j1));
-  ok(j1.monatBlattWeg, 'j) das Monatsblatt ist zu (modal() ersetzt es)');
+  ok(j1.monatBlattWeg, 'j) der gemeinsame Kalender zeigt jetzt die Woche');
   ok(j1.freizeitTitelDa, 'j) stattdessen ist das Wochen-Blatt offen (#freizeitTitel existiert)');
-  ok(j1.freizeitTitelText === 'Frei diese Woche',
-    'j) #freizeitTitel nennt die richtige Woche: "Frei diese Woche" (war ' + JSON.stringify(j1.freizeitTitelText) + ')');
+  ok(j1.freizeitTitelText === 'KW 32 3.–9. August 2026',
+    'j) #freizeitTitel nennt die richtige Woche: "KW 32 3.–9. August 2026" (war ' + JSON.stringify(j1.freizeitTitelText) + ')');
   ok(j1.anchorIso === j0, 'j) der globale anchor bleibt unbewegt, obwohl er auf einer anderen Woche stand (' + j0 + ' === ' + j1.anchorIso + ')');
 
   /* ---- k) KW-Tipp auf eine vergangene Woche (Stufe M3.2) ---------------- */
@@ -643,11 +607,11 @@ async function fixtureAufbauen(p) {
     anchorIso: iso(anchor)
   }));
   console.log('   ' + JSON.stringify(k1));
-  ok(k1.freizeitTitelText === 'Frei letzte Woche', 'k) #freizeitTitel nennt "Frei letzte Woche" (war ' + JSON.stringify(k1.freizeitTitelText) + ')');
+  ok(k1.freizeitTitelText === 'KW 31 27. Jul – 2. Aug 2026', 'k) #freizeitTitel nennt "KW 31 27. Jul – 2. Aug 2026" (war ' + JSON.stringify(k1.freizeitTitelText) + ')');
   ok(k1.anchorIso === k0, 'k) der globale anchor bleibt unbewegt (' + k0 + ' === ' + k1.anchorIso + ')');
 
-  /* ---- l) "+" künftige Woche: Regression + Toast beider Distanz-Zweige - */
-  console.log('\n=== l) "+" auf eine künftige Woche bleibt wie bisher; Toast je nach Distanz (Stufe M3.3) ===');
+  /* ---- l) Künftige Woche: Regression + Toast beider Distanz-Zweige - */
+  console.log('\n=== l) Künftige Wochen öffnen erst die Übersicht; Toast je nach Distanz (Stufe M3.3) ===');
   // l1) KW33 (10.8.) -- genau EINE Woche von der echten aktuellen Woche
   //     (KW32) entfernt -> Toast bleibt wörtlich "nächste Woche".
   await fixtureAufbauen(p);
@@ -656,11 +620,11 @@ async function fixtureAufbauen(p) {
   const kw33Da = await p.locator('.monatweek[data-monday="2026-08-10"]').count() > 0;
   ok(kw33Da, 'l) KW33-Knopf existiert');
   if (kw33Da) {
-    const hatPlus33 = await p.evaluate(() => !!document.querySelector('.monatweek[data-monday="2026-08-10"] .monatweek__plus'));
-    ok(hatPlus33, 'l) KW33 trägt das "+"-Zeichen (künftige Woche, Regression)');
+    const hatPfeil33 = await p.evaluate(() => document.querySelector('.monatweek[data-monday="2026-08-10"] .monatweek__plus').textContent === '›');
+    ok(hatPfeil33, 'l) KW33 trägt den Ansichtspfeil (künftige Woche, Regression)');
     const aria33 = await p.evaluate(() => document.querySelector('.monatweek[data-monday="2026-08-10"]').getAttribute('aria-label'));
-    ok(aria33 === 'KW 33 planen', 'l) aria-label "KW 33 planen" (war ' + JSON.stringify(aria33) + ')');
-    await p.click('.monatweek[data-monday="2026-08-10"]');
+    ok(aria33 === 'KW 33 ansehen', 'l) aria-label "KW 33 ansehen" (war ' + JSON.stringify(aria33) + ')');
+    await zukunft('2026-08-10');
   }
   await p.waitForTimeout(300);
   const l1 = await p.evaluate(() => ({
@@ -680,7 +644,7 @@ async function fixtureAufbauen(p) {
   await p.evaluate(() => { if (typeof monatSheet === 'function') monatSheet(); document.querySelectorAll('#toasts .toast').forEach(t => t.remove()); });
   await p.waitForTimeout(250);
   const kw34DaL = await p.locator('.monatweek[data-monday="2026-08-17"]').count() > 0;
-  if (kw34DaL) await p.click('.monatweek[data-monday="2026-08-17"]');
+  if (kw34DaL) await zukunft('2026-08-17');
   await p.waitForTimeout(300);
   const l2 = await p.evaluate(() => ({
     toast: (document.querySelector('#toasts .toast span') || {}).textContent || null

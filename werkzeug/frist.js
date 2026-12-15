@@ -76,7 +76,7 @@ const ok = (bed, txt) => { console.log((bed ? '   OK    ' : '   FEHLER ') + txt)
   await p.evaluate(() => { clearSuggestions(); save(); });
   const schalten = async an => {
     await p.tap('#settingsBtn');
-    await p.getByRole('button', { name: /Tag und Nachtruhe/ }).tap();
+    await p.getByRole('button', { name: /Tageszeiten & Ruhe/ }).tap();
     const box = p.getByRole('checkbox', { name: 'Feiertage freihalten' });
     const da = await box.isVisible();
     await box.setChecked(an);

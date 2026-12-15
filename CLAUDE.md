@@ -17,7 +17,9 @@ Sunny hat ihn für eine bestimmte Person gestaltet. Die Oberfläche, Kommentare 
 ## Gestaltung und Bedienung
 
 **Waldlicht.** Die persönliche Begrüßung und die Landschaft wechseln mit der Tageszeit.
-`gruss()`, `tageslicht()` und `applyTheme()` gehören zusammen. „Neuer Eintrag“, Schalter,
+`gruss()`, `tageslicht()` und `applyTheme()` gehören zusammen. `lichtPosition()` setzt
+Sonne und Mond nach der lokalen Uhrzeit. `waldZeichnen()` hält pro Lichtstimmung und
+Farbmodus nur die jüngste Zeichnung bereit. „Neuer Eintrag“, Schalter,
 Auswahl und weitere Aktionen folgen dem Banner in Grün, Petrol, Orange oder Nachtblau.
 Die Wahl von Hell oder Dunkel bestimmt den Kontrast. Bereichsfarben vermitteln unabhängig
 davon die Zugehörigkeit eines Eintrags. Der Tagesabschluss richtet sich nach dem
@@ -30,11 +32,16 @@ und beim Schließen endet die laufende Wiedergabe.
 
 **Navigation.** `setView()` wechselt die Ansicht, `ansichtWechseln()` ergänzt den animierten
 Übergang. `plan` bezeichnet den Reiter „Woche“. `anchor` und `selectedDayIdx` bestimmen
-die ausgewählte Woche und den Tag. Das Ziehen im Tagesband und das Blättern innerhalb
-von `monatSheet()` und `freizeitSheet()` lassen die Auswahl stehen, bis ein Tag gewählt wird.
+die ausgewählte Woche und den Tag. Das Ziehen im Tagesband und das Blättern im Kalender lassen die Auswahl stehen.
+`#weekLabel` öffnet `kalenderSheet()`. Woche und Monat teilen sich Dialog, Datumsauswahl
+und Rückweg zu heute. Die Kürzel W und M öffnen die jeweilige Ansicht direkt.
+Eine KW im Monat zeigt die Wochenvorschau. Der Tagestipp führt aus beiden Ansichten
+ins Raster. Erst die
+Aktion „KW … planen“ startet die Planung für eine künftige Woche.
 Auf dem Handy stehen „Tag“, „3 Tage“ und „Liste“ direkt im Wochenkopf.
 Ein Reiterwechsel merkt sich die Liste. Direkte Sprünge zu einem Termin führen ins Raster.
-Die Lupe und die Taste S öffnen `sucheSheet()` für den gewählten Plan. `suchDatum()`
+Die Lupe und die Taste S öffnen `sucheSheet()` für den gewählten Plan.
+Der Plan lässt sich dort wechseln. Nach dem Schließen des Treffers bleiben Begriff und Filter erhalten. `suchDatum()`
 ermittelt den passenden Serientermin ab dem ausgewählten Tag und beachtet Ausnahmen.
 Ansichten und Filter sind lokale Bedienzustände. Beim Umschalten bleiben die Plandaten erhalten.
 
@@ -59,7 +66,11 @@ Bedienelemente per Touch und Tastatur erreichbar halten und reduzierte Bewegung 
 - `wochenWaage()` summiert fest eingeplante Zeit im ausgewählten Plan über die ganze Woche.
   `wochenKapazitaet()` betrachtet in der laufenden Woche die verbleibende Zeit ab jetzt.
   `tagesAuslastung()` zählt auch die Dauer ungefähr geplanter Einträge. `freeGaps()` kann
-  ohne feste Uhrzeit kein konkretes Zeitfenster dafür sperren.
+  ohne feste Uhrzeit kein konkretes Zeitfenster dafür sperren. Die Wochenliste und „Heute“ verwenden
+  `groesstesFenster()` mit denselben Puffern, zeitlich reservierten Vorschlägen und Vorlauf. `fensterBilanz()` zeigt die
+  verbleibende Zeit nach offenen flexiblen Plänen. `fensterAufgabe()` prüft die
+  ausgewählte Aufgabe vor dem Verknüpfen und Speichern nochmals im selben Fenster.
+  `groberPlatz()` prüft gemeinsam genutzte Zeitfenster ohne feste Uhrzeiten einzutragen.
 - `steinReihe()` stellt die Wochenziele in Stunden dar. Die Zahlen sind auch als Text
   verfügbar. Angezeigte Summen wie `areaGrobOffen()` dienen der Übersicht.
 - `verteilenMitGate()` prüft die Kapazität vor dem Verteilen. `buildSuggestions()`
@@ -70,7 +81,11 @@ Bedienelemente per Touch und Tastatur erreichbar halten und reduzierte Bewegung 
   `onDay()` entscheidet, ob ein Termin an einem Datum gilt, einschließlich Serienende
   und Ausnahmen. Beim Aufteilen begrenzt `serienAb` den späteren Abschnitt, während
   `since` den ursprünglichen Rhythmus bestimmt. `b.nacht` verbindet beide Teile über Mitternacht. Für Serien hängen
-  Haken und Checklisten vom Datum ab. `setzeErledigt()` hält die Nachthälften
+  Haken und Checklisten vom Datum ab. `schrittTageSpeichern()` hält das jüngste Datum
+  eines Schritts in `ok` und frühere Daten in `weitereTage`. Für Serien merkt
+  `hakenAt` Änderungen und Rücknahmen je Tag. Neue Schritte bekommen eine `sid`.
+  Ältere Schritte werden nach Text und Vorkommen zugeordnet. Bei Einzelterminen bleibt
+  `ok` ein Wahrheitswert. `setzeErledigt()` hält die Nachthälften
   und die verknüpfte Aufgabe beim Abhaken zusammen. `task.geplant` verweist auf
   den zugeordneten Termin. `rasterVerschieben()` fragt bei einer Serie vor dem
   Verschieben oder Ändern der Dauer, für welche Termine die Änderung gelten soll.
@@ -110,6 +125,13 @@ Bedienelemente per Touch und Tastatur erreichbar halten und reduzierte Bewegung 
 - `Sync` verwendet Supabase. Der öffentliche Client-Schlüssel ist für den Browser
   vorgesehen. Die Datenbank muss den Zugriff je Konto per Row Level Security begrenzen.
   Private Schlüssel, Sitzungsdaten und echte Pläne gehören weder ins Repo noch in Testdaten.
+  Je Sitzung laufen Abgleiche nacheinander. Maßgeblich ist `lastSavedJson`, da offene
+  Dialoge Entwürfe in `state` halten können. Änderungen anderer Geräte nach dem Schließen
+  erneut abrufen. Beim ersten Anlegen entscheidet der eindeutige Schlüssel
+  `user_id`. Beim Aktualisieren muss der Server im PATCH die gelesene Spalte
+  `updated_at` vergleichen und die betroffene Zeile zurückgeben. Bei Konflikten
+  höchstens dreimal neu lesen und zusammenführen. Keinen ungeprüften Schreibversuch
+  als Rückfall verwenden. Vor Veröffentlichung in einer getrennten Umgebung prüfen.
 - `sw.js` lädt die App-Dateien zuerst über das Netz und greift offline auf den eigenen
   Cache zurück. Andere Anfragen, insbesondere an Supabase, bleiben außerhalb des Caches.
   Die absolute `id` in `manifest.json` erhält die Identität bereits installierter Apps.

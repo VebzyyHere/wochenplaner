@@ -224,7 +224,7 @@ const ok = (bed, txt) => { console.log((bed ? '   OK    ' : '   FEHLER ') + txt)
       const mainSugNochDa = state.blocks.some(b => b.id === 'ms1');
       planMerken(null);
       anchor = new Date('2026-11-27T12:00:00'); selectedDayIdx = 2; renderAll();
-      const frogHaupt = document.querySelector('#agendaFrog').textContent;
+      const frogHaupt = document.querySelector('#agendaFrog .agenda__frogtext').textContent;
       const fremdChip = document.querySelector('#looseBand .loosechip.is-fremd');
       return {
         we, zd,

@@ -2,6 +2,36 @@
 
 [App öffnen](https://vebzyyhere.github.io/wochenplaner/) · [Beispielwoche](https://vebzyyhere.github.io/wochenplaner/?beispiel)
 
+## v1.81 · Ein Planer, der mitdenkt
+
+- „Heute zählt“ steht auf allen Bildschirmgrößen direkt über dem Tagesschwerpunkt. Die Begrüßung hat im Panorama ihre eigene Zeile.
+- Der Tagesfortschritt steht bei den Einträgen. Beim Schwerpunkt siehst du, wenn die Aufgabe für einen anderen Tag eingeplant ist.
+- Ein Klick auf die Kalenderwoche öffnet Woche und Monat in einem gemeinsamen Kalender. Die markierte Woche bleibt beim Wechsel im Blick. Tippe auf einen Tag, um zum Plan zu springen. Erst „KW … planen“ erstellt Vorschläge für eine künftige Woche.
+- Im Monat vergleichst du die Belegung ganzer Wochen. Wie viel von der laufenden Woche noch verplant ist, steht unter „Woche“ bei „Belegt“.
+- In Terminen markieren kurze Striche am Rand die aktuelle Minute. Auf dem Handy lassen sich ganztägige und flexible Einträge gemeinsam aufklappen.
+- Die Wochenliste verwendet dieselben Zeitfenster wie „Heute“. Die Stundensteine erklären beim Aufklappen, wie viel du bereits geschafft und geplant hast.
+- In der Suche lässt sich der Plan wechseln. Nach dem Öffnen eines Treffers kannst du zur bisherigen Suche zurückkehren. Die Vorschlagsleiste lässt sich ohne Datenverlust einklappen. Das Verwerfen der ganzen Auswahl steht in der Übersicht.
+- Der See begleitet dich im Fokus. Beim Regenklang zeichnen sich Tropfen und kleine Kreise auf dem Wasser ab. Mit reduzierter Bewegung bleibt die Landschaft ruhig.
+- Bei bekannten Wegen zeigt „Heute“, wann du losmusst und von wo die Wegzeit gerechnet ist. Der letzte Termin bleibt auch nach seinem Ende der Ausgangspunkt.
+- Freie Zeit berücksichtigt flexible Pläne. Du kannst einen engen Abend anpassen oder eine passende offene Aufgabe direkt im angetippten Fenster einplanen.
+- In der Woche führt die Zeit am Rand zurück zu jetzt. Ein Tipp auf die Stundensteine zeigt die Termine und führt zum ausgewählten Eintrag.
+- Vor der Übernahme siehst du die Anzahl der Vorschläge, die Gesamtdauer und die betroffenen Tage. Übernehmen und Verwerfen lassen sich direkt rückgängig machen.
+- Flexible Ziele teilen sich verfügbare Zeitfenster. Pflichtziele haben bei Wochenplanung und Tagesrest Vorrang vor optionalen Zielen.
+- Beim Speichern erkennt der Planer zwischenzeitliche Änderungen eines zweiten Geräts. Haken und Rücknahmen in Serienchecklisten werden pro Tag abgeglichen.
+
+Bitte vor der gemeinsamen Nutzung alle Geräte aktualisieren. Ältere Fassungen können Änderungen ohne Versionsvergleich speichern und kennen die neuen Angaben zu Checklisten nicht.
+
+## v1.80 · Der Tag im Blick
+
+- Sonne, Mond und Spiegelung wandern mit der Uhrzeit über den See. Im Kalender bleibt die aktuelle Uhrzeit auch neben langen Terminen sichtbar.
+- Unter „Heute“ steht „Danach“, wenn gerade ein Termin läuft, sonst „Noch heute“. Ein Tipp auf die freie Zeit öffnet einen Entwurf im längsten passenden Zeitfenster. Erst beim Speichern entsteht ein Termin.
+- Überschriften, Abstände und die Schritte beim Wochenstart sind aufeinander abgestimmt. Beim Aktualisieren der Uhr bleiben aufgeklappte Einträge und der Tastaturfokus erhalten.
+- Vorschläge und Alternativen berücksichtigen Zeitfenster, Pausen und die benötigte Dauer. Bei ungefähren Plänen zeigt die App den Tagesabschnitt ohne erfundene Uhrzeit.
+- Bei wiederkehrenden Terminen bleiben abgehakte Schritte auch für frühere Tage erhalten. Beim Löschen per Tastatur lässt sich wie im Formular wählen, welche Termine der Serie gemeint sind.
+- Der Geräteabgleich überträgt nur gespeicherte Änderungen. Verspätete Antworten nach einer Abmeldung bleiben ohne Wirkung. Ein Tagesbeginn um Mitternacht bleibt nach dem Neustart eingestellt.
+
+Wer Serienchecklisten auf mehreren Geräten nutzt, sollte alle Geräte aktualisieren. Frühere Versionen können pro Schritt nur ein Datum speichern.
+
 ## v1.79 · Ein neuer Gedanke von der Kaffeekatze
 
 Beim Öffnen wählt die Katze einen zufälligen Spruch. Sie überspringt den vorherigen Startspruch und den zuletzt gelesenen Gedanken. Beim Antippen geht es wie gewohnt der Reihe nach weiter.

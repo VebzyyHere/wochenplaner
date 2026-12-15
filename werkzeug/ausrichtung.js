@@ -52,7 +52,7 @@ const pruefeSeite = () => {
   // 1) Topbar & KW-Pille (#weekLabel / #planBtn) auf derselben Linie und vertikal mittig
   const topbar = document.querySelector('.topbar');
   if (topbar && !versteckt(topbar)) {
-    const ids = ['#planBtn', '#prevWeek', '#weekLabel', '#nextWeek', '#todayBtn', '#monthBtn', '#syncBadge', '#settingsBtn'];
+    const ids = ['#planBtn', '#prevWeek', '#weekLabel', '#nextWeek', '#todayBtn', '#syncBadge', '#settingsBtn'];
     const sichtbare = ids.map(s => document.querySelector(s)).filter(el => el && !versteckt(el));
     if (sichtbare.length >= 2) {
       const items = sichtbare.map(el => ({ el, q: R(el), mid: (R(el).top + R(el).bottom) / 2 }));
@@ -214,8 +214,8 @@ const pruefeSeite = () => {
     if (name === 'desktop-hell-1280' || name === 'tablet-900' || name === 'mobile-390') {
       const sheets = [
         ['weekSheet-frei', () => document.querySelector('#weekLabel').click()],
-        ['weekSheet-belegt', () => { document.querySelector('#weekLabel').click(); setTimeout(() => { const b = document.querySelectorAll('.freizeit__tab')[1]; if (b) b.click(); }, 40); }],
-        ['monthSheet', () => document.querySelector('#monthBtn').click()],
+        ['weekSheet-belegt', () => { document.querySelector('#weekLabel').click(); setTimeout(() => { const b = document.querySelectorAll('#gesichtUmschalter .chip')[1]; if (b) b.click(); }, 40); }],
+        ['monthSheet', () => { document.querySelector('#weekLabel').click(); document.querySelector('#monthBtn').click(); }],
         ['planSheet', () => document.querySelector('#planBtn').click()],
         ['settings', () => document.querySelector('#settingsBtn').click()],
         ['blockSheet-neu', () => blockSheet({}, currentDayIso())],

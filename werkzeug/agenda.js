@@ -180,7 +180,13 @@ const ok = (bed, txt) => { console.log((bed ? '   OK   ' : '   FEHLER ') + txt);
     return sub ? sub.textContent : null;
   });
   console.log('   Ort+Wegzeit-Zeile: ' + JSON.stringify(wegText));
-  ok(wegText === 'Sportzentrum Nord · 25 min Weg', 'Ort und Wegzeit korrekt zusammengesetzt');
+  ok(wegText === 'Sportzentrum Nord', 'Kein bekannter Ausgangsort bei der Vorlesung');
+  const wegAbHeim = await p.evaluate(() => {
+    state.blocks[0].ortId = 'o-heim';
+    renderAgenda();
+    return document.querySelector('#agenda .agenda__row .agenda__sub').textContent;
+  });
+  ok(wegAbHeim === 'Sportzentrum Nord · 16:35 los · 25 min ab Zuhause', 'Ort, Abfahrt und Wegzeit korrekt zusammengesetzt');
 
   await p.screenshot({ path: 'ag-lang-hell.png' });
   await p.evaluate(() => { state.settings.theme = 'dark'; applyTheme(); });

@@ -2,13 +2,11 @@
    Prüfskript Freude (v1.33) — „Frisch & verspielt"
 
      a) Begrüßung  — gruss() zu fünf Tageszeiten, mit und ohne Namen; sie
-                     steht in derselben Zeile wie „Heute zählt" (kostet keine
-                     Höhe) und nur am heutigen Tag. Das erste .agenda__label
-                     bleibt wörtlich „Heute zählt".
+                     steht nur heute im Wald. „Heute zählt“ steht direkt
+                     über dem Schwerpunkt im selben Knopf.
      b) Etiketten  — keine gesperrten Großbuchstaben mehr (.label,
-                     .agenda__label, .loose__lab); der Tagesschwerpunkt trägt
-                     seine Welle im Farbton des Bereichs; „frei" ist ein
-                     schräger Aufkleber.
+                     .agenda__label, .loose__lab), Schwerpunkt ohne Welle,
+                     „frei“ ohne Drehung.
      c) Abhaken    — v1.42: ein Stein klackt in die Mulde, 3–5 Splitter
                      springen ab, „+Dauer Bereich" schwebt auf; alles
                      verschwindet wieder; Aufheben und ein schon gesetzter
@@ -72,18 +70,48 @@ const aufbau = () => {
       const lab = document.querySelector('#agenda .agenda__label');
       const g = document.querySelector('#agenda .agenda__gruss');
       state.profile.name = ''; const ohne = gruss();
-      return { lab: lab.textContent, gruss: g && g.textContent, gleicheZeile: g && Math.abs(g.getBoundingClientRect().bottom - lab.getBoundingClientRect().bottom) < 4, ohne };
+      const titel = document.querySelector('#agendaFrog .agenda__frogtext');
+      const rect = lab.getBoundingClientRect();
+      return { lab: lab.textContent, gruss: g && g.textContent, ohne,
+        beimTitel: lab.parentElement.id === 'agendaFrog' && lab.nextElementSibling === titel &&
+          !g.closest('.wald').contains(lab) && rect.height > 0 && rect.top >= g.getBoundingClientRect().bottom &&
+          rect.bottom <= titel.getBoundingClientRect().top && Math.abs(rect.left - titel.getBoundingClientRect().left) < 1 };
     });
     ok(r.gruss === erwartet, uhr.slice(11, 16) + ' Uhr: „' + r.gruss + '"');
-    // v1.40: lange Grüße (Morgen, Nacht) stehen bewusst in einer eigenen Zeile darunter.
-    const lang = erwartet.length > 22;
-    ok(r.lab === 'Heute zählt' && (lang ? !r.gleicheZeile : r.gleicheZeile), uhr.slice(11, 16) + ' Uhr: erstes Etikett bleibt „Heute zählt", Gruß ' + (lang ? 'darunter' : 'in derselben Zeile'));
+    ok(r.lab === 'Heute zählt' && r.beimTitel, uhr.slice(11, 16) + ' Uhr: „Heute zählt“ steht unter dem Gruß direkt über dem Schwerpunkt');
     if (uhr.includes('23:30')) ok(r.ohne === 'Schlaf was Schönes ✨', 'ohne Namen: „' + r.ohne + '"');
     if (uhr.includes('08:00')) {
       ok(r.ohne === 'Einen wunderschönen guten Morgen ☀️', 'ohne Namen: „' + r.ohne + '"');
       const anderer = await p.evaluate(() => { selectedDayIdx = (selectedDayIdx + 1) % 7; renderAgenda(); return !document.querySelector('#agenda .agenda__gruss'); });
       ok(anderer, 'an einem anderen Tag keine Begrüßung');
     }
+    await ctx.close();
+  }
+
+  for (const [width, height] of [[320, 568], [844, 390], [1440, 1000]]) {
+    const { ctx, p } = await seite('2026-09-09T17:15:00+02:00', { viewport: { width, height } });
+    const stand = () => p.locator('#agenda [data-stand]').evaluateAll(els => {
+      if (els.length !== 1) return 'Anzahl ' + els.length;
+      const el = els[0], r = el.getBoundingClientRect();
+      return r.height && !el.closest('.wald') && el.matches('.agenda__label') ? el.dataset.stand.replace(/^(Heute|So) · /, '') : 'falsch platziert';
+    });
+    const frog = p.locator('#agendaFrog');
+    const label = frog.locator('.agenda__label');
+    ok(await label.textContent() === 'Heute zählt' && await label.evaluate(el =>
+      el.getBoundingClientRect().bottom <= el.nextElementSibling.getBoundingClientRect().top &&
+      el.getBoundingClientRect().top >= document.querySelector('.agenda__gruss').getBoundingClientRect().bottom),
+      width + ' px: Etikett zwischen Gruß und Schwerpunkt');
+    ok(await stand() === '0 von 2 erledigt', width + ' px: einmaliger Fortschritt');
+    await p.locator('#agenda .agenda__check[data-id="lesen"]').click();
+    await p.waitForFunction(() => document.querySelector('#agenda [data-stand$="1 von 2 erledigt"]'));
+    ok(await stand() === '1 von 2 erledigt', width + ' px: Fortschritt nach Abhaken');
+    await label.click();
+    ok(await p.inputValue('#tkTitle') === 'Bewerbung abschicken', width + ' px: Etikett öffnet die richtige Aufgabe');
+    await p.evaluate(() => { closeModal(); selectedDayIdx = 6; state.tasks = []; renderAgenda(); });
+    ok(await label.textContent() === 'Sonntag zählt' && await stand() === '0 von 1 erledigt',
+      width + ' px: anderer Tag mit korrektem Fortschritt');
+    await frog.click();
+    ok(await p.evaluate(() => document.body.dataset.panel === 'aufgaben'), width + ' px: ohne Schwerpunkt zur Aufgabenliste');
     await ctx.close();
   }
 

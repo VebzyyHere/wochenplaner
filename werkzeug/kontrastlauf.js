@@ -397,7 +397,7 @@ function befuellen(theme) {
     await blatt('Blatt Ziele bearbeiten', () => goalsSheet());
     await blatt('Blatt Passt das noch?', () => zusageSheet(),
       () => p.evaluate(() => { const c = document.querySelector('#zDauer .chip:nth-child(6)'); if (c) c.click(); }));
-    await blatt('Blatt Monat', () => document.querySelector('#monthBtn').click());
+    await blatt('Blatt Monat', () => { document.querySelector('#weekLabel').click(); document.querySelector('#monthBtn').click(); });
     await blatt('Blatt Woche', () => document.querySelector('#weekLabel').click());
     await blatt('Blatt Idee', () => ideeSheet());
     await blatt('Blatt Fokus', () => {

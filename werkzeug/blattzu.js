@@ -4,7 +4,7 @@ const { kalender } = require('./bedienung.cjs');
    bzw. das KW-Label, waehrend das Monats-/Wochen-Blatt offen ist.
 
    Der Fund (echter Gebrauch, iPhone 15 Pro): tippt man bei offenem
-   Monats-/Wochen-Blatt erneut auf den Ausloeser (#monthBtn/#weekLabel),
+   Monats-/Wochen-Blatt erneut auf den Ausloeser (#weekLabel),
    fuehlt sich das Schliessen "unsauber" an. Mechanik (per Repro mit
    page.touchscreen.tap bestaetigt -- p.mouse.click zeigt den Fehler NICHT,
    weil Playwright/Chromium den Klick-Zielpunkt fuer Maus-Events anders
@@ -23,15 +23,15 @@ const { kalender } = require('./bedienung.cjs');
    nageln die Uhr fest" -- echte Timer laufen trotz eingefrorener Uhr
    weiter, wie die 300ms-Schonfrist in verteilenMitGate()/doppeltipp.js).
 
-   a)+b) monthBtn/weekLabel: erneuter Tipp auf denselben Ausloeser -> Blatt
+   a)+b) Kalender: erneuter Tipp auf denselben Ausloeser -> Blatt
          zu und bleibt zu, bei 100ms UND 600ms geprueft.
    c)    Tipp auf #settingsBtn statt auf den Ausloeser selbst: alles zu,
          Einstellungen NICHT offen (der Schlucker ist global, nicht an ein
          Ziel gebunden -- s. Kommentar an schluckeNaechstenClick()).
    d)    Gegenprobe: Blatt schliessen, 500ms warten (Frist laengst
-         abgelaufen), #monthBtn tippen -> oeffnet normal.
+         abgelaufen), #weekLabel tippen -> oeffnet normal.
    e)    Escape schliesst weiterhin sofort, und ein direkt folgender Tipp
-         auf #monthBtn (<400ms nach Escape) OEFFNET normal -- der
+         auf #weekLabel (<400ms nach Escape) OEFFNET normal -- der
          Escape-Schliessweg ruft schluckeNaechstenClick() nicht auf.
    f)    Regressionsprobe: Tipp auf freie Scrim-Flaeche schliesst wie
          bisher (unveraendertes Verhalten des eigentlichen Schliessens).
@@ -90,16 +90,17 @@ const titel = p => p.evaluate(() => (document.querySelector('.sheet__title') || 
   await p.goto(F);
   await p.waitForTimeout(500);
 
-  /* ---- a) #monthBtn: erneuter Tipp auf denselben Ausloeser -------------- */
-  console.log('\n=== a) #monthBtn: Ghost-Click-Toggle ===');
+  /* ---- a) #weekLabel: erneuter Tipp auf denselben Ausloeser -------------- */
+  console.log('\n=== a) #weekLabel: Ghost-Click-Toggle ===');
   await fixtureAufbauen(p);
   await p.waitForTimeout(150);
-  await p.touchscreen.tap(...(await mitte(p, '#monthBtn')));
+  await p.touchscreen.tap(...(await mitte(p, '#weekLabel')));
+  await p.tap('#monthBtn');
   await p.waitForTimeout(200);
   ok(await offen(p), 'a) Monatsblatt ist nach dem Oeffnen offen');
-  await p.touchscreen.tap(...(await mitte(p, '#monthBtn')));
+  await p.touchscreen.tap(...(await mitte(p, '#weekLabel')));
   await p.waitForTimeout(100);
-  ok(!(await offen(p)), 'a) nach 100ms kein Blatt mehr offen (erneuter Tipp auf #monthBtn)');
+  ok(!(await offen(p)), 'a) nach 100ms kein Blatt mehr offen (erneuter Tipp auf #weekLabel)');
   await p.waitForTimeout(500);
   ok(!(await offen(p)), 'a) auch nach 600ms bleibt alles zu');
 
@@ -120,7 +121,8 @@ const titel = p => p.evaluate(() => (document.querySelector('.sheet__title') || 
   console.log('\n=== c) Tipp daneben auf #settingsBtn ===');
   await fixtureAufbauen(p);
   await p.waitForTimeout(150);
-  await p.touchscreen.tap(...(await mitte(p, '#monthBtn')));
+  await p.touchscreen.tap(...(await mitte(p, '#weekLabel')));
+  await p.tap('#monthBtn');
   await p.waitForTimeout(200);
   ok(await offen(p), 'c) Monatsblatt ist nach dem Oeffnen offen');
   await p.touchscreen.tap(...(await mitte(p, '#settingsBtn')));
@@ -133,36 +135,40 @@ const titel = p => p.evaluate(() => (document.querySelector('.sheet__title') || 
   console.log('\n=== d) Gegenprobe nach Ablauf der Frist ===');
   await fixtureAufbauen(p);
   await p.waitForTimeout(150);
-  await p.touchscreen.tap(...(await mitte(p, '#monthBtn')));
+  await p.touchscreen.tap(...(await mitte(p, '#weekLabel')));
+  await p.tap('#monthBtn');
   await p.waitForTimeout(200);
   ok(await offen(p), 'd) Monatsblatt ist offen');
   // Schliessweg: Tipp auf freie Scrim-Flaeche (oben links, ausserhalb des Blatts).
   await p.touchscreen.tap(10, 10);
   await p.waitForTimeout(500); // die 400ms-Frist ist laengst abgelaufen
-  await p.touchscreen.tap(...(await mitte(p, '#monthBtn')));
+  await p.touchscreen.tap(...(await mitte(p, '#weekLabel')));
+  await p.tap('#monthBtn');
   await p.waitForTimeout(200);
-  ok(await offen(p), 'd) #monthBtn oeffnet nach Ablauf der Frist wieder normal');
+  ok(await offen(p), 'd) #weekLabel oeffnet nach Ablauf der Frist wieder normal');
   ok((await titel(p)) === 'August 2026', 'd) Titel "August 2026" (war: ' + JSON.stringify(await titel(p)) + ')');
 
   /* ---- e) Escape + direkt folgender Tipp: kein Schlucker auf dem Weg -- */
   console.log('\n=== e) Escape + sofortiger Tipp ===');
   await fixtureAufbauen(p);
   await p.waitForTimeout(150);
-  await p.touchscreen.tap(...(await mitte(p, '#monthBtn')));
+  await p.touchscreen.tap(...(await mitte(p, '#weekLabel')));
+  await p.tap('#monthBtn');
   await p.waitForTimeout(200);
   ok(await offen(p), 'e) Monatsblatt ist offen');
   await p.keyboard.press('Escape');
   await p.waitForTimeout(50);
   ok(!(await offen(p)), 'e) Escape schliesst sofort');
-  await p.touchscreen.tap(...(await mitte(p, '#monthBtn'))); // < 400ms nach Escape
+  await p.touchscreen.tap(...(await mitte(p, '#weekLabel'))); // < 400ms nach Escape
   await p.waitForTimeout(200);
-  ok(await offen(p), 'e) direkt folgender Tipp auf #monthBtn (< 400ms nach Escape) OEFFNET normal -- kein Schlucker auf dem Escape-Weg');
+  ok(await offen(p), 'e) direkt folgender Tipp auf #weekLabel (< 400ms nach Escape) OEFFNET normal -- kein Schlucker auf dem Escape-Weg');
 
   /* ---- f) Regressionsprobe: freie Scrim-Flaeche schliesst wie bisher - */
   console.log('\n=== f) Regression: Tipp auf freie Scrim-Flaeche ===');
   await fixtureAufbauen(p);
   await p.waitForTimeout(150);
-  await p.touchscreen.tap(...(await mitte(p, '#monthBtn')));
+  await p.touchscreen.tap(...(await mitte(p, '#weekLabel')));
+  await p.tap('#monthBtn');
   await p.waitForTimeout(200);
   ok(await offen(p), 'f) Monatsblatt ist offen');
   await p.touchscreen.tap(10, 10); // freie Flaeche, oben links ausserhalb des Blatts

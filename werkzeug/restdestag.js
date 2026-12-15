@@ -264,13 +264,22 @@ const ok = (bed, txt) => { console.log((bed ? '   OK    ' : '   FEHLER ') + txt)
   const e3 = await basisSetup();
   await p.click('#restTagBtn');
   await p.waitForTimeout(200);
-  await p.evaluate(() => document.querySelector('#sugBar .sugbar__close').click());
+  await p.setViewportSize({ width: 390, height: 844 });
+  await p.waitForSelector('#sugBar .sugbar__close', { timeout: 3500 });
+  const zuvor = await p.evaluate(() => JSON.stringify(state));
+  await p.click('#sugBar .sugbar__close');
+  await p.click('#sugBar .sugbar__text');
+  await p.click('#vorschauZu');
+  ok(zuvor === await p.evaluate(() => JSON.stringify(state)), 'Leiste einklappen und Übersicht schließen ändert nichts');
+  await p.click('#sugBar .sugbar__text');
+  await p.click('#alleVerwerfen');
+  await p.setViewportSize({ width: 1400, height: 950 });
   await p.waitForTimeout(200);
   const e4 = await p.evaluate((idsFix) => ({
     sugDanach: state.blocks.filter(b => b.sug).length,
     fixNochDa: idsFix.every(id => !!state.blocks.find(x => x.id === id))
   }), e3.vorher.map(b => b.id));
-  ok(e4.sugDanach === 0, 'e) "×" verwirft die Vorschlaege dieses Knopfs wieder vollstaendig (' + e4.sugDanach + ' verbleiben)');
+  ok(e4.sugDanach === 0, 'e) "Verwerfen" entfernt die Vorschlaege dieses Knopfs wieder vollstaendig (' + e4.sugDanach + ' verbleiben)');
   ok(e4.fixNochDa, 'e) der feste Termin und die Serie bleiben beim Verwerfen unberuehrt stehen');
 
   // ==============================================================

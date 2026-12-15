@@ -125,22 +125,24 @@ const ok = (bed, txt) => { console.log((bed ? '   OK    ' : '   FEHLER ') + txt)
   ok(b1.hatGrobeZeile, 'b) grobe Zeile trägt das Abschnittsformat ("abends ~1,5 h")');
 
   // b2) Platzierung unterhalb von "Danach", wenn der Tag nicht leer ist —
-  // eigenes kleines Szenario mit einem echten, künftigen Termin heute
-  // zusätzlich zu den Vorschlägen aus derselben Fixture.
+  // Ohne laufenden Termin heißt der Abschnitt „Noch heute“. Mit einem
+  // laufenden Termin folgt „Danach“. In beiden Fällen kommen Vorschläge zuletzt.
   console.log('\n=== b2) Platzierung unterhalb von "Danach" (populierter Zweig) ===');
   const b2 = await p.evaluate(() => {
     const heuteI = selectedDayIdx, heuteKey = iso(new Date());
     state.blocks.push({ id: 'b2-echt', title: 'Zahnarzt', areaId: 'a1', day: heuteI, date: heuteKey,
       repeat: 'none', start: 20 * 60, end: 20 * 60 + 30, frog: false });
     save(); renderAll();
-    const kinder = [...document.querySelector('#agenda').children];
-    const danachIdx = kinder.findIndex(k => k.classList.contains('agenda__label') && k.textContent === 'Danach');
-    const vorschlaegeIdx = kinder.findIndex(k => k.classList.contains('agenda__label') && k.textContent === 'Vorschläge');
-    return { danachIdx, vorschlaegeIdx };
+    const titel = () => [...document.querySelectorAll('#agenda > .agenda__label')].map(k => k.textContent);
+    const vorher = titel();
+    state.blocks.push({ id: 'b2-jetzt', title: 'Lesen', areaId: 'a1', day: heuteI, date: heuteKey,
+      repeat: 'none', start: 9 * 60, end: 11 * 60, frog: false });
+    save(); renderAll();
+    return { vorher, laufend: titel() };
   });
   console.log('   ' + JSON.stringify(b2));
-  ok(b2.danachIdx >= 0 && b2.vorschlaegeIdx >= 0, 'b2) sowohl "Danach" als auch "Vorschläge" erscheinen, wenn heute schon etwas Echtes steht');
-  ok(b2.vorschlaegeIdx > b2.danachIdx, 'b2) "Vorschläge" steht im DOM nach "Danach" (Index ' + b2.vorschlaegeIdx + ' > ' + b2.danachIdx + ')');
+  ok(b2.vorher.join('|') === 'Noch heute|Vorschläge', 'b2) Ohne laufenden Termin steht „Noch heute“ vor „Vorschläge“');
+  ok(b2.laufend.join('|') === 'Danach|Vorschläge', 'b2) Beim laufenden Termin steht „Danach“ vor „Vorschläge“');
 
   /* ==============================================================
      c) ✓ auf einer Zeile — Gegenprobe zum Raster-✓.
@@ -366,6 +368,7 @@ const ok = (bed, txt) => { console.log((bed ? '   OK    ' : '   FEHLER ') + txt)
   ok(f1sichtbar, 'f1) das Leisten-Label ist ein Knopf und im Bild (dieselbe Woche hat einen Vorschlag)');
 
   await p.click('.sugbar__text', { timeout: 3000 });
+  await p.click('#zumVorschlag', { timeout: 3000 });
   await p.waitForTimeout(150);
   const f1 = await p.evaluate(() => ({
     mview: document.body.dataset.mview, selectedDayIdx, montagNachher: iso(mondayOf(anchor))

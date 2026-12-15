@@ -1,0 +1,43 @@
+name: Wochenplaner prüfen
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wochenplaner-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pruefen:
+    name: Vollständige Prüfkette
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      TZ: Europe/Berlin
+    steps:
+      - name: Quellstand auschecken
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Node.js einrichten
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Prüfbestand vor der Installation kontrollieren
+        run: node werkzeug/pruefbestand.js
+      - name: Abhängigkeiten installieren
+        run: npm ci
+      - name: Chromium mit Systembibliotheken installieren
+        run: npx --no-install playwright install --with-deps chromium
+      - name: Alle Projektprüfungen ausführen
+        run: npm test
+      - name: Unbeabsichtigte Änderungen erkennen
+        run: |
+          git diff --exit-code HEAD --
+          test -z "$(git ls-files --others --exclude-standard)"

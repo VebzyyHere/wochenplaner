@@ -8,7 +8,7 @@
       Auswahl landet tatsaechlich in area.regeln.anker.
    c) Schritt 1 des Wochenstarts hat einen sichtbaren "Spaeter"-Ausgang,
       der das Blatt schliesst, ohne etwas zu speichern.
-   d) Die Ritual-Kennzahl nennt "X von Y hat einen Platz", nicht mehr "offen".
+   d) Die Kennzahl im Wochenstart nennt die Zahl der Ziele mit einem Platz.
    e) Der Tagesabschluss erscheint ab Feierabendzeit, bietet drei Wege je
       Eintrag und verschiebt NICHTS von selbst. Vor der Feierabendzeit
       erscheint er nicht.
@@ -213,7 +213,7 @@ const ok = (bed, txt) => { console.log((bed ? '   OK    ' : '   FEHLER ') + txt)
   console.log('Schritt 3 Kennzahl:', JSON.stringify(d1));
   ok(/^2 von 3\b/.test(d1.lead), 'd) Kennzahl nennt "2 von 3" (' + JSON.stringify(d1.lead) + ')');
   ok(!/offen/.test(d1.lead), 'd) "offen" kommt in der Kennzahl nicht mehr vor (' + JSON.stringify(d1.lead) + ')');
-  ok(/hat einen Platz/.test(d1.lead), 'd) Formulierung "hat einen Platz" (' + JSON.stringify(d1.lead) + ')');
+  ok(d1.lead.startsWith('2 von 3 Zielen haben diese Woche einen Platz.'), 'd) Vollständiger Satz im Plural (' + JSON.stringify(d1.lead) + ')');
   await p.evaluate(() => closeModal());
 
   // ==============================================================
