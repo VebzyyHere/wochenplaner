@@ -100,6 +100,60 @@ const { testServer } = require("./serve");
       await p.tap("#todayBtn");
       await pruefeKopf(true, "Sonntag, 13. Dezember");
 
+      // In WebKit konnte beim ersten Wechsel noch der Himmel des vorherigen
+      // Tabs gemeldet werden. Direkt nach dem Tipp und nach dem Rückweg prüfen.
+      if (app && oben === 59) {
+        const farben = async (ansicht, wald, abendprobe) => {
+          const ergebnis = await p.evaluate(({ansicht, wald}) => {
+            const css = sel => getComputedStyle(document.querySelector(sel));
+            const kopf = css("#kopf").backgroundColor;
+            const flaeche = css(wald ? "#agenda .wald" : ansicht === "plan" ? ".planwrap" : ".panel").backgroundColor;
+            const farbe = name => css("html").getPropertyValue(name).trim();
+            const rgb = hex => "rgb(" + hex.slice(1).match(/../g).map(z => parseInt(z,16)).join(", ") + ")";
+            const meta = document.querySelector("#themeColor").content;
+            const text = rgb(farbe("--text"));
+            const symbole = ["#sucheAuf", "#kopfPfote", "#settingsBtn"].map(sel => css(sel).color);
+            return { kopf, flaeche, rand:css("html").backgroundColor, meta:rgb(meta), symbole, text,
+              datum:css("#zeitraumText").color, kw:css("#anzeige").color, leise:rgb(farbe("--text-muted")) };
+          }, {ansicht, wald});
+          const {kopf, flaeche, rand, meta, symbole, text, datum, kw, leise} = ergebnis;
+          if (abendprobe) {
+            assert.equal(meta, wald ? "rgb(195, 182, 176)" : "rgb(33, 29, 33)", ansicht + " um 20:47 im Dunkelmodus");
+            const symbol = wald ? "rgb(71, 32, 13)" : "rgb(255, 245, 233)";
+            assert.deepEqual(symbole, [symbol, symbol, symbol]);
+          }
+          assert.equal(meta, flaeche, ansicht + " meldet die richtige Statusleistenfarbe");
+          assert.equal(kopf, flaeche);
+          assert.equal(rand, flaeche);
+          if (!wald) {
+            assert.deepEqual(symbole, [text, text, text], ansicht + " Symbole");
+            if (ansicht === "plan" || ansicht === "ziele") {
+              assert.equal(datum, text);
+              assert.equal(kw, leise);
+            }
+          }
+        };
+        for (const wahl of ["dark", "light", "auto", "wald"]) {
+          await p.emulateMedia({ colorScheme:"dark" });
+          for (const t of ["20:47", "08:00", "13:00", "22:00"]) {
+            await uhr(t);
+            await p.evaluate(wert => { state.settings.theme = wert; applyTheme(); renderAgenda(); }, wahl);
+            const abendprobe = wahl === "dark" && t === "20:47";
+            await farben("heute", true, abendprobe);
+            for (const v of ["ziele", "plan", "aufgaben"]) {
+              await p.tap("#tabbar [data-view=" + v + "]");
+              await farben(v, false, abendprobe);
+              await p.tap("#tabbar [data-view=heute]");
+              await farben("heute", true, abendprobe);
+            }
+            await p.tap("#anzeige");
+            await farben("heute", false);
+            await p.tap("#anzeige");
+            await farben("heute", true);
+          }
+        }
+      }
+
       if (app && oben === 0) {
         await p.tap("#settingsBtn");
         await p.locator('[data-ziel="ansicht"]').tap();

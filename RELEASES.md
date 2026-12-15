@@ -2,6 +2,11 @@
 
 [App öffnen](https://vebzyyhere.github.io/wochenplaner/) · [Beispielwoche](https://vebzyyhere.github.io/wochenplaner/?beispiel)
 
+## v1.83 · Kopfbereich beim Tabwechsel
+
+- Auf dem Handy passen Kopf und Statusleistenfarbe beim Wechsel zu „Woche“, „Ziele“ und „Aufgaben“ sofort zur Seite. Kalenderwoche, Datum und Symbole bleiben auch im Dunkelmodus lesbar.
+- Auf „Heute“ geht der Kopf weiterhin in den Himmel über dem See über. Beim Aufklappen des Kalenders übernimmt er die Farbe der Seite.
+
 ## v1.82 · Sternstunden am See
 
 - Abends leuchtet ein Stern über dem See. Über die Pfote erreichst du den Speicherpunkt jederzeit. Du kannst einen Moment festhalten oder einfach einen Stern setzen. Der kurze Sternenklang spielt nur auf Wunsch.

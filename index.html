@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Wochenplaner</title>
 <meta name="description" content="Plane Termine, Aufgaben und Wochenziele in Stunden. Sieh, wie viel Zeit für dich bleibt, auch offline.">
-<meta name="application-version" content="1.82">
+<meta name="application-version" content="1.83">
 <meta property="og:title" content="Wochenplaner">
 <meta property="og:description" content="Plane Termine, Aufgaben und Wochenziele in Stunden. Sieh, wie viel Zeit für dich bleibt, auch offline.">
 <meta property="og:type" content="website">
@@ -4452,20 +4452,25 @@ input.field[type="time"]::-webkit-calendar-picker-indicator { margin-left: auto;
   --ink-hover: #c1efd3; --ink-active: #84cda0; --kopf-flach: #161e35;
   --selected: #253f3b; --selected-text: #c1f3d9;
 }
+/* Landschaft und geschlossener Heute-Kopf teilen dieselbe Himmelsfarbe. */
+:root { --himmel: #f5f4e3; --himmel-tinte: #183e31; }
+:root[data-licht=mittag] { --himmel: #e3f3ef; --himmel-tinte: var(--text); }
+:root[data-licht=abend] { --himmel: #fbe6d6; --himmel-tinte: #552b15; }
+:root[data-theme=dark] { --himmel: #bec1bb; --himmel-tinte: #162c2b; }
+:root[data-theme=dark][data-licht=mittag] { --himmel: #b0c0c3; }
+:root[data-theme=dark][data-licht=abend] { --himmel: #c3b6b0; --himmel-tinte: #47200d; }
+:root[data-licht=nacht] { --himmel: #161e35; --himmel-tinte: #fff6e8; }
 #agenda { --see: 114px; --wald-rand: 16px; }
 #agenda .wald {
-  --himmel: #f5f4e3; --schrift: #173d31;
+  --schrift: #173d31;
   position: relative; align-items: flex-end; justify-content: flex-start; gap: 0 7px;
   padding: 10px var(--wald-rand) var(--see); margin: 0;
   background: var(--panorama) center bottom / 100% var(--see) no-repeat var(--himmel);
   border-radius: 20px; color: var(--schrift);
 }
-[data-licht="mittag"] #agenda .wald { --himmel: #e3f3ef; }
-[data-licht="abend"] #agenda .wald { --himmel: #fbe6d6; --schrift: #57302f; }
-[data-theme="dark"] #agenda .wald { --himmel: #bec1bb; --schrift: #162c2b; }
-[data-theme="dark"][data-licht="mittag"] #agenda .wald { --himmel: #b0c0c3; }
-[data-theme="dark"][data-licht="abend"] #agenda .wald { --himmel: #c3b6b0; }
-[data-licht="nacht"] #agenda .wald { --himmel: #161e35; --schrift: #fff4e5; }
+[data-theme="dark"] #agenda .wald { --schrift: #162c2b; }
+[data-licht="abend"] #agenda .wald { --schrift: #542914; }
+[data-licht="nacht"] #agenda .wald { --schrift: #fff4e5; }
 #agenda .wald .agenda__gruss {
   margin: 0 34px 0 0; flex: 1 1 100%; color: inherit; text-align: left;
   font: 610 clamp(22px,6.6vw,29px)/1.07 "Fraunces", Georgia, serif;
@@ -4676,14 +4681,15 @@ html[data-theme] #agendaFrog > [aria-hidden] { grid-column: 3; grid-row: 1/3; fo
 /* Kompakter Kalenderkopf im Hochformat */
 .kurzkopf,.zeitraum { display: none; }
 @media (min-height:501px) and (max-width:640px) {
-  html[data-theme] { --papier: #fcfbf5; --tinte: #183e31; }
+  html[data-theme] { --papier: #fcfbf5; --tinte: var(--text); }
+  html[data-theme=light][data-licht=abend] { --papier: #fff9f3; }
+  html[data-theme=dark], html[data-licht=mittag], html[data-licht=nacht] { --papier: var(--bg); }
   html:root[data-theme][data-licht] { --kopf-flach: var(--papier); }
-  html[data-theme=dark] { --papier: var(--bg); --tinte: var(--text); }
-  html[data-theme]:has(body[data-mview=heute]:not(.mehrKopf) .wald) { --kopf-flach: #f5f4e3; }
-  html[data-theme][data-licht=mittag]:has(body[data-mview=heute]:not(.mehrKopf) .wald) { --kopf-flach: #e3f3ef; }
-  html[data-theme][data-licht=abend]:has(body[data-mview=heute]:not(.mehrKopf) .wald) { --kopf-flach: #fbe6d6; }
-  html[data-theme][data-licht=nacht]:has(body[data-mview=heute]:not(.mehrKopf) .wald) { --kopf-flach: #161e35; --tinte: #fff6e8; }
-  html[data-theme=dark]:not([data-licht=nacht]):has(body[data-mview=heute]:not(.mehrKopf) .wald) { --kopf-flach: #bec1bb; --tinte: #162c2b; }
+  /* WebKit aktualisiert die Statusfarbe beim Tabwechsel nur zuverlässig,
+     wenn Ansicht und vorhandenes Panorama getrennt geprüft werden. */
+  html:has(> body[data-mview=heute]:not(.mehrKopf)):has(#agenda .wald) {
+    --kopf-flach: var(--himmel); --tinte: var(--himmel-tinte);
+  }
   html[data-theme] #kopf { border: 0; background: var(--kopf-flach); box-shadow: none; color: var(--tinte); padding-top: var(--safe-top); }
   /* Die Fläche reicht bis zur Kante. Nur bei überlagerter Statusleiste
      bleibt vor den 44px-Tasten etwas Luft für den weichen iOS-Rand. */
@@ -4808,7 +4814,6 @@ html[data-theme] #agendaFrog > [aria-hidden] { grid-column: 3; grid-row: 1/3; fo
 :root[data-theme][data-licht=abend] #agendaHero { background: #8c3714; }
 :root[data-theme][data-licht=abend] #agendaHero .agenda__hero-tuer,
 :root[data-theme][data-licht=abend] .zeitspur i { background: #ffe0b6; color: #652606; }
-:root[data-theme][data-licht=abend] #agenda .wald { --schrift: #542914; }
 :root[data-theme][data-licht=nacht] {
   --h-ink: 265;
   --ink: #354e86; --ink-hover: #293f71; --ink-active: #1f315a; --on-ink: #fff; --focus: var(--ink);
@@ -4856,10 +4861,6 @@ html[data-theme] #agendaFrog > [aria-hidden] { grid-column: 3; grid-row: 1/3; fo
 #morgenZeigen { width: 100%; min-height: 44px; color: var(--ink); }
 
 @media (min-height:501px) and (max-width:640px) {
-  html[data-licht=mittag][data-theme=light], html[data-licht=nacht][data-theme=light] { --papier: var(--bg); --tinte: var(--text); }
-  html[data-licht=abend][data-theme=light] { --papier: #fff9f3; --tinte: #552b15; }
-  html[data-theme=dark][data-licht=abend]:has(body[data-mview=heute]:not(.mehrKopf) .wald) { --kopf-flach: #c3b6b0; --tinte: #47200d; }
-  html[data-theme=dark][data-licht=mittag]:has(body[data-mview=heute]:not(.mehrKopf) .wald) { --kopf-flach: #b0c0c3; }
   #settingsBtn .regler { display: block; }
   #settingsBtn .ui-icon { display: none; }
   #anzeige span { overflow-wrap: anywhere; }
