@@ -17,18 +17,43 @@ Sunny hat ihn für eine bestimmte Person gestaltet. Die Oberfläche, Kommentare 
 ## Gestaltung und Bedienung
 
 **Waldlicht.** Die persönliche Begrüßung und die Landschaft wechseln mit der Tageszeit.
-`gruss()`, `tageslicht()` und `applyTheme()` gehören zusammen. `lichtPosition()` setzt
-Sonne und Mond nach der lokalen Uhrzeit. `waldZeichnen()` hält pro Lichtstimmung und
+`gruss()`, `tageslicht()` und die Tagesplanung folgen der Gerätezeit. `seeLicht()`
+bestimmt die Landschaft und die Farben in `applyTheme()`. Ohne Ortswahl setzt
+`lichtPosition()` Sonne und Mond nach der Gerätezeit. `waldZeichnen()` hält pro Lichtstimmung und
 Farbmodus nur die jüngste Zeichnung bereit. „Neuer Eintrag“, Schalter,
 Auswahl und weitere Aktionen folgen dem Banner in Grün, Petrol, Orange oder Nachtblau.
 Die Wahl von Hell oder Dunkel bestimmt den Kontrast. Bereichsfarben vermitteln unabhängig
 davon die Zugehörigkeit eines Eintrags. Der Tagesabschluss richtet sich nach dem
 eingestellten Tagesende und dem Beginn der Nachtruhe.
 
+**Licht am See.** `SeeOrt` merkt sich die GeoNames-ID und die Wetterwahl je
+`Store.scope` lokal unter `wochenplaner.<scope>.himmel`. Ohne gespeicherte Wahl
+gilt die gerundete Stadtmitte von Pforzheim mit ausgeschaltetem Wetter.
+„Ort entfernen“ hinterlegt `id: null` für die Gerätezeit. In der Beispielwoche
+bleibt die Wahl im Arbeitsspeicher. Sie gehört weder zu den Plandaten noch zum
+Abgleich, Export oder Rückgängig-Verlauf. Die Ortsliste enthält einen auf 0,1°
+gerundeten Auszug aus [GeoNames](https://www.geonames.org/export/). Die Sonne
+folgt näherungsweise der [NOAA-Berechnung](https://gml.noaa.gov/grad/solcalc/solareqns.PDF).
+Der Mond ist eine Illustration. Erst nach ausdrücklicher Wetterwahl fragt der
+Browser [Open-Meteo](https://open-meteo.com/en/docs) für die gerundete Stadtmitte
+ab. Ortswechsel beendet die Freigabe. Ist der Widerruf im Browser blockiert,
+erscheint ein Hinweis unter „Darstellung“. Der aktuelle Verlaufseintrag merkt
+sich dafür nur die Sperre je Kontobereich bis zum erneuten Versuch.
+Quellen und [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+stehen unter „Darstellung“. Das Wochenbild verwendet die Landschaft ohne Wetterdaten.
+
 **Persönliche Details.** Den Wortlaut der Begrüßungen und `GEHEIM_SPRUECHE` erhalten,
 ebenso die Kaffeekatze, die Pfote und den Dreifachtipp. `geheimSheet()` öffnet diese Extras.
 Spotify lädt erst auf Wunsch. Der Kurz-Rave entsteht lokal. Beim Wechsel der Tonquelle
 und beim Schließen endet die laufende Wiedergabe.
+
+Die saisonale Zeichnung folgt `kirschzeit()` vom 19. März bis einschließlich
+8. April nach Gerätezeit. Das wiederkehrende Fenster orientiert sich an der
+[Blühprognose für Tokio und Kyoto](https://n-kishou.com/corp/news-contents/sakura/?lang=en)
+für 2027. Die App ruft keine Blühdaten ab. Ein Tipp auf einen Gast am Ufer darf
+den nächsten Katzenspruch bestimmen. Zufällige Einstiege vermeiden Wiederholungen.
+Die Tagesform „Wenig“ reduziert Bewegung und klappt Vorschläge unter „Heute“
+zunächst ein. `pausenMoment()` verändert weder Termine noch die Verteilungsregeln.
 
 **Speicherpunkt.** `sternSheet()` öffnet über die Pfote und nachts auch über
 `#seeStern`. Pro Kalendertag gibt es höchstens einen freiwilligen Stern in

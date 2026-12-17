@@ -54,6 +54,8 @@ const { chromium, webkit } = require("playwright");
           .every(m => m.getBoundingClientRect().bottom <= r.top || m.getBoundingClientRect().top >= r.bottom);
       }), "Uhr verdeckt keine Stundenmarke bei " + zeit);
     }
+    assert.equal((await licht())[0], "morgen", "Am 5. August reicht das Morgenlicht in Pforzheim bis nach elf");
+    await p.evaluate(() => { SeeOrt.setzen(null); himmelGeaendert(); });
     assert.equal((await licht())[0], "mittag");
     await p.tap('#tagModus [data-tage="3"]');
     await p.locator('#daySwitch [aria-pressed=true]').press("ArrowRight");

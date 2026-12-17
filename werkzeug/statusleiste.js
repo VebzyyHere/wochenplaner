@@ -103,6 +103,8 @@ const { testServer } = require("./serve");
       // In WebKit konnte beim ersten Wechsel noch der Himmel des vorherigen
       // Tabs gemeldet werden. Direkt nach dem Tipp und nach dem Rückweg prüfen.
       if (app && oben === 59) {
+        // Die exakten Abendfarben um 20:47 beziehen sich auf die Gerätezeit.
+        await p.evaluate(() => { SeeOrt.setzen(null); himmelGeaendert(); });
         const farben = async (ansicht, wald, abendprobe) => {
           const ergebnis = await p.evaluate(({ansicht, wald}) => {
             const css = sel => getComputedStyle(document.querySelector(sel));
@@ -155,10 +157,22 @@ const { testServer } = require("./serve");
       }
 
       if (app && oben === 0) {
+        await p.evaluate(() => save());
+        await uhr("05:00");
+        await p.reload();
+        await bereit();
+        assert.deepEqual(await p.evaluate(() => [window.startmodus, document.documentElement.dataset.theme,
+          SeeOrt.laden().ort.name, SeeOrt.laden().wetter]), ["dark","dark","Pforzheim",false],
+          "Auch beim ersten Zeichnen schon das richtige Winterlicht");
         await p.tap("#settingsBtn");
         await p.locator('[data-ziel="ansicht"]').tap();
         assert.equal(await p.innerText('#sTheme [aria-pressed="true"]'), "Mit Tageszeit");
+        await p.tap("#sSeeLoeschen");
         await p.getByRole("button", { name: "Fertig", exact: true }).tap();
+        await p.reload();
+        await bereit();
+        assert.deepEqual(await p.evaluate(() => [window.startmodus,document.documentElement.dataset.theme,
+          SeeOrt.laden().ort]), ["light","light",null],"Gerätezeit ab dem ersten Bild");
         await p.emulateMedia({ colorScheme: "dark" });
         for (const [t, thema] of [["04:59", "dark"], ["05:00", "light"], ["18:00", "light"], ["21:30", "dark"]]) {
           await uhr(t);

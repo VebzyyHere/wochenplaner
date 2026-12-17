@@ -59,6 +59,9 @@ const { chromium, webkit } = require("playwright");
     console.log("Alle acht Menüwege, leere Zeitfelder und Wechsel zum Wochenstart geprüft.");
 
     await p.evaluate(() => settingsSheet("ansicht"));
+    // Nach Entfernen des Ortes gelten weiterhin die festen Grenzen der Gerätezeit.
+    assert.match(await p.innerText("#sSeeName"), /Pforzheim/);
+    await tippe("#sSeeLoeschen");
     await p.emulateMedia({ colorScheme: "dark" });
     const palette = { morgen: ["#195942", "#9de2b9"], mittag: ["#11615e", "#8bded4"],
       abend: ["#a43f12", "#ffb275"], nacht: ["#354e86", "#b5caff"] };

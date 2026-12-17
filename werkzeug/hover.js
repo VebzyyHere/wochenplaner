@@ -29,9 +29,10 @@ function kontrast(rgb1, rgb2) {
   const br = await chromium.launch({ executablePath: process.env.WP_CHROMIUM });
   let fehler = 0;
 
-  for (const [modus, geraet, uhr, theme] of [
+  for (const [modus, geraet, uhr, theme, ohneOrt] of [
     ['auto', 'light', '10:00', 'light'], ['auto', 'dark', '10:00', 'dark'],
-    ['wald', 'dark', '18:30', 'light'], ['wald', 'light', '22:19', 'dark']
+    ['wald', 'dark', '18:30', 'light', true], ['wald', 'light', '22:19', 'dark', true],
+    ['wald', 'dark', '16:00', 'light'], ['wald', 'light', '18:30', 'dark']
   ]) {
     console.log(`\n=== Primaerknopf-Hover (${modus}, ${uhr}, ${theme}) ===`);
     // Bewusst der Standard-Desktop-Kontext (kein Touch): nur dort greift
@@ -42,6 +43,7 @@ function kontrast(rgb1, rgb2) {
     const p = await ctx.newPage();
     await p.clock.setFixedTime(new Date('2026-12-13T' + uhr + ':00+01:00'));
     await p.goto(F);
+    if (ohneOrt) await p.evaluate(() => { SeeOrt.setzen(null); himmelGeaendert(); });
     if (modus === 'auto') await p.evaluate(() => { state.settings.theme = 'auto'; applyTheme(); });
     await p.waitForTimeout(200);
 
@@ -97,7 +99,7 @@ function kontrast(rgb1, rgb2) {
       // CLAUDE.md) — der Hover-Zustand bleibt waehrend der Aufnahme aktiv.
       if (zustand === 'Hover') {
         await p.locator('#hoverSonde').screenshot({
-          path: path.join(__dirname, `hover-${modus === 'wald' ? 'wald-' : ''}${theme === 'light' ? 'hell' : 'dunkel'}.png`)
+          path: path.join(__dirname, `hover-${modus === 'wald' ? (ohneOrt ? 'wald-' : 'see-') : ''}${theme === 'light' ? 'hell' : 'dunkel'}.png`)
         });
       }
     }

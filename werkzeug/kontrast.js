@@ -100,8 +100,9 @@ function kontrast(rgb1, rgb2) {
   const br = await chromium.launch({ executablePath: process.env.WP_CHROMIUM });
   let fehler = 0;
 
-  const zeiten = { morgen: '08:00', mittag: '14:40', abend: '18:30', nacht: '23:45' };
-  for (const [licht, uhr] of Object.entries(zeiten)) for (const theme of ['light', 'dark']) {
+  const geraetezeit = { morgen: '08:00', mittag: '14:40', abend: '18:30', nacht: '23:45' };
+  const sonnenzeit = { morgen: '09:00', mittag: '12:00', abend: '16:00', nacht: '18:30' };
+  for (const zeiten of [geraetezeit, sonnenzeit]) for (const [licht, uhr] of Object.entries(zeiten)) for (const theme of ['light', 'dark']) {
     console.log(`\n=== Kontrast (${licht}, ${theme === 'light' ? 'HELL' : 'DUNKEL'}) ===`);
     const ctx = await br.newContext({ colorScheme: theme, timezoneId: 'Europe/Berlin' });
     const p = await ctx.newPage();
@@ -109,7 +110,10 @@ function kontrast(rgb1, rgb2) {
     await p.goto(F);
     // Nur „Wie das Gerät“ folgt der emulierten Browserfarbe. Sonst
     // würden beide Durchläufe dieselbe Tageszeit messen.
-    await p.evaluate(() => { state.settings.theme = 'auto'; applyTheme(); });
+    await p.evaluate(ohneOrt => {
+      if (ohneOrt) SeeOrt.setzen(null);
+      state.settings.theme = 'auto'; applyTheme();
+    }, zeiten === geraetezeit);
     await p.waitForTimeout(200);
     const ist = await p.getAttribute('html', 'data-theme');
     const zeit = await p.getAttribute('html', 'data-licht');

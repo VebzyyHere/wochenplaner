@@ -51,8 +51,13 @@ Der [optionale Git-Hook](hook-einrichten.md) startet nur `check.js` und `kontras
 | `node vorcommit.js` | Kurzprüfung mit `check.js` und `kontrast.js` vor einem Commit. |
 | `node vorschau.js` | Lokale Demo, Zurücksetzen der Testaufgabe, Schutz des eigenen Plans, Versionsanzeige und ausgelieferte Dateien. |
 | `node pruefbestand.js` | Fehlende Skripte erkennen, auch wenn sie in einer frischen Arbeitskopie bei der automatischen Suche fehlen. |
+| `node himmel.js` | Standardort, Offline-Ortswahl, Sonnenzeiten, Zeitzonen und freiwilliges Wetter. Prüft übermittelte Felder, Ortswechsel, dauerhaftes Entfernen, verspätete Antworten und Ausfall mit simuliertem Wetterdienst. Auch mit `WP_ENGINE=webkit`. |
+| `node ortswechsel.js` | Prüft Themenwechsel, den Übergang zur Nacht im Fokus, Offlinebetrieb, Widerruf in einem zweiten Tab, getrennte Kontobereiche und gesperrten Speicher. Eigener lokaler Testserver, simuliertes Wetter. Auch mit `WP_ENGINE=webkit`. |
+| `node begegnungen.js` | Ufergäste, Kaffeekatze, Blüte in zwei Kalenderjahren, Tippflächen auf kleinen Geräten, Speicherpunkt und reduzierte Bewegung. Auch mit `WP_ENGINE=webkit`. |
+| `node tagesform.js` | Entlastung bei wenig Energie, Aufklappen der Vorschläge, unveränderte Termine, freie Pause vor einer Abfahrt und Zeiger der kleinen Uhr. Auch mit `WP_ENGINE=webkit`. |
 | `node kalenderwege.js` | Prüft die Beispielwoche mit 320, 390, 1101 und 1440 Pixeln, Feiertage über der Fußzeile, gemeinsamen Kalenderdialog, KW-Markierung, Monats- und Jahresgrenzen, Tageswahl, Kürzel, Abbruch der Wochenplanung, Suchrückwege, Zeitmarken und Restzeit. Läuft auch mit `WP_ENGINE=webkit`. |
 | `node zeitfenster.js` | Fokussee, Abfahrtszeit, Sammelaktionen und Rückgängig, mobile Zeitmarke, Wochenziele, Aufgaben im freien Zeitraum und flexible Abendpläne. |
+| `node lichtblicke.js` | Prüft die Uhr nach Reiterwechseln, Tagesform, Fokus im Querformat, Klangwechsel und gesperrten Ton, Streicheln und Milchschaum, eigene Ideen, Sterne, Monatsansicht, Panorama im exportierten Wochenbild, Zeitbilanz, Serienchecklisten sowie den Tastaturfokus im Raster und in langen Aufgabenlisten. Auch in WebKit mit `WP_ENGINE=webkit`, dort Streicheln per Maus. |
 | `node tagesverlauf.js` | Lichtverlauf und Uhr im Raster, Tastatur im Tagesband, Entwurf im freien Zeitfenster, Fokus beim Minutenwechsel und Wochenstart. |
 | `node vorschlagszeiten.js` | Zeitfenster für ungefähre Vorschläge, zusammenhängende Dauer, Alternativen nach Planänderungen und mehrtägige Ganztagstermine. |
 | `node seriencheckliste.js` | Abgehakte Schritte an mehreren Tagen im Fokus, im Formular, nach dem Laden, bei Rückgängig und beim Aufteilen einer Serie. |

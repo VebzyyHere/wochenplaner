@@ -8,11 +8,11 @@
    zu „die Seite sieht alt aus" geführt hat. Hier gilt: gibt es Netz, kommt
    die frische Datei; gibt es keins, kommt die letzte gespeicherte.
 
-   Fremde Adressen (Supabase) werden nie angefasst. Ein zwischengespeicherter
-   Plan wäre schlimmer als kein Plan.
+   Fremde Adressen wie Supabase und Open-Meteo werden nie angefasst.
+   Ein zwischengespeicherter Plan wäre schlimmer als kein Plan.
 */
 
-const V = "wp-v1.83";
+const V = "wp-v1.86";
 const SCHALE = [
   "./",
   "./index.html",

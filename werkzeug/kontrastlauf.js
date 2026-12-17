@@ -23,7 +23,8 @@
    Ansichten heute/plan/ziele/aufgaben (Desktop: die drei Arbeitsbereiche
    neben dem Raster), Blätter Eintrag (blockSheet), Ziele bearbeiten,
    Passt das noch? (mit Ergebnis), Einstellungen (Menü und jede Seite),
-   Monat, Wochen-Blatt, ein Toast und die Vorschlagsleiste.
+   Monat, Wochen-Blatt, ein Toast und die Vorschlagsleiste. Dazu kommen
+   Kirschzeit, Ortswahl, Abendbesuch und ein laufender Termin bei wenig Energie.
 
    Ausnahmen — jede einzeln benannt, jede greift nur unter Soll und wird
    mit Wert ausgegeben:
@@ -38,7 +39,8 @@
                       damit nicht zum Verständnis nötig (WCAG 1.4.11).
                       Massive, Ring- und gestrichelte Steine bleiben ≥ 3:1.
 
-   Feste Uhr und Zone: Mittwoch, 7.10.2026, 14:40 Europe/Berlin.
+   Feste Uhr und Zone: Mittwoch, 7.10.2026, 14:40 Europe/Berlin,
+   für den Frühlingsabend zusätzlich Freitag, 26.3.2027, 18:15 Uhr.
    Exit 1 bei jedem Fall unter Soll.
    ============================================================ */
 const { chromium, devices } = require('playwright');
@@ -421,6 +423,25 @@ function befuellen(theme) {
     // Toast
     await p.evaluate(() => toast('Eintrag gespeichert', { label: 'Rückgängig', run: () => {} })); await p.waitForTimeout(200);
     await messe('Toast', '#toasts .toast:last-child', 2);
+
+    // Bei dieser Kombination waren der Rand um den laufenden Termin,
+    // die Blüte im Zweig und die Musiknote am Ufer zu blass.
+    await p.clock.setFixedTime(new Date('2027-03-26T18:15:00+01:00'));
+    await p.evaluate(() => {
+      anchor = new Date();
+      selectedDayIdx = 4;
+      state.blocks.push({ id:'kl-abend', title:'Abendtermin', areaId:'a1', day:4,
+        date:iso(anchor), repeat:'none', start:1080, end:1140, grob:false });
+      dayMeta(iso(anchor)).energy = 'low';
+      SeeOrt.setzen(passendeStaedte('Berlin')[0]);
+      setView('heute'); renderAll();
+    });
+    for (const ziel of ['.ist-leise #agendaHero','#kirschgruss','#uferkatze span']) {
+      if (!await p.isVisible(ziel)) fehler.push(`${lauf} Frühlingsabend: ${ziel} fehlt`);
+    }
+    await messe('Frühlingsabend bei wenig Energie', '#agenda');
+    await blatt('Blütenpause', () => document.querySelector('#kirschgruss').click());
+    await blatt('Ortswahl und Sonnenzeiten', () => settingsSheet('ansicht'));
     await ctx.close();
   }
   await br.close();

@@ -65,6 +65,11 @@ const { kalender } = require("./bedienung.cjs");
     await p.waitForSelector("#kurzkopf #settingsBtn");
     await p.tap('#tabbar [data-view="heute"]');
 
+    await zeit("05:00");
+    await p.evaluate(() => aktualisiereUhr());
+    assert.equal(await p.getAttribute("html", "data-licht"), "nacht", "Im Dezember vor Sonnenaufgang");
+    assert.match(await p.textContent(".agenda__gruss"), /guten Morgen/);
+    await p.evaluate(() => { SeeOrt.setzen(null); himmelGeaendert(); });
     for (const [t, licht] of [["04:59","nacht"], ["05:00","morgen"], ["11:00","mittag"],
       ["17:59","mittag"], ["18:00","abend"], ["21:29","abend"], ["21:30","nacht"]]) {
       await zeit(t);

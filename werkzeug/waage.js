@@ -191,6 +191,10 @@ const ok = (bed, txt) => { console.log((bed ? '   OK    ' : '   FEHLER ') + txt)
     freizeitGesicht = 'belegt'; freizeitSheet();
   });
   await t.waitForSelector('#freizeitMehr .wochenmehr__zahl');
+  // Während des Einfliegens rundet der Browser die beiden Y-Koordinaten
+  // unterschiedlich. Die unveränderte Mindesthöhe am ruhenden Blatt messen.
+  await t.waitForFunction(() => !document.querySelector('#freizeitWaage').closest('.sheet')
+    .getAnimations().some(a => a.playState === 'running' || a.pending));
   const blatt = () => t.evaluate(() => ({
     gedrueckt: [...document.querySelectorAll('#freizeitWaage .waage__item')].map(x => x.getAttribute('aria-pressed')).join(),
     seg: [...document.querySelectorAll('#wochenzeilenListe .wochenzeile__seg:not(.wochenzeile__seg--sug)')].map(x => x.classList.contains('is-gedimmt')),
@@ -204,7 +208,7 @@ const ok = (bed, txt) => { console.log((bed ? '   OK    ' : '   FEHLER ') + txt)
   ok(i1.zahl === '1 von 4 Einträgen abgehakt', 'i) „' + i1.zahl + '" (Vorschlag zaehlt nicht)');
   ok(i1.punkte.length === 2 && i1.punkte[0] === 'Tasche <b>packen</b> | Eintrag 0 · Mo' && i1.punkte[1] === 'Jede Woche neu | Eintrag 1 · Di' && i1.fett === 0,
     'i) zwei offene Punkte mit Eintrag und Tag, Nutzertext als Text: ' + JSON.stringify(i1.punkte));
-  ok(i1.gedrueckt === 'false,false,false' && !i1.seg.some(Boolean) && i1.hoehe >= 44, 'i) Legende sind Knoepfe mit mindestens 44 px, nichts zurueckgeblendet');
+  ok(i1.gedrueckt === 'false,false,false' && !i1.seg.some(Boolean) && i1.hoehe >= 44, 'i) Legende sind Knoepfe mit mindestens 44 px, nichts zurueckgeblendet (gemessen: ' + i1.hoehe + ' px)');
   await t.tap('#freizeitWaage .waage__item:nth-child(1)');
   await t.waitForTimeout(150);
   i1 = await blatt();

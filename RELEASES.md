@@ -2,6 +2,33 @@
 
 [App öffnen](https://vebzyyhere.github.io/wochenplaner/) · [Beispielwoche](https://vebzyyhere.github.io/wochenplaner/?beispiel)
 
+## v1.86 · Sonnenlicht beim ersten Öffnen
+
+- Der See folgt von Anfang an dem Sonnenstand in Pforzheim. Dafür reicht die gerundete Stadtmitte. Das Wetter bleibt ausgeschaltet, bis du es selbst einschaltest.
+- Unter „Einstellungen“ → „Darstellung“ → „Licht am See“ kannst du die Stadt ändern oder den Ort entfernen. Der Planer merkt sich auch, wenn du lieber die Gerätezeit verwendest.
+
+## v1.85 · Begegnungen am See
+
+- Die Kaffeekatze hat an vollen Montagmorgen eine zweite Tasse dabei. Am Freitagabend trägt sie Kopfhörer. Am Ufer gibt es je nach Licht und Wetter noch andere Gäste zu entdecken.
+- Zwischen dem 19. März und dem 8. April blüht es am See. Im Lauf dieser drei Wochen verändern sich die Zweige, der See und die Kaffeepause.
+- Unter „Einstellungen“ → „Darstellung“ kannst du eine Stadt für den Sonnenstand wählen. Die Suche und die Berechnung funktionieren offline. Deine Wahl bleibt auf dem Gerät. Ohne Ortswahl folgt das Licht wie bisher der Uhrzeit.
+- Wetter kannst du getrennt einschalten. Dazu erhält Open-Meteo die auf 0,1° gerundete Ortsmitte und deine IP-Adresse. Plan und Termine werden dabei nicht übertragen. Bei einer anderen Stadt ist das Wetter zunächst wieder aus.
+- Bei wenig Energie bleiben die nächsten Termine sichtbar und Vorschläge warten eingeklappt. Eine kurze Pause vor dem nächsten Termin darf einfach frei bleiben.
+- Am Speicherpunkt steigt Licht aus dem See. Wenn du heute einen Stern setzt, zieht nach dem Schließen eine Sternschnuppe vorbei. Auch auf der Monatskarte gibt es neue Spuren.
+- Die Uhr im Reiter „Heute“ geht mit. Die Reiter reagieren auf Berührung und die Stundensteine landen weicher. Bei reduzierter Bewegung bleiben die neuen Effekte aus.
+
+## v1.84 · Lichtblicke am See
+
+- Über dem See ziehen Sonne und Mond ihre Bahn. Am Ufer leuchtet eine kleine Hütte. Du findest sie auch im Fokus, im Sternbild und auf deiner Wochenkarte wieder.
+- Die Kaffeekatze kennt zehn neue Sprüche. Beim Blättern wechselt das Motiv im Milchschaum. Beim Streicheln schließt sie die Augen und lässt dir Zeit zum Weiterlesen.
+- Am Speicherpunkt leuchtet der gerade gesetzte Stern kurz auf. In der Monatsansicht wandern kleine Fußspuren durch die gewählte Woche. Wenn Platz ist, siehst du am Kartenrand eine Federzeichnung.
+- Die Ideen für freie Zeit haben kleine Illustrationen bekommen. Beim Schreiben einer eigenen Idee bleibt „Ins Glas legen“ in Reichweite. Vor dem Verwerfen fragt der Planer nach.
+- Unter „Heute“ stehen Uhrzeiten und flexible Tagesabschnitte untereinander. Bei wenig Energie zeigt „Was kann heute weg?“ nur noch offene, freiwillige Termine.
+- Beim Scrollen durch lange Termine bleiben Titel und Uhrzeit zusammen. Nach einem Reiterwechsel sitzt der Sprung zur aktuellen Uhrzeit wieder am linken Rand.
+- Im Fokus kannst du Schritte abhaken und direkt weiterlesen. Nach dem Schließen stimmen die Zähler in Tagesansicht und Wochenraster. Im Querformat stehen Uhr und Klangwahl nebeneinander.
+- Bei den Wochenzielen erkennst du erledigte Stunden am Häkchen und Vorschläge an der Schraffur. Die Zeitbilanz erklärt, wie viel Zeit für offene Ziele, Aufgaben und Pausen eingerechnet ist.
+- In der Aufgabenliste bleibt nach dem Abhaken deine Stelle im Blick. Beim Bearbeiten passen die wichtigsten Tasten auch auf einem kleinen Handy in eine Zeile.
+
 ## v1.83 · Kopfbereich beim Tabwechsel
 
 - Auf dem Handy passen Kopf und Statusleistenfarbe beim Wechsel zu „Woche“, „Ziele“ und „Aufgaben“ sofort zur Seite. Kalenderwoche, Datum und Symbole bleiben auch im Dunkelmodus lesbar.
