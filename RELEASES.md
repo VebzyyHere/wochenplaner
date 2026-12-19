@@ -2,6 +2,31 @@
 
 [App öffnen](https://vebzyyhere.github.io/wochenplaner/) · [Beispielwoche](https://vebzyyhere.github.io/wochenplaner/?beispiel)
 
+## v1.91 · Am See
+
+- Der kurze Gruß lässt mehr Platz für den Tag. Der lange Morgengruß darf umbrechen. Abends schauen die Ohren der Katze über den Rand ihrer Karte. Das Lagerfeuer steht links neben der Hütte am Ufer.
+- Im Terminformular stehen Titel und Bereich neben ihrer Beschriftung. Die vier Tasten verschieben beide Uhrzeiten zusammen um 30 oder 60 Minuten. Der Beginn bleibt am gewählten Tag, das Ende darf über Mitternacht gehen. Der Hinweis auf Überschneidungen folgt der neuen Zeit.
+
+## v1.90 · Ein Tag am See
+
+- Die Farben des Planers folgen der Sonne am gewählten Ort. Morgens geht Apricot in Waldgrün über. Aus dem Petrol des Mittags wird abends warmes Orange und nach der Dämmerung Nachtblau. Dafür brauchst du weder GPS noch Wetterdaten.
+- Der Feierabendgruß erscheint um 17 Uhr nach deiner Geräteuhr, auch wenn im Sommer noch die Sonne scheint. Der nächste Termin bleibt beim Wechsel an seinem Platz.
+- Ein über Mitternacht geöffneter Termin behält beim Speichern sein Datum. „Heute“ wechselt direkt zum neuen Tag. Eine angefangene Ortssuche bleibt erhalten, wenn du in einem zweiten Tab die Wetterwahl änderst.
+
+## v1.89 · Ausblick in der Woche
+
+- Woche, Monat und Ausblick teilen sich ein Kalenderfenster. Beim Wechsel bleibt die gewählte Woche erhalten. Der Ausblick zeigt ab heute ganztägige Termine, Fristen, Serienpausen und die nächsten Feiertage.
+- Liegt Arbeit auf einem Feiertag in Baden-Württemberg, führt „Prüfen“ direkt zur passenden Serie. Du kannst nur diesen Tag oder jedes Jahr die Feiertage auslassen. Beim ersten Einrichten einer üblichen Arbeitswoche von Montag bis Freitag ist die Jahresregel sichtbar vorgewählt und lässt sich abwählen.
+- „Urlaub planen“ zeigt, wie viele Termine ausfallen, wann die Serie weitergeht und ob ein anderer Dienst bleibt. Unter „Ändern“ kannst du die Pause verlängern, kürzen oder aufheben. Vergangene Tage bleiben dabei erhalten.
+- Brückentipps berücksichtigen vorgemerkten Urlaub und bereits pausierte Arbeit. Der Kalender blättert ruhiger und bleibt beim Wischen an seinem Platz.
+
+## v1.88 · Platz für Urlaub
+
+- Über „Serie pausieren“ im Termin oder „Urlaub & Serienpausen“ in den Einstellungen kannst du mehrere Arbeitstage auf einmal aussetzen. Die Vorschau zählt die Ausfälle. Der letzte Urlaubstag zählt mit. Einzelne Ausnahmen bleiben beim Aufheben erhalten.
+- Unter „Feiertage BW“ lassen sich ausgewählte Serien ab heute jedes Jahr an gesetzlichen Feiertagen in Baden-Württemberg aussetzen. Bei Nachtschichten entscheidet der Beginn. Kalenderdateien enthalten die Feiertagsausnahmen bis Ende des zehnten Folgejahres.
+- Der Sternenklang spielt beim ersten Setzen eines Sterns. Du kannst ihn direkt am Speicherpunkt für dieses Gerät ausschalten.
+- Am Desktop passen die Knöpfe beim Bearbeiten eines Termins in das Fenster.
+
 ## v1.87 · Der Frosch ist wieder da
 
 - Bei „Heute zählt“ schaut ein kleiner Frosch über sein Seerosenblatt. Wählst du einen Schwerpunkt, hält er den goldenen Stern für dich. Beim Abhaken hüpft er kurz. Bei wenig Energie macht er die Augen zu.

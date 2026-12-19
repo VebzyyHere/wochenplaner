@@ -97,6 +97,44 @@ const { chromium, webkit } = require("playwright");
     });
     assert.equal(await p.inputValue("#sternMoment"),"Die Lichter am See");
     assert.ok(await p.evaluate(() => !sternAm(iso(new Date()))));
+    // Der echte Setzen-Knopf spielt die Aufnahme nur beim ersten Speichern.
+    await p.reload();
+    await p.tap("#seeStern");
+    assert.ok(await p.isChecked("#sternAuto"));
+    await p.evaluate(() => {
+      window.klangStarts = 0;
+      const klang = sternKlang;
+      sternKlang = automatisch => { if (automatisch) klangStarts++; return klang(automatisch); };
+    });
+    await p.tap("#sternSetzen");
+    assert.equal(await p.evaluate(() => klangStarts),1);
+    if (mitTon) await p.waitForFunction(() => fokusKlangCtx?.state === "running");
+    await p.fill("#sternMoment","Ein schöner Abend");
+    await p.tap("#sternSetzen");
+    await p.tap("#sternSetzen");
+    assert.equal(await p.evaluate(() => klangStarts),1);
+    await p.tap("#seeStern");
+    await p.tap("#sternAuto");
+    await p.evaluate(() => { closeModal({sofort:true}); Store.setScope("testkonto"); sternSheet(); });
+    assert.ok(!await p.isChecked("#sternAuto"));
+    await p.reload();
+    await p.tap("#seeStern");
+    assert.ok(!await p.isChecked("#sternAuto"));
+    await p.evaluate(() => { window.klangStarts = 0; sternKlang = () => klangStarts++; });
+    await p.tap("#sternSetzen");
+    assert.ok(await p.evaluate(() => !!sternAm(iso(new Date())) && klangStarts === 0));
+    await p.tap("#sternAuto");
+    await p.reload();
+    await p.tap("#seeStern");
+    await p.evaluate(() => {
+      window.klangStarts = 0;
+      sternKlang = () => klangStarts++;
+      Object.defineProperty(Store,"full",{get:() => true});
+    });
+    await p.tap("#sternSetzen");
+    assert.equal(await p.evaluate(() => klangStarts),0);
+    assert.match(await p.innerText("#sternRuhe"),/nicht möglich/);
+    console.log("Automatischer Klang, Bearbeiten, Stummschalten und Speicherfehler OK");
     assert.deepEqual(netz,[]);
     assert.deepEqual(fehler,[]);
     console.log(mitTon ? "Stereoaufnahme, Neustart, Ende, Abbruch, stummer Fallback OK" :

@@ -33,7 +33,7 @@ const { chromium, webkit } = require("playwright");
     });
     const seiten = await p.locator(".setmenu__item").evaluateAll(zeilen =>
       zeilen.map(z => [z.dataset.ziel, z.querySelector(".setmenu__name").textContent]));
-    assert.deepEqual(seiten.map(x => x[0]), ["person", "zeit", "bereiche", "orte", "ansicht", "konto", "daten", "app"]);
+    assert.deepEqual(seiten.map(x => x[0]), ["person", "zeit", "pausen", "bereiche", "orte", "ansicht", "konto", "daten", "app"]);
     for (const [id, titel] of seiten) {
       await blatt(id);
       assert.equal(await p.getByRole("dialog", { name: titel, exact: true }).count(), 1, id);
@@ -56,7 +56,7 @@ const { chromium, webkit } = require("playwright");
     await p.fill("#sFrom", "0");
     await tippe("#sRitual");
     assert.equal(await p.evaluate(() => state.settings.dayStart), 0);
-    console.log("Alle acht Menüwege, leere Zeitfelder und Wechsel zum Wochenstart geprüft.");
+    console.log("Alle neun Menüwege, leere Zeitfelder und Wechsel zum Wochenstart geprüft.");
 
     await p.evaluate(() => settingsSheet("ansicht"));
     // Nach Entfernen des Ortes gelten weiterhin die festen Grenzen der Gerätezeit.

@@ -122,7 +122,7 @@ const ok = (bed, txt) => { console.log((bed ? '   OK    ' : '   FEHLER ') + txt)
   await p.waitForTimeout(150);
   const vorAnzahl = await p.evaluate(() => state.areas.length);
   await p.click('#settingsBtn'); await p.waitForTimeout(400);
-  await p.click('.setmenu__item >> nth=2'); await p.waitForTimeout(250);   // "Bereiche", s. SETTINGS_SEITEN
+  await p.click('.setmenu__item[data-ziel="bereiche"]'); await p.waitForTimeout(250);
   await p.click('#sAddArea'); await p.waitForTimeout(300);
   const d = await p.evaluate((vorAnzahl) => {
     const neu = state.areas[state.areas.length - 1];

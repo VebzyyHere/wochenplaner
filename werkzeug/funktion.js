@@ -33,7 +33,7 @@ const path = require('path');
   console.log('1) Zusammenfassung aktualisiert sich:', JSON.stringify(zwischen));
 
   // Seite 3: Darstellung umschalten
-  await p.click('.setmenu__item >> nth=4'); await p.waitForTimeout(250);
+  await p.click('.setmenu__item[data-ziel="ansicht"]'); await p.waitForTimeout(250);
   await p.click('#sTheme button:has-text("Dunkel")'); await p.waitForTimeout(250);
   const dunkel = await p.evaluate(() => document.documentElement.dataset.theme);
   await p.click('.setback'); await p.waitForTimeout(250);
@@ -59,7 +59,7 @@ const path = require('path');
 
   // Bereiche-Seite: laesst sich noch ein Bereich anlegen?
   await p.click('#settingsBtn'); await p.waitForTimeout(400);
-  await p.click('.setmenu__item >> nth=2'); await p.waitForTimeout(250);
+  await p.click('.setmenu__item[data-ziel="bereiche"]'); await p.waitForTimeout(250);
   const vorher = await p.evaluate(() => state.areas.length);
   await p.click('#sAddArea'); await p.waitForTimeout(300);
   const nachher = await p.evaluate(() => state.areas.length);

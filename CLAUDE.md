@@ -16,15 +16,21 @@ Sunny hat ihn für eine bestimmte Person gestaltet. Die Oberfläche, Kommentare 
 
 ## Gestaltung und Bedienung
 
-**Waldlicht.** Die persönliche Begrüßung und die Landschaft wechseln mit der Tageszeit.
-`gruss()`, `tageslicht()` und die Tagesplanung folgen der Gerätezeit. `seeLicht()`
-bestimmt die Landschaft und die Farben in `applyTheme()`. Ohne Ortswahl setzt
-`lichtPosition()` Sonne und Mond nach der Gerätezeit. `waldZeichnen()` hält pro Lichtstimmung und
-Farbmodus nur die jüngste Zeichnung bereit. „Neuer Eintrag“, Schalter,
-Auswahl und weitere Aktionen folgen dem Banner in Grün, Petrol, Orange oder Nachtblau.
-Die Wahl von Hell oder Dunkel bestimmt den Kontrast. Bereichsfarben vermitteln unabhängig
-davon die Zugehörigkeit eines Eintrags. Der Tagesabschluss richtet sich nach dem
-eingestellten Tagesende und dem Beginn der Nachtruhe.
+**Waldlicht.** `lichtStand()` und `lichtVerlauf()` liefern für den ersten Anstrich,
+den offenen Planer und das Panorama dieselbe Sonnenminute. Am gewählten Ort geht
+Apricot morgens in Waldgrün über. Mittags folgt Petrol, vor dem Untergang Orange,
+in der Dämmerung Violett und nachts Blau. `lichtfarben()` färbt auch Schalter,
+Auswahl und Flächen. Die Schrift am See folgt der Helligkeit des Himmels.
+Im Modus Waldlicht beginnt die dunkle Oberfläche unterhalb von −6° Sonnenhöhe.
+Festes Hell, Dunkel und die Systemvorgabe behalten ihre Helligkeit.
+Bereichsfarben kennzeichnen weiterhin die Zugehörigkeit eines Eintrags.
+Ohne Ort gelten die Gerätezeiten aus `tageslicht()` und `lichtPosition()`.
+`waldZeichnen()` hält pro Lichtstimmung und Farbmodus nur die jüngste Zeichnung bereit.
+
+**Begrüßung.** `gruss()` folgt immer der Geräteuhr. Die Grenzen sind 5 Uhr,
+11 Uhr, 17 Uhr für den Feierabend und 21.30 Uhr für die Nacht. `naechsteMinute()`
+aktualisiert die sichtbare App zum Minutenwechsel. Eine offene Eingabe bleibt dabei
+erhalten. Die Tagesplanung und der Tagesabschluss behalten ihre bisherigen Zeiten.
 
 **Licht am See.** `SeeOrt` merkt sich die GeoNames-ID und die Wetterwahl je
 `Store.scope` lokal unter `wochenplaner.<scope>.himmel`. Ohne gespeicherte Wahl
@@ -65,8 +71,10 @@ Die Tagesform „Wenig“ reduziert Bewegung und klappt Vorschläge unter „Heu
 zunächst ein. `pausenMoment()` verändert weder Termine noch die Verteilungsregeln.
 
 **Speicherpunkt.** Der kurze Klang ist als MP3 in der Einzeldatei eingebettet.
-`sternKlang()` dekodiert ihn erst auf Wunsch. Der gemeinsame Audiokontext
-beendet alte Wiedergaben auch während der Freigabe und beim Schließen.
+`sternKlang()` dekodiert ihn bei der Hörprobe oder beim ersten erfolgreichen
+Setzen eines Sterns. Die Abschaltung am Speicherpunkt gilt für diesen Browser.
+Der gemeinsame Audiokontext beendet alte Wiedergaben auch während der Freigabe
+und beim Schließen.
 `sternSheet()` öffnet über die Pfote und nachts auch über
 `#seeStern`. Pro Kalendertag gibt es höchstens einen freiwilligen Stern in
 `state.days["stern:JJJJ-MM-TT"]`. Der eigene Schlüssel trennt ihn von der Tagesform
@@ -79,11 +87,12 @@ Die Beispielwoche bleibt flüchtig.
 **Navigation.** `setView()` wechselt die Ansicht, `ansichtWechseln()` ergänzt den animierten
 Übergang. `plan` bezeichnet den Reiter „Woche“. `anchor` und `selectedDayIdx` bestimmen
 die ausgewählte Woche und den Tag. Das Ziehen im Tagesband und das Blättern im Kalender lassen die Auswahl stehen.
-`#weekLabel` öffnet `kalenderSheet()`. Woche und Monat teilen sich Dialog, Datumsauswahl
-und Rückweg zu heute. Die Kürzel W und M öffnen die jeweilige Ansicht direkt.
-Eine KW im Monat zeigt die Wochenvorschau. Der Tagestipp führt aus beiden Ansichten
-ins Raster. Erst die
-Aktion „KW … planen“ startet die Planung für eine künftige Woche.
+`#weekLabel` öffnet `kalenderSheet()`. Woche, Monat und Ausblick teilen sich Dialog,
+Datumsauswahl und Rückweg zu heute. Die Kürzel W und M öffnen Woche und Monat direkt.
+Eine KW im Monat zeigt die Wochenvorschau. Ein Tagestipp führt ins Raster.
+Erst „KW … planen“ startet die Planung für eine künftige Woche. Der Ausblick
+zählt ab heute und zeigt die Einträge des aktiven Plans. `arbeitsStand()`
+unterscheidet pausierbare Arbeit, einzelne Dienste und laufende Nachtschichten.
 Auf dem Handy stehen „Tag“, „3 Tage“ und „Liste“ direkt im Wochenkopf.
 Ein Reiterwechsel merkt sich die Liste. Direkte Sprünge zu einem Termin führen ins Raster.
 Die Lupe und die Taste S öffnen `sucheSheet()` für den gewählten Plan.
@@ -123,6 +132,13 @@ Bedienelemente per Touch und Tastatur erreichbar halten und reduzierte Bewegung 
   berücksichtigt Zeitfenster, Abstände zu anderen Bereichen und gesperrte Tage.
   Vorschläge tragen `sug: true`. Agenda und Raster nutzen dafür `acceptOne()` und
   `dropOne()`. `restDesTagesBauen()` lässt bereits vergangene Vorschläge unverändert.
+- `serienpauseSheet()` verwaltet Zeiträume bis 366 Tage und jährliche
+  Feiertagsregeln für Baden-Württemberg in `b.pausen`. Entscheidend ist der Starttag
+  des Termins. Beim Ändern bleiben vergangene Tage und einzelne Ausnahmen erhalten.
+  `settings.feiertageFrei` steuert die automatischen Vorschläge unabhängig davon.
+  Eine Vorwahl der Jahresregel gibt es nur beim Einrichten einer üblichen
+  Arbeitswoche. Der Planlink enthält die Regeln. Der Kalenderexport schreibt
+  Feiertagsausnahmen bis Ende des zehnten Folgejahres.
 - `serienRegel()` liest die bisherigen und die neuen Rhythmen aus `repeat`.
   `onDay()` entscheidet, ob ein Termin an einem Datum gilt, einschließlich Serienende
   und Ausnahmen. Beim Aufteilen begrenzt `serienAb` den späteren Abschnitt, während

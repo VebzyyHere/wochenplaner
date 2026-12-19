@@ -98,15 +98,34 @@ const { testServer } = require("./serve");
     const q = await oeffnen();
     await q.waitForSelector(".wald .wetterzeile");
     await q.evaluate(() => settingsSheet("ansicht"));
+    await p.bringToFront();
+    await p.evaluate(() => settingsSheet("ansicht"));
+    await p.tap("#sSeeAendern");
+    const eingabe = await p.waitForSelector("#sSeeOrt");
+    await eingabe.fill("Stutt");
+    await eingabe.evaluate(el => el.setSelectionRange(2,4));
+    const entwurf = () => eingabe.evaluate(el => [el.isConnected, document.activeElement===el,
+      el.value, el.selectionStart, el.selectionEnd, $("#sSeeTreffer")?.textContent.includes("Stuttgart")]);
+    const erwartet = [true,true,"Stutt",2,4,true];
+    assert.deepEqual(await entwurf(),erwartet);
+    await q.bringToFront();
     await q.uncheck("#sWetter");
     await p.bringToFront();
     await p.waitForFunction(() => !SeeOrt.laden().wetter && !$(".wald .wetterzeile"));
     assert.equal(await p.evaluate(() => SeeOrt.laden().ort.name),"Berlin");
+    assert.deepEqual(await entwurf(),erwartet,"Wetterwahl im zweiten Tab erhält die laufende Ortssuche");
+    assert.equal(await p.isChecked("#sWetter"),false);
     await q.bringToFront();
     await q.tap("#sSeeLoeschen");
     await p.bringToFront();
     await p.waitForFunction(() => !SeeOrt.laden().ort);
     await q.close();
+    assert.deepEqual(await entwurf(),erwartet,"Auch das Entfernen des Ortes erhält die Eingabe");
+    assert.ok(await p.isHidden("#sSeeAbbruch"));
+    await p.locator("#sSeeTreffer button").filter({hasText:"Stuttgart"}).first().tap();
+    assert.deepEqual(await p.evaluate(() => [SeeOrt.laden().ort.name,SeeOrt.laden().wetter]),["Stuttgart",false]);
+    await p.tap("#sSeeLoeschen");
+    await p.keyboard.press("Escape");
 
     // Getrennte Kontobereiche ohne Netz, Anmeldung oder Kontodaten.
     assert.deepEqual(await p.evaluate(() => {

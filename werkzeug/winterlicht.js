@@ -26,7 +26,7 @@ const { chromium, webkit } = require("playwright");
     const daten = () => p.evaluate(() => JSON.stringify([state.blocks,state.tasks,state.days]));
     const treffer = async () => assert.deepEqual(await p.evaluate(() => {
       const falsch = [];
-      for (const b of document.querySelectorAll("#agenda .wald button, #waldNacht, #agendaFrog")) {
+      for (const b of document.querySelectorAll("#agenda .wald button, #kopfPfote, #waldNacht, #agendaFrog")) {
         const r = b.getBoundingClientRect();
         if (r.width < 43.9 || r.height < 43.9) falsch.push([b.id,"zu klein"]);
         for (const x of [.2,.5,.8]) for (const y of [.15,.5,.85]) {
@@ -63,6 +63,9 @@ const { chromium, webkit } = require("playwright");
       }
     }
     await p.setViewportSize({width:390,height:844});
+    // WebKit kann die neue Fenstergröße vor dem Media-Query-Wechsel
+    // melden. Erst im Hochformat gehört die Pfote wieder in die Kopfzeile.
+    await p.locator("#kurzkopf #kopfPfote").waitFor();
     await weiter("2026-12-25T10:15");
     assert.deepEqual(await motiv(),[true,false,true]);
     assert.equal(await p.getAttribute("#uferkatze","data-gast"),"fest","Mütze auch am Freitag");

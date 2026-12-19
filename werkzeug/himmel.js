@@ -89,7 +89,7 @@ const { chromium, webkit } = require("playwright");
     assert.equal(await p.locator(".wald .flocke").count(),0, "Mit Ort nur echte Wetterdaten");
     assert.deepEqual(await p.evaluate(() => [tageslicht(),seeLicht(),document.documentElement.dataset.licht]),
       ["mittag","nacht","nacht"]);
-    assert.match(await p.textContent(".agenda__gruss"), /Hallihallöchen/);
+    assert.match(await p.textContent(".agenda__gruss"), /Feierabend-Modus an/, "Um 17:30 Uhr ist Feierabend, auch bei früher Winterdunkelheit");
     assert.ok(await p.isHidden("#waldNacht"), "Frühe Winterdunkelheit zieht die Nachtruhe nicht vor");
     assert.equal(await plan(), alt);
     await p.check("#sWetter");

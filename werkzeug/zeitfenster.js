@@ -102,6 +102,12 @@ const { chromium, webkit } = require("playwright");
       await p.tap("#agendaZeit");
       await p.tap("#passtAufgabe");
       assert.equal(await p.inputValue("#bTitle"), "Aufgabe 2");
+      assert.equal(await p.locator(".zeitSchritte button:disabled").count(), 4);
+      if (abbrechen) {
+        await p.tap("#passtAufgabe");
+        assert.ok(await p.locator(".zeitSchritte button").last().isEnabled());
+        await p.tap("#passtAufgabe");
+      }
       assert.equal(await p.inputValue("#bTo"), "19:05");
       if (abbrechen) {
         await p.keyboard.press("Escape");
