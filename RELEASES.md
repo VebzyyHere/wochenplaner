@@ -2,6 +2,15 @@
 
 [App öffnen](https://vebzyyhere.github.io/wochenplaner/) · [Beispielwoche](https://vebzyyhere.github.io/wochenplaner/?beispiel)
 
+## v1.87 · Der Frosch ist wieder da
+
+- Bei „Heute zählt“ schaut ein kleiner Frosch über sein Seerosenblatt. Wählst du einen Schwerpunkt, hält er den goldenen Stern für dich. Beim Abhaken hüpft er kurz. Bei wenig Energie macht er die Augen zu.
+- Vom 22. bis 26. Dezember trägt die Kaffeekatze ihre Weihnachtsmütze. Abends spiegeln sich die Lichter der geschmückten Tanne im See. Tipp mal auf die Katze am Ufer.
+- Am Silvesterabend ab 18 Uhr und in den ersten beiden Stunden des neuen Jahres gibt es ein kurzes, lautloses Feuerwerk. Mit weniger Bewegung oder wenig Energie bleiben die Funken still.
+- Am Speicherpunkt hörst du den neuen Sternenklang über „Klang“, auch offline. Automatisch spielt nichts.
+- Auf kleinen Handys bleibt deine Eingabe im Speicherpunkt über den Tasten sichtbar, auch wenn sich die Bildschirmtastatur etwas später öffnet.
+- Beim Einrichten kannst du eine Nachtschicht von 22 bis 6 Uhr eintragen. Der Planer zählt alle acht Stunden. „Heute“ und der Fokus zeigen auch nach Mitternacht dieselbe verbleibende Zeit.
+
 ## v1.86 · Sonnenlicht beim ersten Öffnen
 
 - Der See folgt von Anfang an dem Sonnenstand in Pforzheim. Dafür reicht die gerundete Stadtmitte. Das Wetter bleibt ausgeschaltet, bis du es selbst einschaltest.

@@ -46,6 +46,10 @@ Der [optionale Git-Hook](hook-einrichten.md) startet nur `check.js` und `kontras
 | Skript | Prüft |
 |---|---|
 | `node abschluss.js` | Arbeitsbereiche, Speicherfehler, Wochenwechsel und Sommerzeit. |
+| `node frosch.js` | Schwerpunkt und Aufgabe, Wechsel, Abhaken, Tagesform und reduzierte Bewegung. Auch mit `WP_ENGINE=webkit`. |
+| `node winterlicht.js` | Weihnachten und Silvester über zwei Jahreswechsel, Uhrzeit, Wiederholung, Ruhe und Tippflächen. Auch mit `WP_ENGINE=webkit`. |
+| `node sternenklang.js` | Aufnahme, Audiofreigabe, Neustart, Unterbrechung, Ende und Eingabe bei später eingeblendeter Tastatur. Ohne Web Audio wird der stumme Weg geprüft. Auch mit `WP_ENGINE=webkit`. |
+| `node startnacht.js` | Ersteinrichtung von Nachtschichten, Tagesansicht und Fokus, Mitternacht sowie Wochen- und Jahreswechsel. Auch mit `WP_ENGINE=webkit`. |
 | `node nutzerablauf.js` | Weg von der Aufgabe über den Vorschlag zum Termin, auch bei fehlerhaften Eingaben. |
 | `node release.js` | Aufgaben bearbeiten, gespeicherte Daten erhalten und Dialoge auf kleinen Bildschirmen bedienen. |
 | `node vorcommit.js` | Kurzprüfung mit `check.js` und `kontrast.js` vor einem Commit. |

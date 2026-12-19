@@ -47,6 +47,15 @@ ebenso die Kaffeekatze, die Pfote und den Dreifachtipp. `geheimSheet()` öffnet 
 Spotify lädt erst auf Wunsch. Der Kurz-Rave entsteht lokal. Beim Wechsel der Tonquelle
 und beim Schließen endet die laufende Wiedergabe.
 
+Der Frosch zeigt den vorhandenen Schwerpunkt der Aufgabe. Bei verknüpften
+Terminen liest `istSchwerpunkt()` die Aufgabe, da ein älterer Termin noch
+die frühere Markierung tragen kann. Die jahreszeitlichen Motive verwenden
+die Gerätezeit. `weihnachtszeit()` gilt vom 22. bis 26. Dezember. Die Lichter
+der Tanne folgen der Lichtstimmung am See. `silvesterAmSee()` zeigt die
+Raketen pro Seitenaufruf einmal am 31. Dezember ab 18 Uhr und einmal am
+1. Januar vor 2 Uhr. Das Neuzeichnen der Agenda setzt die Flugbahn fort.
+Bei wenig Energie und reduzierter Bewegung bleiben die Funken still.
+
 Die saisonale Zeichnung folgt `kirschzeit()` vom 19. März bis einschließlich
 8. April nach Gerätezeit. Das wiederkehrende Fenster orientiert sich an der
 [Blühprognose für Tokio und Kyoto](https://n-kishou.com/corp/news-contents/sakura/?lang=en)
@@ -55,7 +64,10 @@ den nächsten Katzenspruch bestimmen. Zufällige Einstiege vermeiden Wiederholun
 Die Tagesform „Wenig“ reduziert Bewegung und klappt Vorschläge unter „Heute“
 zunächst ein. `pausenMoment()` verändert weder Termine noch die Verteilungsregeln.
 
-**Speicherpunkt.** `sternSheet()` öffnet über die Pfote und nachts auch über
+**Speicherpunkt.** Der kurze Klang ist als MP3 in der Einzeldatei eingebettet.
+`sternKlang()` dekodiert ihn erst auf Wunsch. Der gemeinsame Audiokontext
+beendet alte Wiedergaben auch während der Freigabe und beim Schließen.
+`sternSheet()` öffnet über die Pfote und nachts auch über
 `#seeStern`. Pro Kalendertag gibt es höchstens einen freiwilligen Stern in
 `state.days["stern:JJJJ-MM-TT"]`. Der eigene Schlüssel trennt ihn von der Tagesform
 und hält den Abgleich mit 1.81 kompatibel. Die Löschmarke bleibt bei 1.82
@@ -115,7 +127,9 @@ Bedienelemente per Touch und Tastatur erreichbar halten und reduzierte Bewegung 
   `onDay()` entscheidet, ob ein Termin an einem Datum gilt, einschließlich Serienende
   und Ausnahmen. Beim Aufteilen begrenzt `serienAb` den späteren Abschnitt, während
   `since` den ursprünglichen Rhythmus bestimmt. `b.nacht` verbindet beide Teile über Mitternacht. Für Serien hängen
-  Haken und Checklisten vom Datum ab. `schrittTageSpeichern()` hält das jüngste Datum
+  Haken und Checklisten vom Datum ab. Der Erststart und der Termindialog erzeugen
+  mit `zweiterNachtteil()` dieselbe Verknüpfung. Ende um 00:00 bleibt ein
+  einzelner Termin bis Mitternacht. `schrittTageSpeichern()` hält das jüngste Datum
   eines Schritts in `ok` und frühere Daten in `weitereTage`. Für Serien merkt
   `hakenAt` Änderungen und Rücknahmen je Tag. Neue Schritte bekommen eine `sid`.
   Ältere Schritte werden nach Text und Vorkommen zugeordnet. Bei Einzelterminen bleibt

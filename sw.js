@@ -12,7 +12,7 @@
    Ein zwischengespeicherter Plan wäre schlimmer als kein Plan.
 */
 
-const V = "wp-v1.86";
+const V = "wp-v1.87";
 const SCHALE = [
   "./",
   "./index.html",
